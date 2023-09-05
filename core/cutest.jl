@@ -8,12 +8,14 @@ include("methods.jl")
 
 ###############################################################################
 
-# problems = CUTEst.select(contype="unc")
-problems = ["ROSENBR"]
+problems = CUTEst.select(contype="unc")
+# problems = ["ROSENBR"]
 
 labels = ["R-SFN", "SFN (AD)", "Newton (AD)", "Gradient Descent"]
 
 fvals = zeros(length(problems), length(labels))
+
+itmax = 100
 
 ###############################################################################
 
@@ -27,17 +29,17 @@ for i in eachindex(problems)
 
     #SFN (M=0)
     opt = SFNOptimizer(size(x0, 1), typeof(x0), M=0)
-    fvals[i, 1] = last(minimize!(opt, x0, f, g!, H))
+    fvals[i, 1] = last(minimize!(opt, x0, f, g!, H, itmax=itmax))
 
     #R-SFN (M=1)
     opt = SFNOptimizer(size(x0, 1), typeof(x0))
-    fvals[i, 2] = last(minimize!(opt, x0, f, g!, H))
+    fvals[i, 2] = last(minimize!(opt, x0, f, g!, H, itmax=itmax))
 
     #Newton
-    fvals[i, 3] = last(newton!(x0, f, g!, H))
+    fvals[i, 3] = last(newton!(x0, f, g!, H, itmax=itmax))
 
     #Gradient Descent
-    fvals[i, 4] = last(gradient_descent!(x0, f, g!))
+    fvals[i, 4] = last(gradient_descent!(x0, f, g!, itmax=itmax))
 
     finalize(nlp)
 end
