@@ -8,7 +8,7 @@
 #SBATCH --account=blanca-appm
 #SBATCH --qos=blanca-appm-student
 
-ROOT=/projects/cosi1728/R-SFN/experiments
+ROOT=/projects/cosi1728/R-SFN
 
 module purge
 module load julia/1.6.6
