@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --time=05:00:00
-#SBATCH --job-name=rsfn_efficiency
+#SBATCH --job-name=rsfn
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --no-requeue

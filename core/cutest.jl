@@ -20,6 +20,8 @@ itmax = 100
 ###############################################################################
 
 for i in eachindex(problems)
+    println("Starting on $(problems[i])...")
+
     nlp = CUTEstModel(problems[i])
 
     x0 = nlp.meta.x0
