@@ -24,15 +24,16 @@ save_data = Dict("labels"=>labels,
                     labels[4]=>Vector)
 
 dim = 10
-maxIter = 75
+maxIter = 1000
+quad_order = 32
 
-opt = SFNOptimizer(dim, M=0, quad_order=200)
+opt = SFNOptimizer(dim, M=0, quad_order=quad_order)
 save_data[labels[1]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
 
-opt = SFNOptimizer(dim, M=1, quad_order=200)
+opt = SFNOptimizer(dim, M=1, quad_order=quad_order)
 save_data[labels[2]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
 
-opt = SFNOptimizer(dim, M=10, quad_order=200)
+opt = SFNOptimizer(dim, M=10, quad_order=quad_order)
 save_data[labels[3]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
 
 save_data[labels[4]] = newton!(zeros(dim), rosenbrock, itmax=maxIter)
@@ -51,14 +52,15 @@ save_data = Dict("labels"=>labels,
 
 dim = 100
 maxIter = 1000
+quad_order = 32
 
-opt = SFNOptimizer(dim, M=0, quad_order=200)
+opt = SFNOptimizer(dim, M=0, quad_order=quad_order)
 save_data[labels[1]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
 
-opt = SFNOptimizer(dim, M=1, quad_order=200)
+opt = SFNOptimizer(dim, M=1, quad_order=quad_order)
 save_data[labels[2]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
 
-opt = SFNOptimizer(dim, M=10, quad_order=200)
+opt = SFNOptimizer(dim, M=10, quad_order=quad_order)
 save_data[labels[3]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
 
 save_data[labels[4]] = newton!(zeros(dim), rosenbrock, α=0.5, itmax=maxIter)
