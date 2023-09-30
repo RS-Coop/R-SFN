@@ -8,7 +8,7 @@ include("methods.jl")
 
 ###############################################################################
 
-problems = CUTEst.select(contype="unc")
+problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
 # problems = ["ROSENBR"]
 
 println("Running $(length(problems)) CUTEst problems...")
@@ -30,6 +30,8 @@ for i in eachindex(problems)
     f(x) = obj(nlp, x)
     g!(x, g) = grad!(nlp, x, g)
     H(x) = hess_op(nlp, x)
+
+    println("Problem dimension: $(size(x0,1))")
 
     #Gradient Descent
     println("\t Gradient Descent...")

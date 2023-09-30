@@ -59,9 +59,9 @@ function newton!(x::S, f::F; α=1e0, itmax::Int=1000) where {T<:AbstractFloat, S
 
         push!(fval, loss)
 
-        if loss <= sqrt(eps(T))
-            break
-        end
+        # if loss <= sqrt(eps(T))
+        #     break
+        # end
 
         Hv = RHvpOperator(f, x, power=1)
 
@@ -86,9 +86,9 @@ function newton!(x::S, f::F1, g!::F2, H::L; α=1e0, itmax::Int=1000) where {T<:A
 
         push!(fval, loss)
 
-        if loss <= sqrt(eps(T))
-            break
-        end
+        # if loss <= sqrt(eps(T))
+        #     break
+        # end
 
         Hv = H(x)
 

@@ -87,6 +87,48 @@ end
 
 ###############################################################################
 
+#Michalewicz
+
+try
+    data = load("logs/data/michalewicz_d10.jld2")
+
+    labels = data["labels"]
+
+    plot(xlabel="Iteration",
+            ylabel="Function Value",
+            legend=:topright)
+
+    for label in labels
+        vals = data[label]
+        plot!(collect(1:size(vals,1)), vals, w=3, label=label)
+    end
+
+    savefig("logs/figures/convergence-michalewicz_d10.pdf")
+catch e
+    println("Skipping plot...")
+end
+
+try
+    data = load("logs/data/michalewicz_d100.jld2")
+
+    labels = data["labels"]
+
+    plot(xlabel="Iteration",
+            ylabel="Function Value",
+            legend=:bottomleft)
+
+    for label in labels
+        vals = data[label]
+        plot!(collect(1:size(vals,1)), vals, w=3, label=label)
+    end
+
+    savefig("logs/figures/convergence-michalewicz_d100.pdf")
+catch e
+    println("Skipping plot...")
+end
+
+###############################################################################
+
 #CUTEst
 
 try

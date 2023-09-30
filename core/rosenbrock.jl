@@ -25,7 +25,7 @@ save_data = Dict("labels"=>labels,
 
 dim = 10
 maxIter = 1000
-quad_order = 32
+quad_order = 197
 
 opt = SFNOptimizer(dim, M=0, quad_order=quad_order)
 save_data[labels[1]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
@@ -52,7 +52,7 @@ save_data = Dict("labels"=>labels,
 
 dim = 100
 maxIter = 1000
-quad_order = 32
+quad_order = 197
 
 opt = SFNOptimizer(dim, M=0, quad_order=quad_order)
 save_data[labels[1]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
