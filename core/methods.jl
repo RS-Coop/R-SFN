@@ -23,7 +23,7 @@ function gradient_descent!(x::S, f::F; α=1e-3, itmax::Int=1000) where {T<:Abstr
         push!(fval, loss)
 
         if norm(grads) <= sqrt(eps(T))
-            return
+            break
         end
 
         x .-= α*grads
@@ -45,7 +45,7 @@ function gradient_descent!(x::S, f::F1, g!::F2; α=1e-3, itmax::Int=1000) where 
         push!(fval, loss)
 
         if norm(grads) <= sqrt(eps(T))
-            return
+            break
         end
 
         x .-= α*grads
@@ -68,7 +68,7 @@ function newton!(x::S, f::F; α=1e0, itmax::Int=1000) where {T<:AbstractFloat, S
         push!(fval, loss)
 
         if norm(grads) <= sqrt(eps(T))
-            return
+            break
         end
 
         Hv = RHvpOperator(f, x, power=1)
@@ -95,7 +95,7 @@ function newton!(x::S, f::F1, g!::F2, H::L; α=1e0, itmax::Int=1000) where {T<:A
         push!(fval, loss)
 
         if norm(grads) <= sqrt(eps(T))
-            return
+            break
         end
 
         Hv = H(x)
