@@ -1,5 +1,5 @@
 using BenchmarkTools
-import LinearAlgebra as LA
+using LinearAlgebra
 using Krylov: SymmlqSolver, symmlq!
 using Zygote: pullback, gradient, hessian
 using SFN: SFNOptimizer, HvpOperator, RHvpOperator, LHvpOperator, step!
@@ -116,14 +116,14 @@ end
 
 function newton_step!(x::S, f::F, grads::S, hess::H) where {S<:AbstractVector{<:AbstractFloat}, F, H}
     hess = hess(x)
-    x .-= LA.Symmetric(hess+1e-6*LA.I(size(hess,2)))\grads
+    x .-= Symmetric(hess+1e-6*I(size(hess,2)))\grads
 end
 
 function sfn_step!(x::S, f::F, grads::S, hess::H) where {S<:AbstractVector{<:AbstractFloat}, F, H}
     hess = hess(x)
-    D, V = LA.eigen(LA.Symmetric(hess + 1e-6*LA.I(size(hess,2))))
+    D, V = eigen(Symmetric(hess + 1e-6*I(size(hess,2))))
     @. D = inv(abs(D))
-    hess .= V*LA.Diagonal(D)*transpose(V)
+    hess .= V*Diagonal(D)*transpose(V)
 
     x .-= hess*grads
 end

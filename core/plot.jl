@@ -38,7 +38,7 @@ try
         yticks=ticks)
     savefig("logs/figures/newton-variants-memory.pdf")
 catch e
-    println("Skipping plot...")
+    println("Skipping efficiency plot...")
 end
 
 ###############################################################################
@@ -62,7 +62,7 @@ try
 
     savefig("logs/figures/convergence-rosenbrock_d10.pdf")
 catch e
-    println("Skipping plot...")
+    println("Skipping Rosenbrock plot 1...")
 end
 
 try
@@ -82,7 +82,7 @@ try
 
     savefig("logs/figures/convergence-rosenbrock_d100.pdf")
 catch e
-    println("Skipping plot...")
+    println("Skipping Rosenbrock plot 2...")
 end
 
 ###############################################################################
@@ -105,7 +105,7 @@ try
 
     savefig("logs/figures/convergence-michalewicz_d10.pdf")
 catch e
-    println("Skipping plot...")
+    println("Skipping Michalewicz plot 1...")
 end
 
 try
@@ -124,7 +124,7 @@ try
 
     savefig("logs/figures/convergence-michalewicz_d100.pdf")
 catch e
-    println("Skipping plot...")
+    println("Skipping Michalewicz plot 2...")
 end
 
 ###############################################################################
@@ -137,9 +137,12 @@ try
     labels = data["labels"]
     fvals = data["fvals"]
 
-    performance_profile(PlotsBackend(), fvals, labels)
+    performance_profile(PlotsBackend(), fvals, labels, 
+                        title="CUTEst", 
+                        xlabel="Within this factor of the best (log scale)",
+                        ylabel="Proportion of problems")
 
     savefig("logs/figures/cutest-performance-profile.pdf")
 catch e
-    println("Skipping plot...")
+    println("Skipping CUTEst plot...")
 end
