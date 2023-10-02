@@ -10,7 +10,7 @@ using SFN: SFNOptimizer, HvpOperator, RHvpOperator, LHvpOperator, step!
 Optimization Methods
 =#
 
-function gradient_descent!(x::S, f::F; α=1e-3, itmax::Int=1000) where {S<:AbstractVector{<:AbstractFloat}, F}
+function gradient_descent!(x::S, f::F; α=1e-3, itmax::Int=1000) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
     fval = []
 
     grads = similar(x)
@@ -22,13 +22,17 @@ function gradient_descent!(x::S, f::F; α=1e-3, itmax::Int=1000) where {S<:Abstr
 
         push!(fval, loss)
 
+        if norm(grads) <= sqrt(eps(T))
+            return
+        end
+
         x .-= α*grads
     end
 
     return fval
 end
 
-function gradient_descent!(x::S, f::F1, g!::F2; α=1e-3, itmax::Int=1000) where {S<:AbstractVector{<:AbstractFloat}, F1, F2}
+function gradient_descent!(x::S, f::F1, g!::F2; α=1e-3, itmax::Int=1000) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2}
     fval = []
 
     grads = similar(x)
@@ -39,6 +43,10 @@ function gradient_descent!(x::S, f::F1, g!::F2; α=1e-3, itmax::Int=1000) where 
         g!(x, grads)
 
         push!(fval, loss)
+
+        if norm(grads) <= sqrt(eps(T))
+            return
+        end
 
         x .-= α*grads
     end
@@ -59,9 +67,9 @@ function newton!(x::S, f::F; α=1e0, itmax::Int=1000) where {T<:AbstractFloat, S
 
         push!(fval, loss)
 
-        # if loss <= sqrt(eps(T))
-        #     break
-        # end
+        if norm(grads) <= sqrt(eps(T))
+            return
+        end
 
         Hv = RHvpOperator(f, x, power=1)
 
@@ -86,9 +94,9 @@ function newton!(x::S, f::F1, g!::F2, H::L; α=1e0, itmax::Int=1000) where {T<:A
 
         push!(fval, loss)
 
-        # if loss <= sqrt(eps(T))
-        #     break
-        # end
+        if norm(grads) <= sqrt(eps(T))
+            return
+        end
 
         Hv = H(x)
 
