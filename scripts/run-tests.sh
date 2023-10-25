@@ -8,12 +8,13 @@
 #SBATCH --account=blanca-appm
 #SBATCH --qos=blanca-appm-student
 
-ROOT=/projects/cosi1728/R-SFN
-EXPERIMENT=core/cutest.jl
+ROOT=/projects/cosi1728/R-SFN/core
 
 module purge
 module load julia/1.8.1
 
-julia --project=$ROOT/ --threads=auto -- $ROOT/$EXPERIMENT
-julia --project=$ROOT/ --threads=auto -- $ROOT/core/plot.jl
+julia --project=$ROOT/ --threads=auto -- $ROOT/rosenbrock.jl
+julia --project=$ROOT/ --threads=auto -- $ROOT/michalewicz.jl
+# julia --project=$ROOT/ --threads=auto -- $ROOT/cutest.jl
+julia --project=$ROOT/ --threads=auto -- $ROOT/plot.jl
 
