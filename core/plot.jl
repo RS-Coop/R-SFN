@@ -1,138 +1,114 @@
-using Plots
+using Plots: plot, plot!, savefig
 using BenchmarkProfiles: performance_profile, PlotsBackend
 using JLD2: load
+using SolverBenchmark: load_stats
 
 ###############################################################################
 
 #Logistic regression
 
-try
-    data = load("logs/data/efficiency_data.jld2")
+# try
+#     data = load("logs/data/efficiency_data.jld2")
 
-    labels = data["labels"]
-    features = data["features"]
-    t_arr = data["time"]
-    m_arr = data["memory"]
+#     labels = data["labels"]
+#     features = data["features"]
+#     t_arr = data["time"]
+#     m_arr = data["memory"]
 
-    ticks = [10^i for i=0:5]
+#     ticks = [10^i for i=0:5]
 
-    #Plot time
-    plot(features, t_arr,
-        xlabel="Problem Dimension",
-        ylabel="Execution Time (ms)",
-        w=3,
-        label=reshape(labels, 1, size(labels,1)),
-        legend=:bottomright,
-        yaxis=:log,
-        yticks=ticks)
-    savefig("logs/figures/newton-variants-time.pdf")
+#     #Plot time
+#     plot(features, t_arr,
+#         xlabel="Problem Dimension",
+#         ylabel="Execution Time (ms)",
+#         w=3,
+#         label=reshape(labels, 1, size(labels,1)),
+#         legend=:bottomright,
+#         yaxis=:log,
+#         yticks=ticks)
+#     savefig("logs/figures/newton-variants-time.pdf")
 
-    #Plot memory
-    plot(features, m_arr,
-        xlabel="Problem Dimension",
-        ylabel="Memory Usage (MiB)",
-        w=3,
-        label=reshape(labels, 1, size(labels,1)),
-        legend=:bottomright,
-        yaxis=:log,
-        yticks=ticks)
-    savefig("logs/figures/newton-variants-memory.pdf")
-catch e
-    println("Skipping efficiency plot...")
-end
+#     #Plot memory
+#     plot(features, m_arr,
+#         xlabel="Problem Dimension",
+#         ylabel="Memory Usage (MiB)",
+#         w=3,
+#         label=reshape(labels, 1, size(labels,1)),
+#         legend=:bottomright,
+#         yaxis=:log,
+#         yticks=ticks)
+#     savefig("logs/figures/newton-variants-memory.pdf")
+# catch e
+#     println("Skipping efficiency plot...")
+# end
 
 ###############################################################################
 
 #Rosenbrock
 
-try
-    data = load("logs/data/rosenbrock_d10.jld2")
+if isfile("logs/data/rosenbrock.jld2")
 
-    labels = data["labels"]
+    data = load("logs/data/rosenbrock.jld2")
 
-    plot(xlabel="Iteration",
-            ylabel="Function Value",
-            yaxis=:log,
-            legend=:topright)
+    for (problem, stats) in data
+        println("Plotting $problem...")
 
-    for label in labels
-        vals = data[label]
-        plot!(collect(1:size(vals,1)), vals, w=3, label=label)
+        plot(xlabel="Iteration",
+                ylabel="Function Value",
+                yaxis=:log,
+                legend=:topright)
+
+        for solver_stats in eachrow(stats)
+            label = solver_stats[:label]
+            vals = solver_stats[:f_seq]
+            plot!(collect(1:size(vals,1)), vals, w=3, label=label)
+        end
+
+        savefig("logs/figures/$problem.pdf")
+
     end
 
-    savefig("logs/figures/convergence-rosenbrock_d10.pdf")
-catch e
-    println("Skipping Rosenbrock plot 1...")
-end
+else  println("Skipping Rosenbrock plots...")
 
-try
-    data = load("logs/data/rosenbrock_d100.jld2")
-
-    labels = data["labels"]
-
-    plot(xlabel="Iteration",
-            ylabel="Function Value",
-            yaxis=:log,
-            legend=:bottomleft)
-
-    for label in labels
-        vals = data[label]
-        plot!(collect(1:size(vals,1)), vals, w=3, label=label)
-    end
-
-    savefig("logs/figures/convergence-rosenbrock_d100.pdf")
-catch e
-    println("Skipping Rosenbrock plot 2...")
 end
 
 ###############################################################################
 
 #Michalewicz
 
-try
-    data = load("logs/data/michalewicz_d10.jld2")
+if isfile("logs/data/michalewicz.jld2")
 
-    labels = data["labels"]
+    data = load("logs/data/michalewicz.jld2")
 
-    plot(xlabel="Iteration",
-            ylabel="Function Value",
-            legend=:topright)
+    for (problem, stats) in data
+        println("Plotting $problem...")
 
-    for label in labels
-        vals = data[label]
-        plot!(collect(1:size(vals,1)), vals, w=3, label=label)
+        plot(xlabel="Iteration",
+                ylabel="Gradient Norm",
+                yaxis=:log,
+                legend=:topright)
+
+        for solver_stats in eachrow(stats)
+            label = solver_stats[:label]
+            vals = solver_stats[:g_seq]
+            plot!(collect(1:size(vals,1)), vals, w=3, label=label)
+        end
+
+        savefig("logs/figures/$problem.pdf")
+
     end
 
-    savefig("logs/figures/convergence-michalewicz_d10.pdf")
-catch e
-    println("Skipping Michalewicz plot 1...")
-end
+else  println("Skipping Michalewicz plots...")
 
-try
-    data = load("logs/data/michalewicz_d100.jld2")
-
-    labels = data["labels"]
-
-    plot(xlabel="Iteration",
-            ylabel="Function Value",
-            legend=:bottomleft)
-
-    for label in labels
-        vals = data[label]
-        plot!(collect(1:size(vals,1)), vals, w=3, label=label)
-    end
-
-    savefig("logs/figures/convergence-michalewicz_d100.pdf")
-catch e
-    println("Skipping Michalewicz plot 2...")
 end
 
 ###############################################################################
 
 #CUTEst
 
-try
-    data = load("logs/data/cutest.jld2")
+if isfile("logs/data/cutest")
+    
+    data = load_stats("logs/data/cutest")
 
     labels = data["labels"]
     fvals = data["fvals"]
@@ -143,6 +119,7 @@ try
                         ylabel="Proportion of problems")
 
     savefig("logs/figures/cutest-performance-profile.pdf")
-catch e
-    println("Skipping CUTEst plot...")
+
+else println("Skipping CUTEst plot...")
+
 end

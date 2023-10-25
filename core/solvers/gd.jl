@@ -1,0 +1,78 @@
+#=
+GD solvers
+=#
+
+function gd!(x::S, f::F, itmax::Int; α=1e-3) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
+    stats = SFNStats()
+
+    grads = similar(x)
+
+    converged = false
+    iterations = itmax
+
+    for i = 1:itmax
+        #compute function and gradient
+        fval, back = pullback(f, x)
+        grads .= back(one(fval))[1]
+
+        g_norm = norm(grads)
+
+        #update stats
+        push!(stats.f_seq, fval)
+        push!(stats.g_seq, g_norm)
+
+        #step
+        x .-= α*grads
+
+        #check gradient norm
+        if g_norm <= sqrt(eps(T))
+            converged = true
+            iterations = i
+            break
+        end
+    end
+
+    #update some more stats
+    stats.converged = converged
+    stats.iterations = iterations
+    stats.hvp_evals = 0
+
+    return stats
+end
+
+function gd!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α=1e-3) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
+    stats = SFNStats()
+
+    grads = similar(x)
+
+    converged = false
+    iterations = itmax
+
+    for i = 1:itmax
+        #compute function and gradient
+        fval = fg!(grads, x)
+        g_norm = norm(grads)
+
+        #update stats
+        push!(stats.f_seq, fval)
+        push!(stats.g_seq, g_norm)
+
+        #step
+        x .-= α*grads
+
+        #check gradient norm
+        if g_norm <= sqrt(eps(T))
+            converged = true
+            iterations = i
+            break
+        end
+    end
+
+    #update some more stats
+    stats.converged = converged
+    stats.iterations = iterations
+    stats.hvp_evals = 0
+
+    return stats
+end
+

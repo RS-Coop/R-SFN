@@ -1,11 +1,21 @@
-using SFN: minimize!
 using JLD2: save
 
-include("methods.jl")
+include("solvers/solvers.jl")
 
-###############################################################################
+#=
+Objective functions
+=#
 
-function rosenbrock(x::T) where T<:AbstractVector
+mutable struct Rosenbrock{S<:AbstractVector{<:AbstractFloat}, F}
+    x0::S
+    f::F
+end
+
+function Rosenbrock(dim::Int)
+    return Rosenbrock(zeros(dim), rosenbrock)
+end
+
+function rosenbrock(x::S) where S<:AbstractVector
     res = 0.0
     for i = 1:size(x,1)-1
         res += 100*(x[i+1]-x[i]^2)^2 + (1-x[i])^2
@@ -13,56 +23,95 @@ function rosenbrock(x::T) where T<:AbstractVector
     return res
 end
 
-###############################################################################
+problems = Dict("Rosenbrock (10)"=>Rosenbrock(10),
+                "Rosenbrock (100)"=>Rosenbrock(100),
+                "Rosenbrock (1000)"=>Rosenbrock(1000),
+                "Rosenbrock (10000)"=>Rosenbrock(10000))
 
-labels = ["R-SFN (M=0)", "R-SFN (M=1)", "R-SFN (M=10)", "Newton (α=1)"]
+itmax = 100
 
-save_data = Dict("labels"=>labels,
-                    labels[1]=>Vector,
-                    labels[2]=>Vector,
-                    labels[3]=>Vector,
-                    labels[4]=>Vector)
+#=
+Benchmark
+=#
 
-dim = 10
-maxIter = 1000
-quad_order = 197
+stats = Dict(name => DataFrame(label=String[],
+                                    converged=Bool[],
+                                    iterations=Int[],
+                                    hvp_evals=Int[],
+                                    f_seq=AbstractVector[],
+                                    g_seq=AbstractVector[]) for (name,_) in problems)
 
-opt = SFNOptimizer(dim, M=0, quad_order=quad_order)
-save_data[labels[1]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
+#dimension
+println("Running $(length(problems)) Rosenbrock problems...")
 
-opt = SFNOptimizer(dim, M=1, quad_order=quad_order)
-save_data[labels[2]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
+for (name, problem) in problems
+    println("Starting on problem $name...")
 
-opt = SFNOptimizer(dim, M=10, quad_order=quad_order)
-save_data[labels[3]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
+    f = problem.f
+    x0 = problem.x0
 
-save_data[labels[4]] = newton!(zeros(dim), rosenbrock, itmax=maxIter)
+    for (key, solver) in solvers
+        solver_stats = solver(copy(x0), f, itmax)
 
-save("logs/data/rosenbrock_d10.jld2", save_data)
+        update_stats!(stats[name], solver_stats, :label, labels[key])
+    end
+end
 
-###############################################################################
+#krylov order
+println("Starting on Krylov problem...")
 
-labels = ["R-SFN (M=0)", "R-SFN (M=1)", "R-SFN (M=10)", "Newton (α=0.5)"]
+name = "Rosenbrock (Krylov)"
 
-save_data = Dict("labels"=>labels,
-                    labels[1]=>Vector,
-                    labels[2]=>Vector,
-                    labels[3]=>Vector,
-                    labels[4]=>Vector)
+stats[name] = DataFrame(label=String[],
+                        converged=Bool[],
+                        iterations=Int[],
+                        hvp_evals=Int[],
+                        f_seq=AbstractVector[],
+                        g_seq=AbstractVector[])
 
-dim = 100
-maxIter = 1000
-quad_order = 197
+krylov_orders = [10, 100, 1000, 2000]
 
-opt = SFNOptimizer(dim, M=0, quad_order=quad_order)
-save_data[labels[1]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
+problem = Rosenbrock(1000)
 
-opt = SFNOptimizer(dim, M=1, quad_order=quad_order)
-save_data[labels[2]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
+for r in krylov_orders
 
-opt = SFNOptimizer(dim, M=10, quad_order=quad_order)
-save_data[labels[3]] = minimize!(opt, zeros(dim), rosenbrock, itmax=maxIter)
+    f = problem.f
+    x0 = problem.x0
 
-save_data[labels[4]] = newton!(zeros(dim), rosenbrock, α=0.5, itmax=maxIter)
+    for (key, solver) in sfn_solvers
+        solver_stats = solver(copy(x0), f, itmax, krylov_order=r)
 
-save("logs/data/rosenbrock_d100.jld2", save_data)
+        update_stats!(stats[name], solver_stats, :label, sfn_labels[key])
+    end
+end
+
+#quad order
+println("Starting on quadrature order problem...")
+
+name = "Rosenbrock (Quadrature Order)"
+
+stats[name] = DataFrame(label=String[],
+                        converged=Bool[],
+                        iterations=Int[],
+                        hvp_evals=Int[],
+                        f_seq=AbstractVector[],
+                        g_seq=AbstractVector[])
+
+quadrature_orders = [10, 50, 100, 200]
+
+problem = Rosenbrock(1000)
+
+for N in quadrature_orders
+
+    f = problem.f
+    x0 = problem.x0
+
+    for (key, solver) in sfn_solvers
+        solver_stats = solver(copy(x0), f, itmax, quad_order=N)
+
+        update_stats!(stats[name], solver_stats, :label, sfn_labels[key])
+    end
+end
+
+#save
+save("logs/data/rosenbrock.jld2", stats)

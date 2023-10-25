@@ -1,11 +1,21 @@
-using SFN: minimize!
 using JLD2: save
 
-include("methods.jl")
+include("solvers/solvers.jl")
 
-###############################################################################
+#=
+Objective functions
+=#
 
-function michalewicz(x::T) where T<:AbstractVector
+mutable struct Michalewicz{S<:AbstractVector{<:AbstractFloat}, F}
+    x0::S
+    f::F
+end
+
+function Michalewicz(dim::Int)
+    return Michalewicz(rand(Float64, dim)*pi, michalewicz)
+end
+
+function michalewicz(x::S) where S<:AbstractVector
     res = 0.0
     m = 10
     for i in eachindex(x)
@@ -14,60 +24,95 @@ function michalewicz(x::T) where T<:AbstractVector
     return -res
 end
 
-###############################################################################
+problems = Dict("Michalewicz (10)"=>Michalewicz(10),
+                "Michalewicz (100)"=>Michalewicz(100),
+                "Michalewicz (1000)"=>Michalewicz(1000),
+                "Michalewicz (10000)"=>Michalewicz(10000))
 
-labels = ["R-SFN (M=0)", "R-SFN (M=1)", "R-SFN (M=10)", "Newton (α=1)"]
+itmax = 100
 
-save_data = Dict("labels"=>labels,
-                    labels[1]=>Vector,
-                    labels[2]=>Vector,
-                    labels[3]=>Vector,
-                    labels[4]=>Vector)
+#=
+Benchmark
+=#
 
-dim = 10
-maxIter = 100
-quad_order = 197
+stats = Dict(name => DataFrame(label=String[],
+                                    converged=Bool[],
+                                    iterations=Int[],
+                                    hvp_evals=Int[],
+                                    f_seq=AbstractVector[],
+                                    g_seq=AbstractVector[]) for (name,_) in problems)
 
-x0 = rand(Float64, dim)*pi
+#dimension
+println("Running $(length(problems)) Michalewicz problems...")
 
-opt = SFNOptimizer(dim, M=0, quad_order=quad_order)
-save_data[labels[1]] = minimize!(opt, copy(x0), michalewicz, itmax=maxIter)
+for (name, problem) in problems
+    println("Starting on problem $name...")
 
-opt = SFNOptimizer(dim, M=1, quad_order=quad_order)
-save_data[labels[2]] = minimize!(opt, copy(x0), michalewicz, itmax=maxIter)
+    f = problem.f
+    x0 = problem.x0
 
-opt = SFNOptimizer(dim, M=10, quad_order=quad_order)
-save_data[labels[3]] = minimize!(opt, copy(x0), michalewicz, itmax=maxIter)
+    for (key, solver) in solvers
+        solver_stats = solver(copy(x0), f, itmax)
 
-save_data[labels[4]] = newton!(copy(x0), michalewicz, itmax=maxIter)
+        update_stats!(stats[name], solver_stats, :label, labels[key])
+    end
+end
 
-save("logs/data/michalewicz_d10.jld2", save_data)
+#krylov order
+println("Starting on Krylov problem...")
 
-###############################################################################
+name = "Michalewicz (Krylov)"
 
-labels = ["R-SFN (M=0)", "R-SFN (M=1)", "R-SFN (M=10)", "Newton (α=0.5)"]
+stats[name] = DataFrame(label=String[],
+                        converged=Bool[],
+                        iterations=Int[],
+                        hvp_evals=Int[],
+                        f_seq=AbstractVector[],
+                        g_seq=AbstractVector[])
 
-save_data = Dict("labels"=>labels,
-                    labels[1]=>Vector,
-                    labels[2]=>Vector,
-                    labels[3]=>Vector,
-                    labels[4]=>Vector)
+krylov_orders = [10, 100, 1000, 2000]
 
-dim = 100
-maxIter = 100
-quad_order = 197
+problem = Michalewicz(1000)
 
-x0 = rand(Float64, dim)*pi
+for r in krylov_orders
 
-opt = SFNOptimizer(dim, M=0, quad_order=quad_order)
-save_data[labels[1]] = minimize!(opt, copy(x0), michalewicz, itmax=maxIter)
+    f = problem.f
+    x0 = problem.x0
 
-opt = SFNOptimizer(dim, M=1, quad_order=quad_order)
-save_data[labels[2]] = minimize!(opt, copy(x0), michalewicz, itmax=maxIter)
+    for (key, solver) in sfn_solvers
+        solver_stats = solver(copy(x0), f, itmax, krylov_order=r)
 
-opt = SFNOptimizer(dim, M=10, quad_order=quad_order)
-save_data[labels[3]] = minimize!(opt, copy(x0), michalewicz, itmax=maxIter)
+        update_stats!(stats[name], solver_stats, :label, sfn_labels[key])
+    end
+end
 
-save_data[labels[4]] = newton!(copy(x0), michalewicz, α=0.5, itmax=maxIter)
+#quad order
+println("Starting on quadrature order problem...")
 
-save("logs/data/michalewicz_d100.jld2", save_data)
+name = "Michalewicz (Quadrature Order)"
+
+stats[name] = DataFrame(label=String[],
+                        converged=Bool[],
+                        iterations=Int[],
+                        hvp_evals=Int[],
+                        f_seq=AbstractVector[],
+                        g_seq=AbstractVector[])
+
+quadrature_orders = [10, 50, 100, 200]
+
+problem = Michalewicz(1000)
+
+for N in quadrature_orders
+
+    f = problem.f
+    x0 = problem.x0
+
+    for (key, solver) in sfn_solvers
+        solver_stats = solver(copy(x0), f, itmax, quad_order=N)
+
+        update_stats!(stats[name], solver_stats, :label, sfn_labels[key])
+    end
+end
+
+#save
+save("logs/data/michalewicz.jld2", stats)

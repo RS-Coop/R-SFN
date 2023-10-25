@@ -1,0 +1,163 @@
+using Krylov: SymmlqSolver, symmlq!
+using LineSearches: BackTracking
+
+#=
+Newton solvers
+=#
+
+function newton!(x::S, f::F, itmax::Int; α::T=1e0, linesearch::Bool=false) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
+    solver = SymmlqSolver(size(x,1), size(x,1), S)
+    Hv = RHvpOperator(f, x, power=1)
+    
+    stats = SFNStats()
+
+    grads = similar(x)
+
+    converged = false
+    iterations = itmax
+
+    if linesearch
+        ls = BackTracking(order=3)
+    end
+
+    for i = 1:itmax
+        #compute function and gradient
+        fval, back = pullback(f, x)
+        grads .= back(one(fval))[1]
+
+        g_norm = norm(grads)
+
+        #update stats
+        push!(stats.f_seq, fval)
+        push!(stats.g_seq, g_norm)
+
+        #step
+        symmlq!(solver, Hv, grads)
+
+        if linesearch
+            ϕ = t -> f(x-t*solver.x)
+
+            function dϕ(t)
+                fg!(grads, x-t*solver.x)
+                return dot(grads, -solver.x)
+            end
+
+            function ϕdϕ(t)
+                phi = fg!(grads, x-t*solver.x)
+                dphi = dot(grads, -solver.x)
+                return (phi, dphi)
+            end  
+
+            α, _ = ls(ϕ, dϕ, ϕdϕ, 1.0, fval, dot(-solver.x, grads))
+        end
+
+        x .-= α*solver.x
+
+        #check gradient norm
+        if g_norm <= sqrt(eps(T))
+            converged = true
+            iterations = i
+            break
+        end
+
+        #update hvp operator
+        update!(Hv, x)
+    end
+
+    #update some more stats
+    stats.converged = converged
+    stats.iterations = iterations
+    stats.hvp_evals = Hv.nProd
+
+    return stats
+end
+
+function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::Bool=false) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
+    solver = SymmlqSolver(size(x,1), size(x,1), S)
+
+    stats = SFNStats()
+
+    grads = similar(x)
+
+    converged = false
+    iterations = itmax
+
+    if linesearch
+        ls = BackTracking(order=3)
+    end
+
+    for i = 1:itmax
+        #compute function and gradient
+        fval = fg!(grads, x)
+        g_norm = norm(grads)
+
+        #update stats
+        push!(stats.f_seq, fval)
+        push!(stats.g_seq, g_norm)
+
+        #step
+        symmlq!(solver, H(x), grads)
+
+        if linesearch
+            ϕ = t -> f(x-t*solver.x)
+
+            function dϕ(t)
+                fg!(grads, x-t*solver.x)
+                return dot(grads, -solver.x)
+            end
+
+            function ϕdϕ(t)
+                phi = fg!(grads, x-t*solver.x)
+                dphi = dot(grads, -solver.x)
+                return (phi, dphi)
+            end  
+
+            α, _ = ls(ϕ, dϕ, ϕdϕ, 1.0, fval, dot(-solver.x, grads))
+        end
+
+        x .-= α*solver.x
+
+        #check gradient norm
+        if g_norm <= sqrt(eps(T))
+            converged = true
+            iterations = i
+            break
+        end
+    end
+
+    #update some more stats
+    stats.converged = converged
+    stats.iterations = iterations
+    stats.hvp_evals = Hv.nProd
+
+    return stats
+end
+
+#=
+Newton step
+=#
+
+function newton_step!(solver::SymmlqSolver, x::S, f::F, grads::S, Hv::RHvpOperator) where {S<:AbstractVector{<:AbstractFloat}, F}
+    symmlq!(solver, Hv, grads)
+
+    x .-= solver.x[1]
+end
+
+function newton_step!(x::S, f::F, grads::S, hess::H) where {S<:AbstractVector{<:AbstractFloat}, F, H}
+    hess = hess(x)
+    x .-= Symmetric(hess+1e-6*I(size(hess,2)))\grads
+end
+
+#=
+Newton benchmark
+=#
+
+function eval_newton(f, n)
+	solver = SymmlqSolver(n, n, 1, Vector{Float64})
+
+	return @benchmark newton_step!($solver, x, $f, grads, Hv) setup=begin; x=randn($n); grads=gradient($f,x)[1]; Hv=RHvpOperator($f, x, power=1);end
+end
+
+function eval_newton(f, hess, n)
+	return @benchmark newton_step!(x, $f, grads, $hess) setup=begin; x=randn($n); grads=gradient($f,x)[1];end
+end
