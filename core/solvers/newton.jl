@@ -9,7 +9,7 @@ function newton!(x::S, f::F, itmax::Int; α::T=1e0, linesearch::Bool=false) wher
     solver = SymmlqSolver(size(x,1), size(x,1), S)
     Hv = RHvpOperator(f, x, power=1)
     
-    stats = SFNStats()
+    stats = SFNStats(T)
 
     grads = similar(x)
 
@@ -75,7 +75,7 @@ end
 function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::Bool=false) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
     solver = SymmlqSolver(size(x,1), size(x,1), S)
 
-    stats = SFNStats()
+    stats = SFNStats(T)
 
     grads = similar(x)
 

@@ -3,7 +3,7 @@ GD solvers
 =#
 
 function gd!(x::S, f::F, itmax::Int; α=1e-3) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
-    stats = SFNStats()
+    stats = SFNStats(T)
 
     grads = similar(x)
 
@@ -41,7 +41,7 @@ function gd!(x::S, f::F, itmax::Int; α=1e-3) where {T<:AbstractFloat, S<:Abstra
 end
 
 function gd!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α=1e-3) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
-    stats = SFNStats()
+    stats = SFNStats(T)
 
     grads = similar(x)
 
