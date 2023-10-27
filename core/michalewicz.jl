@@ -24,10 +24,12 @@ function michalewicz(x::S) where S<:AbstractVector
     return -res
 end
 
+set_1 = [:gd, :newton_a1, :newton_ahalf, :newton_ls, :sfn, :rsfn_m1, :rsfn_ls, :arc]
+
 problems = Dict("Michalewicz (10)"=>Michalewicz(10),
-                "Michalewicz (100)"=>Michalewicz(100),
-                "Michalewicz (1000)"=>Michalewicz(1000),
-                "Michalewicz (10000)"=>Michalewicz(10000))
+                "Michalewicz (100)"=>Michalewicz(100))#,
+                # "Michalewicz (1000)"=>Michalewicz(1000),
+                # "Michalewicz (10000)"=>Michalewicz(10000))
 
 itmax = 100
 
@@ -51,67 +53,66 @@ for (name, problem) in problems
     f = problem.f
     x0 = problem.x0
 
-    for (key, solver) in solvers
+    for key in set_1
         println(labels[key])
-        solver_stats = solver(copy(x0), f, itmax)
+
+        solver_stats = solver[key](copy(x0), f, itmax)
 
         update_stats!(stats[name], solver_stats, :label, labels[key])
     end
 end
 
 #krylov order
-println("Starting on Krylov problem...")
-
-name = "Michalewicz (Krylov)"
-
-stats[name] = DataFrame(label=String[],
-                        converged=Bool[],
-                        iterations=Int[],
-                        hvp_evals=Int[],
-                        f_seq=AbstractVector[],
-                        g_seq=AbstractVector[])
+println("Starting on Krylov problems...")
 
 krylov_orders = [10, 100, 1000, 2000]
 
-problem = Michalewicz(1000)
+problem = Michalewicz(100)
 
-for r in krylov_orders
+f = problem.f
+x0 = problem.x0
 
-    f = problem.f
-    x0 = problem.x0
+for key in sfn_solvers
+    name = "Michalewicz (Krylov) ($(labels[key]))"
 
-    for (key, solver) in sfn_solvers
-        solver_stats = solver(copy(x0), f, itmax, krylov_order=r)
+    stats[name] = DataFrame(label=String[],
+                                converged=Bool[],
+                                iterations=Int[],
+                                hvp_evals=Int[],
+                                f_seq=AbstractVector[],
+                                g_seq=AbstractVector[])
 
-        update_stats!(stats[name], solver_stats, :label, sfn_labels[key])
+    for r in krylov_orders
+        solver_stats = solvers[key](copy(x0), f, itmax, krylov_order=r)
+
+        update_stats!(stats[name], solver_stats, :label, "r=$r")
     end
 end
 
 #quad order
-println("Starting on quadrature order problem...")
+println("Starting on quadrature order problems...")
 
-name = "Michalewicz (Quadrature Order)"
-
-stats[name] = DataFrame(label=String[],
-                        converged=Bool[],
-                        iterations=Int[],
-                        hvp_evals=Int[],
-                        f_seq=AbstractVector[],
-                        g_seq=AbstractVector[])
-
-quadrature_orders = [10, 50, 100, 200]
+quad_orders = [10, 50, 100, 150]
 
 problem = Michalewicz(1000)
 
-for N in quadrature_orders
+f = problem.f
+x0 = problem.x0
 
-    f = problem.f
-    x0 = problem.x0
+for key in sfn_solvers
+    name = "Michalewicz (Quadrature) ($(labels[key]))"
 
-    for (key, solver) in sfn_solvers
-        solver_stats = solver(copy(x0), f, itmax, quad_order=N)
+    stats[name] = DataFrame(label=String[],
+                                converged=Bool[],
+                                iterations=Int[],
+                                hvp_evals=Int[],
+                                f_seq=AbstractVector[],
+                                g_seq=AbstractVector[])
 
-        update_stats!(stats[name], solver_stats, :label, sfn_labels[key])
+    for N in quad_orders
+        solver_stats = solvers[key](copy(x0), f, itmax, quad_order=N)
+
+        update_stats!(stats[name], solver_stats, :label, "N=$N")
     end
 end
 

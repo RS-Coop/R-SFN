@@ -36,15 +36,9 @@ solvers = Dict(:gd => gd!,
                 :newton_a1 => (args...) -> newton!(args...),
                 :newton_ahalf => (args...) -> newton!(args..., α=0.5),
                 :newton_ls => (args...) -> newton!(args..., linesearch=true),
-                :sfn => (args...) -> rsfn!(args..., M=0.0), 
-                :rsfn_m1 => (args...) -> rsfn!(args..., M=1.0),
-                :rsfn_ls => (args...) -> rsfn!(args..., M=1.0, linesearch=true),
+                :sfn => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=0.0), 
+                :rsfn_m1 => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0),
+                :rsfn_ls => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true),
                 :arc => arc!)
 
-sfn_labels = Dict(:sfn => "SFN", 
-                    :rsfn_m1 => "R-SFN (M=1)",
-                    :rsfn_ls => "R-SFN (line-search)")
-
-sfn_solvers = Dict(:sfn => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=0.0), 
-                    :rsfn_m1 => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0),
-                    :rsfn_ls => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true))
+sfn_solvers = [:sfn, :rsfn_m1, :rsfn_ls]
