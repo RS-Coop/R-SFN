@@ -10,6 +10,8 @@ function gd!(x::S, f::F, itmax::Int; α=1e-3) where {T<:AbstractFloat, S<:Abstra
     converged = false
     iterations = itmax
 
+    tic = time_ns()
+
     for i = 1:itmax
         #compute function and gradient
         fval, back = pullback(f, x)
@@ -32,10 +34,13 @@ function gd!(x::S, f::F, itmax::Int; α=1e-3) where {T<:AbstractFloat, S<:Abstra
         end
     end
 
+    toc = elapsed(tic)
+
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
     stats.hvp_evals = 0
+    stats.run_time = toc
 
     return stats
 end
@@ -47,6 +52,8 @@ function gd!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α=1e-3) where {T<:Abstract
 
     converged = false
     iterations = itmax
+
+    tic = time_ns()
 
     for i = 1:itmax
         #compute function and gradient
@@ -68,10 +75,13 @@ function gd!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α=1e-3) where {T<:Abstract
         end
     end
 
+    toc = elapsed(tic)
+
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
     stats.hvp_evals = 0
+    stats.run_time = toc
 
     return stats
 end

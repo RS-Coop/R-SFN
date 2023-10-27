@@ -20,6 +20,8 @@ function newton!(x::S, f::F, itmax::Int; α::T=1e0, linesearch::Bool=false) wher
         ls = BackTracking(order=3)
     end
 
+    tic = time_ns()
+
     for i = 1:itmax
         #compute function and gradient
         fval, back = pullback(f, x)
@@ -64,10 +66,13 @@ function newton!(x::S, f::F, itmax::Int; α::T=1e0, linesearch::Bool=false) wher
         update!(Hv, x)
     end
 
+    toc = elapsed(tic)
+
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
     stats.hvp_evals = Hv.nProd
+    stats.run_time = toc
 
     return stats
 end
@@ -85,6 +90,8 @@ function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::
     if linesearch
         ls = BackTracking(order=3)
     end
+
+    tic = time_ns()
 
     for i = 1:itmax
         #compute function and gradient
@@ -125,10 +132,13 @@ function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::
         end
     end
 
+    toc = elapsed(tic)
+
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
     stats.hvp_evals = Hv.nProd
+    stats.run_time = toc
 
     return stats
 end

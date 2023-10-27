@@ -2,7 +2,7 @@ using BenchmarkTools
 using Statistics
 using LinearAlgebra
 using Zygote: pullback, gradient, hessian
-using SFN: RHvpOperator, SFNStats, update!
+using SFN: RHvpOperator, SFNStats, update!, elapsed
 using DataFrames
 
 function update_stats!(stats::DataFrame, s::SFNStats, key::Symbol, name::String)
