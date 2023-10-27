@@ -28,8 +28,8 @@ set_2 = [:gd, :newton_ahalf, :newton_ls, :sfn, :rsfn_m1, :rsfn_ls, :arc]
 
 problems = Dict("Rosenbrock (10)"=>(Rosenbrock(10), set_1),
                 "Rosenbrock (100)"=>(Rosenbrock(100), set_2),
-                "Rosenbrock (1000)"=>(Rosenbrock(1000), set_2),
-                "Rosenbrock (10000)"=>(Rosenbrock(10000), set_2))
+                "Rosenbrock (1000)"=>(Rosenbrock(1000), set_2))#,
+                # "Rosenbrock (10000)"=>(Rosenbrock(10000), set_2))
 
 itmax = 100
 
