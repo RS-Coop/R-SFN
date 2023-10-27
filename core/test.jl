@@ -48,12 +48,32 @@ function rosenbrock(x::S) where {T, S<:AbstractVector{T}}
     return res
 end
 
-problem = Rosenbrock(29996)
+mutable struct Michalewicz{S<:AbstractVector{<:AbstractFloat}, F}
+    x0::S
+    f::F
+end
+
+function Michalewicz(dim::Int)
+    return Michalewicz(rand(Float64, dim)*pi, michalewicz)
+end
+
+function michalewicz(x::S) where S<:AbstractVector
+    res = 0.0
+    m = 10
+    @simd for i in eachindex(x)
+        @inbounds res += sin(x[i])*(sin((i*x[i]*2)/pi))^(2*m)
+    end
+    return -res
+end
+
+#
+
+problem = Rosenbrock(100)
 
 f = problem.f
 x0 = problem.x0
 
-opt = SFNOptimizer(size(x0,1), M=1, quad_order=194)
+opt = SFNOptimizer(size(x0,1), M=1, quad_order=100)
 
 #compile
 @profview minimize!(opt, copy(x0), f, itmax=1)

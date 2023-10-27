@@ -7,7 +7,8 @@ include("solvers/solvers.jl")
 CUTEst problems
 =#
 
-problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
+# problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
+problems = CUTEst.select(contype="unc")
 # problems = ["ROSENBR"]
 
 println("Running $(length(problems)) CUTEst problems...")
@@ -35,7 +36,7 @@ for i in eachindex(problems)
     for (key, solver) in solvers
         solver_stats = solver(copy(x0), f, g!, H, itmax)
 
-        update_stats!(stats[key], solver_stats, name)
+        update_stats!(stats[key], solver_stats, :label, name)
     end
 
     finalize(nlp)

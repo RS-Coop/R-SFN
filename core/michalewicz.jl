@@ -56,7 +56,7 @@ for (name, problem) in problems
     for key in set_1
         println(labels[key])
 
-        solver_stats = solver[key](copy(x0), f, itmax)
+        solver_stats = solvers[key](copy(x0), f, itmax)
 
         update_stats!(stats[name], solver_stats, :label, labels[key])
     end
@@ -94,7 +94,7 @@ println("Starting on quadrature order problems...")
 
 quad_orders = [10, 50, 100, 150]
 
-problem = Michalewicz(1000)
+problem = Michalewicz(100)
 
 f = problem.f
 x0 = problem.x0
