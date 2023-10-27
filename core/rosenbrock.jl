@@ -41,6 +41,7 @@ stats = Dict(name => DataFrame(label=String[],
                                     converged=Bool[],
                                     iterations=Int[],
                                     hvp_evals=Int[],
+                                    run_time=Float64[],
                                     f_seq=AbstractVector[],
                                     g_seq=AbstractVector[]) for (name,_) in problems)
 
@@ -79,6 +80,7 @@ for key in sfn_solvers
                                 converged=Bool[],
                                 iterations=Int[],
                                 hvp_evals=Int[],
+                                run_time=Float64[],
                                 f_seq=AbstractVector[],
                                 g_seq=AbstractVector[])
 
@@ -106,6 +108,7 @@ for key in sfn_solvers
                                 converged=Bool[],
                                 iterations=Int[],
                                 hvp_evals=Int[],
+                                run_time=Float64[],
                                 f_seq=AbstractVector[],
                                 g_seq=AbstractVector[])
 
