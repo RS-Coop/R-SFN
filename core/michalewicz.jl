@@ -52,6 +52,7 @@ for (name, problem) in problems
     x0 = problem.x0
 
     for (key, solver) in solvers
+        println(labels[key])
         solver_stats = solver(copy(x0), f, itmax)
 
         update_stats!(stats[name], solver_stats, :label, labels[key])
