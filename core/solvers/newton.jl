@@ -86,6 +86,7 @@ function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::
 
     converged = false
     iterations = itmax
+    nprod = 0
 
     if linesearch
         ls = BackTracking(order=3)
@@ -103,7 +104,9 @@ function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::
         push!(stats.g_seq, g_norm)
 
         #step
-        symmlq!(solver, H(x), grads)
+        Hv = H(x)
+        symmlq!(solver, Hv, grads)
+        nprod += Hv.nprod
 
         if linesearch
             ϕ = t -> f(x-t*solver.x)
@@ -137,7 +140,7 @@ function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
-    stats.hvp_evals = Hv.nProd
+    stats.hvp_evals = nprod
     stats.run_time = toc
 
     return stats

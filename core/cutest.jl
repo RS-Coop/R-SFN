@@ -8,7 +8,7 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-problems = CUTEst.select(contype="unc")
+problems = CUTEst.select(contype="unc", max_var=10000)
 # problems = ["ROSENBR"]
 
 println("Running $(length(problems)) CUTEst problems...")
@@ -19,7 +19,13 @@ itmax = 100
 Benchmark
 =#
 
-stats = Dict(name => DataFrame() for name in names)
+stats = Dict(name => DataFrame(label=String[],
+                                converged=Bool[],
+                                iterations=Int[],
+                                hvp_evals=Int[],
+                                run_time=Float64[],
+                                f_seq=AbstractVector[],
+                                g_seq=AbstractVector[]) for name in names)
 
 for i in eachindex(problems)
     println("Starting on problem $i: $(problems[i])...")
@@ -34,9 +40,9 @@ for i in eachindex(problems)
     println("Problem dimension: $(size(x0,1))")
 
     for (key, solver) in solvers
-        solver_stats = solver(copy(x0), f, g!, H, itmax)
+        solver_stats = solver(copy(x0), f, fg!, H, itmax)
 
-        update_stats!(stats[key], solver_stats, :label, name)
+        update_stats!(stats[key], solver_stats, :label, problems[i])
     end
 
     finalize(nlp)
