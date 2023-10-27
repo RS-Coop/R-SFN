@@ -65,9 +65,9 @@ end
 #krylov order
 println("Starting on Krylov problems...")
 
-krylov_orders = [10, 100, 1000, 2000]
+krylov_orders = [10, 50, 100, 200]
 
-problem = Rosenbrock(1000)
+problem = Rosenbrock(100)
 
 f = problem.f
 x0 = problem.x0
@@ -94,7 +94,7 @@ println("Starting on quadrature order problems...")
 
 quad_orders = [10, 50, 100, 150]
 
-problem = Rosenbrock(1000)
+problem = Rosenbrock(100)
 
 f = problem.f
 x0 = problem.x0
