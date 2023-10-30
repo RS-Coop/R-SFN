@@ -12,6 +12,7 @@ problems = CUTEst.select(contype="unc", max_var=10000)
 # problems = ["ROSENBR"]
 
 println("Running $(length(problems)) CUTEst problems...")
+flush(stdout)
 
 itmax = 100
 
@@ -27,6 +28,10 @@ stats = Dict(name => DataFrame(label=String[],
                                 f_seq=AbstractVector[],
                                 g_seq=AbstractVector[]) for name in names)
 
+#=
+Serial
+=#
+
 for i in eachindex(problems)
     println("Starting on problem $i: $(problems[i])...")
 
@@ -39,6 +44,8 @@ for i in eachindex(problems)
 
     println("Problem dimension: $(size(x0,1))")
 
+    flush(stdout)
+
     for (key, solver) in solvers
         solver_stats = solver(copy(x0), f, fg!, H, itmax)
 
@@ -47,5 +54,51 @@ for i in eachindex(problems)
 
     finalize(nlp)
 end
+
+#=
+Parallel
+=#
+
+broadcast(name -> finalize(CUTEstModel(name)), problems)
+
+addprocs(16)
+
+@everywhere using CUTEst
+@everywhere function evalmodel(problem)
+
+    nlp = CUTEstModel(problem; decode=false)
+
+    x0 = nlp.meta.x0
+    f(x) = obj(nlp, x)
+    fg!(g, x) = objgrad!(nlp, x, g)[1]
+    H(x) = hess_op(nlp, x)
+
+    d = Dict(name=>SolverStats(typeof(x0)) for name in names)
+
+    for (key, solver) in solvers
+        solver_stats = solver(copy(x0), f, fg!, H, itmax)
+
+        d[key] = solver_stats
+    end
+
+    finalize(nlp)
+
+    return d, name
+end
+
+prob_stats = pmap(evalmodel, problems)
+
+for (d, name) in prob_stats
+
+    for (solver, solver_stats) in d
+
+        update_stats!(stats[solver], solver_stats, :label, name)
+
+    end
+end
+
+#=
+Save
+=#
 
 save_stats(stats, "logs/data/cutest", force=true)
