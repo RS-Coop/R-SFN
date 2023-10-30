@@ -8,7 +8,7 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-problems = CUTEst.select(contype="unc", max_var=10000)
+problems = CUTEst.select(contype="unc", max_var=1000)
 # problems = ["ROSENBR"]
 
 println("Running $(length(problems)) CUTEst problems...")

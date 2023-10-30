@@ -1,9 +1,9 @@
 #!/bin/bash
-#SBATCH --time=06:00:00
+#SBATCH --time=08:00:00
 #SBATCH --job-name=rsfn
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=8
+#SBATCH --cpus-per-task=16
 #SBATCH --mem=16G
 #SBATCH --no-requeue
 #SBATCH --account=ucb332_asc1
@@ -21,7 +21,7 @@ module load julia
 # julia --project=$ROOT --threads=auto -- $ROOT/core/michalewicz.jl\
 
 echo "Running cutest.jl"
-julia --project=$ROOT --threads=auto -- $ROOT/core/cutest.jl
+julia --project=$ROOT --threads=$SLURM_CPUS_PER_TASK -- core/cutest.jl
 
 # echo "Plotting"
 # julia --project=$ROOT --threads=auto -- $ROOT/core/plot.jl
