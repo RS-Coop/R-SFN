@@ -1,5 +1,6 @@
 using CUTEst, NLPModels
 using SolverBenchmark: save_stats
+using Distributed
 
 include("solvers/solvers.jl")
 
@@ -8,8 +9,8 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-problems = CUTEst.select(contype="unc", max_var=1000)
-# problems = ["ROSENBR"]
+# problems = CUTEst.select(contype="unc")
+problems = ["ROSENBR", "JUDGE"]
 
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
@@ -31,7 +32,7 @@ stats = Dict(name => DataFrame(label=String[],
 #=
 Serial
 =#
-
+#=
 for i in eachindex(problems)
     println("Starting on problem $i: $(problems[i])...")
 
@@ -54,17 +55,20 @@ for i in eachindex(problems)
 
     finalize(nlp)
 end
-
+=#
 #=
 Parallel
 =#
 
 broadcast(name -> finalize(CUTEstModel(name)), problems)
 
-addprocs(16)
+addprocs(15; exeflags="--project")
 
-@everywhere using CUTEst
+@everywhere using CUTEst, NLPModels
+@everywhere include("solvers/solvers.jl")
 @everywhere function evalmodel(problem)
+
+    itmax = 100
 
     nlp = CUTEstModel(problem; decode=false)
 
@@ -73,7 +77,7 @@ addprocs(16)
     fg!(g, x) = objgrad!(nlp, x, g)[1]
     H(x) = hess_op(nlp, x)
 
-    d = Dict(name=>SolverStats(typeof(x0)) for name in names)
+    d = Dict(name=>SFNStats(typeof(x0[1])) for name in names)
 
     for (key, solver) in solvers
         solver_stats = solver(copy(x0), f, fg!, H, itmax)
@@ -83,7 +87,7 @@ addprocs(16)
 
     finalize(nlp)
 
-    return d, name
+    return d, problem
 end
 
 prob_stats = pmap(evalmodel, problems)

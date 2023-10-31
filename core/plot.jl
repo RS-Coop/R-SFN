@@ -1,7 +1,7 @@
-using Plots: plot, plot!, savefig
-using BenchmarkProfiles: performance_profile, PlotsBackend
+using Plots
+# using BenchmarkProfiles: profile_solvers, PlotsBackend
 using JLD2: load
-using SolverBenchmark: load_stats
+using SolverBenchmark: load_stats, profile_solvers, performance_profile
 
 ###############################################################################
 
@@ -110,16 +110,35 @@ if isfile("logs/data/cutest")
     
     data = load_stats("logs/data/cutest")
 
-    labels = data["labels"]
-    fvals = data["fvals"]
+    time_cost(df) = .!df.converged*Inf + df.run_time
+    it_cost(df) = .!df.converged*Inf + df.iterations
+    hvp_cost(df) = .!df.converged*Inf + df.hvp_evals
 
-    performance_profile(PlotsBackend(), fvals, labels, 
-                        title="CUTEst", 
-                        xlabel="Within this factor of the best (log scale)",
-                        ylabel="Proportion of problems")
+    costs = [time_cost, it_cost]
+    cost_names = ["Time", "Iterations"]
 
-    savefig("logs/figures/cutest-performance-profile.pdf")
+    for i in eachindex(costs)
+        p = performance_profile(data, costs[i])
 
-else println("Skipping CUTEst plot...")
+        Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])")
+    end
+
+    # p = profile_solvers(data, costs, cost_names)
+    # Plots.pdf(p, "logs/figures/performance-profiles")
+
+
+
+
+    # labels = data["labels"]
+    # fvals = data["fvals"]
+
+    # performance_profile(PlotsBackend(), fvals, labels, 
+    #                     title="CUTEst", 
+    #                     xlabel="Within this factor of the best (log scale)",
+    #                     ylabel="Proportion of problems")
+
+    # savefig("logs/figures/cutest-performance-profile.pdf")
+
+# else println("Skipping CUTEst plot...")
 
 end
