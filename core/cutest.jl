@@ -9,8 +9,8 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-# problems = CUTEst.select(contype="unc")
-problems = ["ROSENBR", "JUDGE"]
+problems = CUTEst.select(contype="unc")
+# problems = ["ROSENBR", "JUDGE"]
 
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
@@ -62,7 +62,7 @@ Parallel
 
 broadcast(name -> finalize(CUTEstModel(name)), problems)
 
-addprocs(15; exeflags="--project")
+addprocs(16; exeflags="--project --heap-size-hint=16G")
 
 @everywhere using CUTEst, NLPModels
 @everywhere include("solvers/solvers.jl")

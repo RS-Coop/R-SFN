@@ -21,7 +21,7 @@ module load julia
 # julia --project=$ROOT --threads=auto -- $ROOT/core/michalewicz.jl\
 
 echo "Running cutest.jl"
-julia --project=$ROOT -- core/cutest.jl
+julia --project=$ROOT --heap-size-hint=16G -- core/cutest.jl
 
 # echo "Plotting"
 # julia --project=$ROOT --threads=auto -- $ROOT/core/plot.jl

@@ -2,7 +2,7 @@
 GD solvers
 =#
 
-function gd!(x::S, f::F, itmax::Int; α=1e-3) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
+function gd!(x::S, f::F, itmax::Int; α=1e-3, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
     stats = SFNStats(T)
 
     grads = similar(x)
@@ -27,7 +27,7 @@ function gd!(x::S, f::F, itmax::Int; α=1e-3) where {T<:AbstractFloat, S<:Abstra
         x .-= α*grads
 
         #check gradient norm
-        if g_norm <= sqrt(eps(T))
+        if g_norm <= tol
             converged = true
             iterations = i
             break
@@ -45,7 +45,7 @@ function gd!(x::S, f::F, itmax::Int; α=1e-3) where {T<:AbstractFloat, S<:Abstra
     return stats
 end
 
-function gd!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α=1e-3) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
+function gd!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α=1e-3, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
     stats = SFNStats(T)
 
     grads = similar(x)
@@ -68,7 +68,7 @@ function gd!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α=1e-3) where {T<:Abstract
         x .-= α*grads
 
         #check gradient norm
-        if g_norm <= sqrt(eps(T))
+        if g_norm <= tol
             converged = true
             iterations = i
             break

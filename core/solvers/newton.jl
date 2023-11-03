@@ -5,7 +5,7 @@ using LineSearches: BackTracking
 Newton solvers
 =#
 
-function newton!(x::S, f::F, itmax::Int; α::T=1e0, linesearch::Bool=false) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
+function newton!(x::S, f::F, itmax::Int; α::T=1e0, linesearch::Bool=false, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
     solver = SymmlqSolver(size(x,1), size(x,1), S)
     Hv = RHvpOperator(f, x, power=1)
     
@@ -56,7 +56,7 @@ function newton!(x::S, f::F, itmax::Int; α::T=1e0, linesearch::Bool=false) wher
         x .-= α*solver.x
 
         #check gradient norm
-        if g_norm <= sqrt(eps(T))
+        if g_norm <= tol
             converged = true
             iterations = i
             break
@@ -77,7 +77,7 @@ function newton!(x::S, f::F, itmax::Int; α::T=1e0, linesearch::Bool=false) wher
     return stats
 end
 
-function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::Bool=false) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
+function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::Bool=false, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
     solver = SymmlqSolver(size(x,1), size(x,1), S)
 
     stats = SFNStats(T)
@@ -128,7 +128,7 @@ function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::
         x .-= α*solver.x
 
         #check gradient norm
-        if g_norm <= sqrt(eps(T))
+        if g_norm <= tol
             converged = true
             iterations = i
             break

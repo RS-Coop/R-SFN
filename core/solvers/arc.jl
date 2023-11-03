@@ -1,12 +1,31 @@
-# using AdaptiveRegularization
+using ADNLPModels: ADNLPModel
+using AdaptiveRegularization: ARCqKOp
 
 #=
 ARC solvers
 =#
 function arc!(x::S, f::F, itmax::Int) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
-	return SFNStats(T)
+
+	nlp = ADNLPModel(f, x)
+	
+	stats = ARCqKOp(nlp; max_iter=itmax)
+
+	if (stats.status == :first_order) || (stats.status == :acceptable)
+		converged = true
+	else
+		converged = false
+	end
+
+	sfn_stats = SFNStats(converged, stats.iter, 0, stats.elapsed_time, Float64[], Float64[])
+	
+	return sfn_stats
 end
 
-function arc!(x::S, f::F1, fg!::F2, H::L, itmax::Int) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
-	return SFNStats(T)
+function arc!(nlp::N, itmax::Int) where {N}
+	
+	stats = ARCqKOp(nlp; max_iter=itmax)
+
+	sfn_stats = SFNStats(stats.status, stats.iter, nlp.neval_hprod, stats.elapsed_time, Float64[], Float64[])
+	
+	return sfn_stats
 end
