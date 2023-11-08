@@ -62,7 +62,7 @@ Parallel
 
 broadcast(name -> finalize(CUTEstModel(name)), problems)
 
-addprocs(16; exeflags="--project --heap-size-hint=16G")
+addprocs(16; exeflags=["--project", "--heap-size-hint=16G"])
 
 @everywhere using CUTEst, NLPModels
 @everywhere include("solvers/solvers.jl")
@@ -80,7 +80,11 @@ addprocs(16; exeflags="--project --heap-size-hint=16G")
     d = Dict(name=>SFNStats(typeof(x0[1])) for name in names)
 
     for (key, solver) in solvers
-        solver_stats = solver(copy(x0), f, fg!, H, itmax)
+        if key == :arc
+            solver_stats = solver(nlp, itmax)
+        else
+            solver_stats = solver(copy(x0), f, fg!, H, itmax)
+        end
 
         d[key] = solver_stats
     end

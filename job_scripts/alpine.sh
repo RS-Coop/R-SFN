@@ -11,17 +11,17 @@
 
 ROOT=/projects/cosi1728/R-SFN
 
-module purge
-module load julia
+# module purge
+# module load julia
 
 # echo "Running rosenbrock.jl"
-# julia --project=$ROOT --threads=auto -- $ROOT/core/rosenbrock.jl
+# julia --project=$ROOT -- $ROOT/core/rosenbrock.jl
 
 # echo "Running michalewicz.jl"
-# julia --project=$ROOT --threads=auto -- $ROOT/core/michalewicz.jl\
+# julia --project=$ROOT -- $ROOT/core/michalewicz.jl\
 
 echo "Running cutest.jl"
 julia --project=$ROOT --heap-size-hint=16G -- core/cutest.jl
 
 # echo "Plotting"
-# julia --project=$ROOT --threads=auto -- $ROOT/core/plot.jl
+# julia --project=$ROOT -- $ROOT/core/plot.jl

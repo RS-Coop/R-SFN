@@ -16,7 +16,7 @@ function arc!(x::S, f::F, itmax::Int) where {T<:AbstractFloat, S<:AbstractVector
 		converged = false
 	end
 
-	sfn_stats = SFNStats(converged, stats.iter, 0, stats.elapsed_time, Float64[], Float64[])
+	sfn_stats = SFNStats(converged, stats.iter, nlp.counters.hprod, stats.elapsed_time, Float64[], Float64[])
 	
 	return sfn_stats
 end
@@ -25,7 +25,7 @@ function arc!(nlp::N, itmax::Int) where {N}
 	
 	stats = ARCqKOp(nlp; max_iter=itmax)
 
-	sfn_stats = SFNStats(stats.status, stats.iter, nlp.neval_hprod, stats.elapsed_time, Float64[], Float64[])
+	sfn_stats = SFNStats(stats.status, stats.iter, nlp.counters.hprod, stats.elapsed_time, Float64[], Float64[])
 	
 	return sfn_stats
 end
