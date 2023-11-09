@@ -13,7 +13,7 @@
 ROOT=/projects/cosi1728/R-SFN
 
 module purge
-moduel load gcc
+module load gcc
 # module load julia/1.8.1
 
 echo "Running cutest.jl"

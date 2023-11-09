@@ -25,7 +25,13 @@ function arc!(nlp::N, itmax::Int) where {N}
 	
 	stats = ARCqKOp(nlp; max_iter=itmax)
 
-	sfn_stats = SFNStats(stats.status, stats.iter, nlp.counters.neval_hprod, stats.elapsed_time, Float64[], Float64[])
+	if (stats.status == :first_order) || (stats.status == :acceptable)
+		converged = true
+	else
+		converged = false
+	end
+
+	sfn_stats = SFNStats(converged, stats.iter, nlp.counters.neval_hprod, stats.elapsed_time, Float64[], Float64[])
 	
 	return sfn_stats
 end
