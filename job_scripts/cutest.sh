@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --time=06:00:00
+#SBATCH --time=24:00:00
 #SBATCH --job-name=rsfn
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
@@ -13,6 +13,7 @@
 ROOT=/projects/cosi1728/R-SFN
 
 module purge
+moduel load gcc
 # module load julia/1.8.1
 
 echo "Running cutest.jl"
