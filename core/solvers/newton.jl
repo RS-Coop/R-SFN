@@ -22,7 +22,7 @@ function newton!(x::S, f::F, itmax::Int; α::T=1e0, linesearch::Bool=false, tol:
 
     tic = time_ns()
 
-    for i = 1:itmax
+    for i = 1:itmax+1
         #compute function and gradient
         fval, back = pullback(f, x)
         grads .= back(one(fval))[1]
@@ -32,6 +32,17 @@ function newton!(x::S, f::F, itmax::Int; α::T=1e0, linesearch::Bool=false, tol:
         #update stats
         push!(stats.f_seq, fval)
         push!(stats.g_seq, g_norm)
+
+        #check gradient norm
+        if g_norm <= tol
+            converged = true
+            iterations = i-1
+            break
+        end
+
+        if i==itmax+1
+            break
+        end
 
         #step
         symmlq!(solver, Hv, grads)
@@ -54,13 +65,6 @@ function newton!(x::S, f::F, itmax::Int; α::T=1e0, linesearch::Bool=false, tol:
         end
 
         x .-= α*solver.x
-
-        #check gradient norm
-        if g_norm <= tol
-            converged = true
-            iterations = i
-            break
-        end
 
         #update hvp operator
         update!(Hv, x)
@@ -94,7 +98,7 @@ function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::
 
     tic = time_ns()
 
-    for i = 1:itmax
+    for i = 1:itmax+1
         #compute function and gradient
         fval = fg!(grads, x)
         g_norm = norm(grads)
@@ -102,6 +106,17 @@ function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::
         #update stats
         push!(stats.f_seq, fval)
         push!(stats.g_seq, g_norm)
+
+        #check gradient norm
+        if g_norm <= tol
+            converged = true
+            iterations = i-1
+            break
+        end
+
+        if i==itmax+1
+            break
+        end
 
         #step
         Hv = H(x)
@@ -126,13 +141,6 @@ function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=1e0, linesearch::
         end
 
         x .-= α*solver.x
-
-        #check gradient norm
-        if g_norm <= tol
-            converged = true
-            iterations = i
-            break
-        end
     end
 
     toc = elapsed(tic)

@@ -39,6 +39,6 @@ solvers = Dict(:gd => gd!,
                 :sfn => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=0.0), 
                 :rsfn_m1 => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0),
                 :rsfn_ls => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true),
-                :arc => arc!)
+                :arc => (args...;kwargs...) -> arc!(args...; kwargs...))
 
 sfn_solvers = [:sfn, :rsfn_m1, :rsfn_ls]

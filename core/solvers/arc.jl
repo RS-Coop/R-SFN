@@ -1,37 +1,229 @@
-using ADNLPModels: ADNLPModel
-using AdaptiveRegularization: ARCqKOp
+using Krylov: CgLanczosShiftSolver, cg_lanczos_shift!
 
-#=
-ARC solvers
-=#
-function arc!(x::S, f::F, itmax::Int) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
-
-	nlp = ADNLPModel(f, x)
-	
-	stats = ARCqKOp(nlp; max_iter=itmax)
-
-	if (stats.status == :first_order) || (stats.status == :acceptable)
-		converged = true
-	else
-		converged = false
-	end
-
-	sfn_stats = SFNStats(converged, stats.iter, nlp.counters.neval_hprod, stats.elapsed_time, Float64[], Float64[])
-	
-	return sfn_stats
+function cubic_subprob(d::S, fval::T, grads::S, Hv::H) where {T<:AbstractFloat, S<:AbstractVector{T}, H}
+    res = similar(grads)
+    mul!(res, Hv, d)
+    return fval + dot(grads,d) + 0.5*dot(d, res)
 end
 
-function arc!(nlp::N, itmax::Int) where {N}
-	
-	stats = ARCqKOp(nlp; max_iter=itmax)
+function arc!(x::S, f::F, itmax::Int; α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, tol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
+    #shifts
+    shifts = 10.0 .^ (collect(-20.0:1.0:20.0))
 
-	if (stats.status == :first_order) || (stats.status == :acceptable)
-		converged = true
-	else
-		converged = false
-	end
+	solver = CgLanczosShiftSolver(size(x,1), size(x,1), length(shifts), S)
+    Hv = RHvpOperator(f, x, power=1)
+    
+    stats = SFNStats(T)
 
-	sfn_stats = SFNStats(converged, stats.iter, nlp.counters.neval_hprod, stats.elapsed_time, Float64[], Float64[])
-	
-	return sfn_stats
+    grads = similar(x)
+
+    converged = false
+    iterations = itmax
+
+    tic = time_ns()
+
+    for i = 1:itmax+1
+        #compute function and gradient
+        fval, back = pullback(f, x)
+        grads .= back(one(fval))[1]
+
+        g_norm = norm(grads)
+
+        #update stats
+        push!(stats.f_seq, fval)
+        push!(stats.g_seq, g_norm)
+
+        #check gradient norm
+        if g_norm <= tol
+            converged = true
+            iterations = i-1
+            break
+        end
+
+        if i==itmax+1
+            break
+        end
+
+        #solve subproblem
+        cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, check_curvature=true)
+
+        i = findfirst(solver.converged)
+        j = argmin(abs.(α*shifts[i:length(shifts)]-norm.(solver.x[i:length(shifts)])))
+
+        success = false
+        α_new = α
+
+        while success == false
+            ρ = (fval - f(x+solver.x[j]))/(fval - cubic_subprob(solver.x[j], fval, grads, Hv))
+
+            #unsuccessful
+            if ρ<η1
+                α_new = α
+
+                while α_new > γ1*α
+                    α_new = norm(solver.x[j+1])/shifts[j+1]
+                    j += 1
+                end
+                
+            #successful
+            else
+                success = true
+
+                #step
+                x .+= solver.x[j]
+
+                #very successful
+                if ρ > η2
+                    α_new = γ2*α
+                else
+                    α_new = α
+                end
+            end
+        end
+
+        α = α_new
+
+        #update hvp operator
+        update!(Hv, x)
+    end
+
+    toc = elapsed(tic)
+
+    #update some more stats
+    stats.converged = converged
+    stats.iterations = iterations
+    stats.hvp_evals = Hv.nProd
+    stats.run_time = toc
+
+    return stats
 end
+
+function arc!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, tol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
+    #shifts
+    shifts = 10.0 .^ (collect(-20.0:1.0:20.0))
+
+	solver = CgLanczosShiftSolver(size(x,1), size(x,1), length(shifts), S)
+    
+    stats = SFNStats(T)
+
+    grads = similar(x)
+
+    converged = false
+    iterations = itmax
+    nprod = 0
+
+    tic = time_ns()
+
+    for i = 1:itmax+1
+        #compute function and gradient
+        fval = fg!(grads, x)
+        g_norm = norm(grads)
+
+        #update stats
+        push!(stats.f_seq, fval)
+        push!(stats.g_seq, g_norm)
+
+        #check gradient norm
+        if g_norm <= tol
+            converged = true
+            iterations = i-1
+            break
+        end
+
+        if i==itmax+1
+            break
+        end
+
+        #solve subproblem
+        Hv = H(x)
+        cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, check_curvature=true)
+
+        i = findfirst(solver.converged)
+        j = argmin(abs.(α*shifts[i:length(shifts)]-norm.(solver.x[i:length(shifts)])))
+
+        success = false
+        α_new = α
+
+        while success == false
+            ρ = (fval - f(x+solver.x[j]))/(fval - cubic_subprob(solver.x[j], fval, grads, Hv))
+
+            #unsuccessful
+            if ρ<η1
+                α_new = α
+
+                while α_new > γ1*α
+                    α_new = norm(solver.x[j+1])/shifts[j+1]
+                    j += 1
+                end
+                
+            #successful
+            else
+                success = true
+
+                #step
+                x .+= solver.x[j]
+
+                #very successful
+                if ρ > η2
+                    α_new = γ2*α
+                else
+                    α_new = α
+                end
+            end
+        end
+
+        α = α_new
+
+        #update hvp operations
+        nprod += Hv.nprod
+    end
+
+    toc = elapsed(tic)
+
+    #update some more stats
+    stats.converged = converged
+    stats.iterations = iterations
+    stats.hvp_evals = nprod
+    stats.run_time = toc
+
+    return stats
+end
+
+
+# using ADNLPModels: ADNLPModel
+# using AdaptiveRegularization: ARCqKOp
+
+# #=
+# ARC solvers
+# =#
+# function arc!(x::S, f::F, itmax::Int) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
+
+# 	nlp = ADNLPModel(f, x)
+	
+# 	stats = ARCqKOp(nlp; max_iter=itmax)
+
+# 	if (stats.status == :first_order) || (stats.status == :acceptable)
+# 		converged = true
+# 	else
+# 		converged = false
+# 	end
+
+# 	sfn_stats = SFNStats(converged, stats.iter, nlp.counters.neval_hprod, stats.elapsed_time, Float64[], Float64[])
+	
+# 	return sfn_stats
+# end
+
+# function arc!(nlp::N, itmax::Int) where {N}
+	
+# 	stats = ARCqKOp(nlp; max_iter=itmax)
+
+# 	if (stats.status == :first_order) || (stats.status == :acceptable)
+# 		converged = true
+# 	else
+# 		converged = false
+# 	end
+
+# 	sfn_stats = SFNStats(converged, stats.iter, nlp.counters.neval_hprod, stats.elapsed_time, Float64[], Float64[])
+	
+# 	return sfn_stats
+# end

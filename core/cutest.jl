@@ -9,8 +9,8 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-problems = CUTEst.select(contype="unc")
-# problems = ["ROSENBR", "JUDGE"]
+# problems = CUTEst.select(contype="unc")
+problems = ["ROSENBR", "JUDGE"]
 
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
@@ -48,7 +48,11 @@ for i in eachindex(problems)
     flush(stdout)
 
     for (key, solver) in solvers
-        solver_stats = solver(copy(x0), f, fg!, H, itmax)
+        if key == :arc
+            solver_stats = solver(nlp, itmax)
+        else
+            solver_stats = solver(copy(x0), f, fg!, H, itmax)
+        end
 
         update_stats!(stats[key], solver_stats, :label, problems[i])
     end
@@ -80,16 +84,14 @@ addprocs(16; exeflags=["--project", "--heap-size-hint=16G"])
     d = Dict(name=>SFNStats(typeof(x0[1])) for name in names)
 
     for (key, solver) in solvers
-        if key == :arc
-            solver_stats = solver(nlp, itmax)
-        else
-            solver_stats = solver(copy(x0), f, fg!, H, itmax)
-        end
+        solver_stats = solver(copy(x0), f, fg!, H, itmax)
 
         d[key] = solver_stats
     end
 
     finalize(nlp)
+
+    flush(stdout)
 
     return d, problem
 end

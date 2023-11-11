@@ -114,8 +114,8 @@ if isfile("logs/data/cutest")
     it_cost(df) = .!df.converged*Inf + df.iterations
     hvp_cost(df) = .!df.converged*Inf + df.hvp_evals
 
-    costs = [time_cost, it_cost]
-    cost_names = ["Time", "Iterations"]
+    costs = [time_cost, it_cost, hvp_cost]
+    cost_names = ["time", "iterations", "hvp"]
 
     for i in eachindex(costs)
         p = performance_profile(data, costs[i])

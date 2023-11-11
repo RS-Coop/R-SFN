@@ -68,7 +68,7 @@ end
 
 #
 
-problem = Rosenbrock(100)
+problem = Rosenbrock(10)
 
 f = problem.f
 x0 = problem.x0

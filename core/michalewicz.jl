@@ -27,8 +27,8 @@ end
 set_1 = [:gd, :newton_a1, :newton_ahalf, :newton_ls, :sfn, :rsfn_m1, :rsfn_ls, :arc]
 
 problems = Dict("Michalewicz (10)"=>Michalewicz(10),
-                "Michalewicz (100)"=>Michalewicz(100))#,
-                # "Michalewicz (1000)"=>Michalewicz(1000),
+                "Michalewicz (100)"=>Michalewicz(100),
+                "Michalewicz (1000)"=>Michalewicz(1000))#,
                 # "Michalewicz (10000)"=>Michalewicz(10000))
 
 itmax = 100
