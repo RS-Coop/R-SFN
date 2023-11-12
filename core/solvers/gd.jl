@@ -2,17 +2,17 @@
 GD solvers
 =#
 
-function gd!(x::S, f::F, itmax::Int; α=1e-3, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
+function gd!(x::S, f::F, itmax::Int, time_limit::T; α=1e-3, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
+    tic = time_ns()
+    
     stats = SFNStats(T)
 
     grads = similar(x)
 
     converged = false
-    iterations = itmax
+    iterations = 0
 
-    tic = time_ns()
-
-    for i = 1:itmax+1
+    while iterations<itmax+1
         #compute function and gradient
         fval, back = pullback(f, x)
         grads .= back(one(fval))[1]
@@ -26,40 +26,40 @@ function gd!(x::S, f::F, itmax::Int; α=1e-3, tol::T=1e-6) where {T<:AbstractFlo
         #check gradient norm
         if g_norm <= tol
             converged = true
-            iterations = i-1
             break
         end
 
-        if i==itmax+1
+        #check other exit conditions
+        if (elapsed(tic)>=time_limit) || (iterations==itmax+1)
             break
         end
 
         #step
         x .-= α*grads
-    end
 
-    toc = elapsed(tic)
+        iterations += 1
+    end
 
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
     stats.hvp_evals = 0
-    stats.run_time = toc
+    stats.run_time = elapsed(tic)
 
     return stats
 end
 
-function gd!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α=1e-3, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
+function gd!(x::S, f::F1, fg!::F2, H::L, itmax::Int, time_limit::T; α=1e-3, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
+    tic = time_ns()
+    
     stats = SFNStats(T)
 
     grads = similar(x)
 
     converged = false
-    iterations = itmax
+    iterations = 0
 
-    tic = time_ns()
-
-    for i = 1:itmax+1
+    while iterations<itmax+1
         #compute function and gradient
         fval = fg!(grads, x)
         g_norm = norm(grads)
@@ -71,11 +71,11 @@ function gd!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α=1e-3, tol::T=1e-6) where
         #check gradient norm
         if g_norm <= tol
             converged = true
-            iterations = i-1
             break
         end
 
-        if i==itmax+1
+        #check other exit conditions
+        if (elapsed(tic)>=time_limit) || (iterations==itmax+1)
             break
         end
 
@@ -83,13 +83,11 @@ function gd!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α=1e-3, tol::T=1e-6) where
         x .-= α*grads
     end
 
-    toc = elapsed(tic)
-
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
     stats.hvp_evals = 0
-    stats.run_time = toc
+    stats.run_time = elapsed(tic)
 
     return stats
 end

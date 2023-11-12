@@ -6,23 +6,23 @@ function cubic_subprob(d::S, fval::T, grads::S, Hv::H) where {T<:AbstractFloat, 
     return fval + dot(grads,d) + 0.5*dot(d, res)
 end
 
-function arc!(x::S, f::F, itmax::Int; α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, tol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
+function arc!(x::S, f::F, itmax::Int, time_limit::T; α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, tol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
     #shifts
     shifts = 10.0 .^ (collect(-20.0:1.0:20.0))
 
 	solver = CgLanczosShiftSolver(size(x,1), size(x,1), length(shifts), S)
     Hv = RHvpOperator(f, x, power=1)
+
+    tic = time_ns()
     
     stats = SFNStats(T)
 
     grads = similar(x)
 
     converged = false
-    iterations = itmax
-
-    tic = time_ns()
-
-    for i = 1:itmax+1
+    iterations = 0
+    
+    while iterations<itmax+1
         #compute function and gradient
         fval, back = pullback(f, x)
         grads .= back(one(fval))[1]
@@ -36,11 +36,11 @@ function arc!(x::S, f::F, itmax::Int; α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::
         #check gradient norm
         if g_norm <= tol
             converged = true
-            iterations = i-1
             break
         end
 
-        if i==itmax+1
+        #check other exit conditions
+        if (elapsed(tic)>=time_limit) || (iterations==itmax+1)
             break
         end
 
@@ -85,36 +85,36 @@ function arc!(x::S, f::F, itmax::Int; α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::
 
         #update hvp operator
         update!(Hv, x)
-    end
 
-    toc = elapsed(tic)
+        iterations += 1
+    end
 
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
     stats.hvp_evals = Hv.nProd
-    stats.run_time = toc
+    stats.run_time = elapsed(tic)
 
     return stats
 end
 
-function arc!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, tol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
+function arc!(x::S, f::F1, fg!::F2, H::L, itmax::Int, time_limit::T; α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, tol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
     #shifts
     shifts = 10.0 .^ (collect(-20.0:1.0:20.0))
 
 	solver = CgLanczosShiftSolver(size(x,1), size(x,1), length(shifts), S)
     
+    tic = time_ns()
+
     stats = SFNStats(T)
 
     grads = similar(x)
 
     converged = false
-    iterations = itmax
+    iterations = 0
     nprod = 0
 
-    tic = time_ns()
-
-    for i = 1:itmax+1
+    while iterations<itmax+1
         #compute function and gradient
         fval = fg!(grads, x)
         g_norm = norm(grads)
@@ -126,11 +126,11 @@ function arc!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=10.0, η1::T=0.1, η
         #check gradient norm
         if g_norm <= tol
             converged = true
-            iterations = i-1
             break
         end
 
-        if i==itmax+1
+        #check other exit conditions
+        if (elapsed(tic)>=time_limit) || (iterations==itmax+1)
             break
         end
 
@@ -176,15 +176,15 @@ function arc!(x::S, f::F1, fg!::F2, H::L, itmax::Int; α::T=10.0, η1::T=0.1, η
 
         #update hvp operations
         nprod += Hv.nprod
-    end
 
-    toc = elapsed(tic)
+        iterations += 1
+    end
 
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
     stats.hvp_evals = nprod
-    stats.run_time = toc
+    stats.run_time = elapsed(tic)
 
     return stats
 end

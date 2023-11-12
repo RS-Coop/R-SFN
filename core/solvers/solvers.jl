@@ -33,9 +33,9 @@ labels = Dict(:gd => "Gradient Descent",
                 :arc => "ARC")
 
 solvers = Dict(:gd => gd!,
-                :newton_a1 => (args...) -> newton!(args...),
-                :newton_ahalf => (args...) -> newton!(args..., α=0.5),
-                :newton_ls => (args...) -> newton!(args..., linesearch=true),
+                :newton_a1 => (args...;kwargs...) -> newton!(args...; kwargs...),
+                :newton_ahalf => (args...;kwargs...) -> newton!(args...; kwargs..., α=0.5),
+                :newton_ls => (args...;kwargs...) -> newton!(args...; kwargs..., linesearch=true),
                 :sfn => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=0.0), 
                 :rsfn_m1 => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0),
                 :rsfn_ls => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true),

@@ -32,6 +32,7 @@ problems = Dict("Michalewicz (10)"=>Michalewicz(10),
                 # "Michalewicz (10000)"=>Michalewicz(10000))
 
 itmax = 100
+time_limit = Inf
 
 #=
 Benchmark
@@ -57,7 +58,7 @@ for (name, problem) in problems
     for key in set_1
         println(labels[key])
 
-        solver_stats = solvers[key](copy(x0), f, itmax)
+        solver_stats = solvers[key](copy(x0), f, itmax=itmax, time_limit=time_limit)
 
         update_stats!(stats[name], solver_stats, :label, labels[key])
     end
@@ -85,7 +86,7 @@ for key in sfn_solvers
                                 g_seq=AbstractVector[])
 
     for r in krylov_orders
-        solver_stats = solvers[key](copy(x0), f, itmax, krylov_order=r)
+        solver_stats = solvers[key](copy(x0), f, itmax=itmax, time_limit=time_limit, krylov_order=r)
 
         update_stats!(stats[name], solver_stats, :label, "r=$r")
     end
@@ -113,7 +114,7 @@ for key in sfn_solvers
                                 g_seq=AbstractVector[])
 
     for N in quad_orders
-        solver_stats = solvers[key](copy(x0), f, itmax, quad_order=N)
+        solver_stats = solvers[key](copy(x0), f, itmax=itmax, time_limit=time_limit, quad_order=N)
 
         update_stats!(stats[name], solver_stats, :label, "N=$N")
     end
