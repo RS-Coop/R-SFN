@@ -6,7 +6,7 @@ function cubic_subprob(d::S, fval::T, grads::S, Hv::H) where {T<:AbstractFloat, 
     return fval + dot(grads,d) + 0.5*dot(d, res)
 end
 
-function arc!(x::S, f::F, itmax::Int, time_limit::T; α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, tol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
+function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, tol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
     #shifts
     shifts = 10.0 .^ (collect(-20.0:1.0:20.0))
 
@@ -98,7 +98,7 @@ function arc!(x::S, f::F, itmax::Int, time_limit::T; α::T=10.0, η1::T=0.1, η2
     return stats
 end
 
-function arc!(x::S, f::F1, fg!::F2, H::L, itmax::Int, time_limit::T; α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, tol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
+function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, tol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
     #shifts
     shifts = 10.0 .^ (collect(-20.0:1.0:20.0))
 

@@ -9,14 +9,14 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-problems = CUTEst.select(contype="unc", max_var=50000)
-# problems = ["ROSENBR", "JUDGE"]
+# problems = CUTEst.select(contype="unc", max_var=50000)
+problems = ["ROSENBR", "JUDGE"]
 
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
 
 itmax = Inf
-time_limit = 600
+time_limit = 600.0
 
 #=
 Benchmark
@@ -33,7 +33,7 @@ stats = Dict(name => DataFrame(label=String[],
 #=
 Serial
 =#
-#=
+
 for i in eachindex(problems)
     println("Starting on problem $i: $(problems[i])...")
 
@@ -56,11 +56,11 @@ for i in eachindex(problems)
 
     finalize(nlp)
 end
-=#
+
 #=
 Parallel
 =#
-
+#=
 broadcast(name -> finalize(CUTEstModel(name)), problems)
 
 addprocs(16; exeflags=["--project", "--heap-size-hint=16G"])
@@ -103,7 +103,7 @@ for (d, name) in prob_stats
 
     end
 end
-
+=#
 #=
 Save
 =#

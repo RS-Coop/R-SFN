@@ -5,7 +5,7 @@ using LineSearches: BackTracking
 Newton solvers
 =#
 
-function newton!(x::S, f::F, itmax::Int, time_limit::T; α::T=1e0, linesearch::Bool=false, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
+function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
     solver = SymmlqSolver(size(x,1), size(x,1), S)
     Hv = RHvpOperator(f, x, power=1)
     
@@ -81,7 +81,7 @@ function newton!(x::S, f::F, itmax::Int, time_limit::T; α::T=1e0, linesearch::B
     return stats
 end
 
-function newton!(x::S, f::F1, fg!::F2, H::L, itmax::Int, time_limit::T; α::T=1e0, linesearch::Bool=false, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
+function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
     solver = SymmlqSolver(size(x,1), size(x,1), S)
 
     tic = time_ns()

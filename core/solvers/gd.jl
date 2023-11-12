@@ -2,7 +2,7 @@
 GD solvers
 =#
 
-function gd!(x::S, f::F, itmax::Int, time_limit::T; α=1e-3, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F}
+function gd!(x::S, f::F; itmax::I, time_limit::T, α=1e-3, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
     tic = time_ns()
     
     stats = SFNStats(T)
@@ -49,7 +49,7 @@ function gd!(x::S, f::F, itmax::Int, time_limit::T; α=1e-3, tol::T=1e-6) where 
     return stats
 end
 
-function gd!(x::S, f::F1, fg!::F2, H::L, itmax::Int, time_limit::T; α=1e-3, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L}
+function gd!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α=1e-3, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
     tic = time_ns()
     
     stats = SFNStats(T)
