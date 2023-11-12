@@ -9,8 +9,8 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-# problems = CUTEst.select(contype="unc")
-problems = ["ROSENBR", "JUDGE"]
+problems = CUTEst.select(contype="unc", max_var=1000)
+# problems = ["ROSENBR", "JUDGE"]
 
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
@@ -48,11 +48,7 @@ for i in eachindex(problems)
     flush(stdout)
 
     for (key, solver) in solvers
-        if key == :arc
-            solver_stats = solver(nlp, itmax)
-        else
-            solver_stats = solver(copy(x0), f, fg!, H, itmax)
-        end
+        solver_stats = solver(copy(x0), f, fg!, H, itmax)
 
         update_stats!(stats[key], solver_stats, :label, problems[i])
     end

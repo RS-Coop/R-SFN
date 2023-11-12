@@ -118,6 +118,8 @@ if isfile("logs/data/cutest")
     cost_names = ["time", "iterations", "hvp"]
 
     for i in eachindex(costs)
+        println("Plotting $(cost_names[i]) performance profile...")
+
         p = performance_profile(data, costs[i])
 
         Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])")
