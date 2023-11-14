@@ -31,7 +31,7 @@ problems = Dict("Rosenbrock (10)"=>(Rosenbrock(10), set_1),
                 "Rosenbrock (1000)"=>(Rosenbrock(1000), set_2))#,
                 # "Rosenbrock (10000)"=>(Rosenbrock(10000), set_2))
 
-itmax = 100
+itmax = 250
 time_limit = Inf
 
 #=

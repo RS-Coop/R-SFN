@@ -17,12 +17,12 @@ function rosenbrock(x::S) where {T, S<:AbstractVector{T}}
     return res
 end
 
-problem = Rosenbrock(2)
+problem = Rosenbrock(200)
 
 f = problem.f
 x0 = problem.x0
 
-stats = arc!(x0, f, itmax=Inf, time_limit=280.0)
+stats = arc!(x0, f, itmax=Inf, time_limit=5.0)
 
 println(stats.converged)
 println(stats.iterations)
