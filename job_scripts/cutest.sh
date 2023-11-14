@@ -1,14 +1,16 @@
 #!/bin/bash
-#SBATCH --time=50:00:00
+#SBATCH --time=24:00:00
 #SBATCH --job-name=rsfn
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=16
+#SBATCH --cpus-per-task=1
 #SBATCH --mem=16G
 #SBATCH --no-requeue
 #SBATCH --partition=blanca-appm
 #SBATCH --account=blanca-appm
 #SBATCH --qos=blanca-appm-student
+
+#Memory should be total memory for all cpus
 
 ROOT=/projects/cosi1728/R-SFN
 
