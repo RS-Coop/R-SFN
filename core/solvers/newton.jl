@@ -5,16 +5,13 @@ using LineSearches: BackTracking
 Newton solvers
 =#
 
-function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
+function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, atol::T=1e-6, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
     solver = SymmlqSolver(size(x,1), size(x,1), S)
     Hv = RHvpOperator(f, x, power=1)
     
     tic = time_ns()
 
     stats = SFNStats(T)
-
-    grads = similar(x)
-
     converged = false
     iterations = 0
 
@@ -22,17 +19,21 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
         ls = BackTracking(order=3)
     end
 
+    grads = similar(x)
+
+    #compute function and gradient
+    fval, back = pullback(f, x)
+    grads .= back(one(fval))[1]
+
+    g_norm = norm(grads)
+
+    tol = atol + rtol*g_norm
+
+    #update stats
+    push!(stats.f_seq, fval)
+    push!(stats.g_seq, g_norm)
+
     while iterations<itmax+1
-        #compute function and gradient
-        fval, back = pullback(f, x)
-        grads .= back(one(fval))[1]
-
-        g_norm = norm(grads)
-
-        #update stats
-        push!(stats.f_seq, fval)
-        push!(stats.g_seq, g_norm)
-
         #check gradient norm
         if g_norm <= tol
             converged = true
@@ -40,12 +41,14 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
         end
 
         #check other exit conditions
-        if (elapsed(tic)>=time_limit) || (iterations==itmax+1)
+        time = elapsed(tic)
+
+        if (time>=time_limit) || (iterations==itmax+1)
             break
         end
 
         #step
-        symmlq!(solver, Hv, grads)
+        symmlq!(solver, Hv, grads, timemax=time_limit-time, itmax=krylov_order)
 
         if linesearch
             ϕ = t -> f(x-t*solver.x)
@@ -65,6 +68,16 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
         end
 
         x .-= α*solver.x
+
+        #compute function and gradient
+        fval, back = pullback(f, x)
+        grads .= back(one(fval))[1]
+
+        g_norm = norm(grads)
+
+        #update stats
+        push!(stats.f_seq, fval)
+        push!(stats.g_seq, g_norm)
 
         #update hvp operator
         update!(Hv, x)
@@ -81,15 +94,12 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
     return stats
 end
 
-function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
+function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, atol::T=1e-6, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
     solver = SymmlqSolver(size(x,1), size(x,1), S)
 
     tic = time_ns()
 
     stats = SFNStats(T)
-
-    grads = similar(x)
-
     converged = false
     iterations = 0
     nprod = 0
@@ -98,15 +108,19 @@ function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0,
         ls = BackTracking(order=3)
     end
 
+    grads = similar(x)
+
+    #compute function and gradient
+    fval = fg!(grads, x)
+    g_norm = norm(grads)
+
+    tol = atol + rtol*g_norm
+
+    #update stats
+    push!(stats.f_seq, fval)
+    push!(stats.g_seq, g_norm)
+
     while iterations<itmax+1
-        #compute function and gradient
-        fval = fg!(grads, x)
-        g_norm = norm(grads)
-
-        #update stats
-        push!(stats.f_seq, fval)
-        push!(stats.g_seq, g_norm)
-
         #check gradient norm
         if g_norm <= tol
             converged = true
@@ -114,14 +128,15 @@ function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0,
         end
 
         #check other exit conditions
-        if (elapsed(tic)>=time_limit) || (iterations==itmax+1)
+        time = elapsed(tic)
+
+        if (time>=time_limit) || (iterations==itmax+1)
             break
         end
 
         #step
         Hv = H(x)
-        symmlq!(solver, Hv, grads)
-        nprod += Hv.nprod
+        symmlq!(solver, Hv, grads, itmax=krylov_order, timemax=time_limit-time)
 
         if linesearch
             ϕ = t -> f(x-t*solver.x)
@@ -141,6 +156,17 @@ function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0,
         end
 
         x .-= α*solver.x
+
+        #compute function and gradient
+        fval = fg!(grads, x)
+        g_norm = norm(grads)
+
+        #update stats
+        push!(stats.f_seq, fval)
+        push!(stats.g_seq, g_norm)
+
+        #update hvp operations
+        nprod += Hv.nprod
 
         iterations += 1
     end

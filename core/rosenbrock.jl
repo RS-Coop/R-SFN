@@ -23,13 +23,10 @@ function rosenbrock(x::S) where S<:AbstractVector
     return res
 end
 
-set_1 = [:gd, :newton_a1, :newton_ahalf, :newton_ls, :sfn, :rsfn_m1, :rsfn_ls, :arc]
-set_2 = [:gd, :newton_ahalf, :newton_ls, :sfn, :rsfn_m1, :rsfn_ls, :arc]
-
-problems = Dict("Rosenbrock (10)"=>(Rosenbrock(10), set_1),
-                "Rosenbrock (100)"=>(Rosenbrock(100), set_2),
-                "Rosenbrock (1000)"=>(Rosenbrock(1000), set_2))#,
-                # "Rosenbrock (10000)"=>(Rosenbrock(10000), set_2))
+problems = Dict("Rosenbrock (10)"=>Rosenbrock(10),
+                "Rosenbrock (100)"=>Rosenbrock(100),
+                "Rosenbrock (1000)"=>Rosenbrock(1000),
+                "Rosenbrock (10000)"=>Rosenbrock(10000))
 
 itmax = 250
 time_limit = Inf
@@ -52,10 +49,10 @@ println("Running $(length(problems)) Rosenbrock problems...")
 for (name, problem) in problems
     println("Starting on problem $name...")
 
-    f = problem[1].f
-    x0 = problem[1].x0
+    f = problem.f
+    x0 = problem.x0
 
-    for key in problem[2]
+    for key in analytic_solvers
         println(labels[key])
 
         solver_stats = solvers[key](copy(x0), f, itmax=itmax, time_limit=time_limit)
@@ -67,29 +64,27 @@ end
 #krylov order
 println("Starting on Krylov problems...")
 
-krylov_orders = [10, 50, 100, 200]
+krylov_orders = [10, 20, 50, 100]
 
 problem = Rosenbrock(100)
 
 f = problem.f
 x0 = problem.x0
 
-for key in sfn_solvers
-    name = "Rosenbrock (Krylov) ($(labels[key]))"
+name = "Rosenbrock (Krylov)"
 
-    stats[name] = DataFrame(label=String[],
-                                converged=Bool[],
-                                iterations=Int[],
-                                hvp_evals=Int[],
-                                run_time=Float64[],
-                                f_seq=AbstractVector[],
-                                g_seq=AbstractVector[])
+stats[name] = DataFrame(label=String[],
+                            converged=Bool[],
+                            iterations=Int[],
+                            hvp_evals=Int[],
+                            run_time=Float64[],
+                            f_seq=AbstractVector[],
+                            g_seq=AbstractVector[])
 
-    for r in krylov_orders
-        solver_stats = solvers[key](copy(x0), f, itmax=itmax, time_limit=time_limit, krylov_order=r)
+for r in krylov_orders
+    solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, krylov_order=r)
 
-        update_stats!(stats[name], solver_stats, :label, "r=$r")
-    end
+    update_stats!(stats[name], solver_stats, :label, "r=$r")
 end
 
 #quad order
@@ -102,22 +97,20 @@ problem = Rosenbrock(100)
 f = problem.f
 x0 = problem.x0
 
-for key in sfn_solvers
-    name = "Rosenbrock (Quadrature) ($(labels[key]))"
+name = "Rosenbrock (Quadrature)"
 
-    stats[name] = DataFrame(label=String[],
-                                converged=Bool[],
-                                iterations=Int[],
-                                hvp_evals=Int[],
-                                run_time=Float64[],
-                                f_seq=AbstractVector[],
-                                g_seq=AbstractVector[])
+stats[name] = DataFrame(label=String[],
+                            converged=Bool[],
+                            iterations=Int[],
+                            hvp_evals=Int[],
+                            run_time=Float64[],
+                            f_seq=AbstractVector[],
+                            g_seq=AbstractVector[])
 
-    for N in quad_orders
-        solver_stats = solvers[key](copy(x0), f, itmax=itmax, time_limit=time_limit, quad_order=N)
+for N in quad_orders
+    solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, quad_order=N)
 
-        update_stats!(stats[name], solver_stats, :label, "N=$N")
-    end
+    update_stats!(stats[name], solver_stats, :label, "N=$N")
 end
 
 #save

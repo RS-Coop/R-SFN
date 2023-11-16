@@ -2,27 +2,28 @@
 GD solvers
 =#
 
-function gd!(x::S, f::F; itmax::I, time_limit::T, α=1e-3, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
+function gd!(x::S, f::F; itmax::I, time_limit::T, α=1e-3, atol::T=1e-6, rtol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
     tic = time_ns()
     
     stats = SFNStats(T)
-
-    grads = similar(x)
-
     converged = false
     iterations = 0
 
+    grads = similar(x)
+
+    #compute function and gradient
+    fval, back = pullback(f, x)
+    grads .= back(one(fval))[1]
+
+    g_norm = norm(grads)
+
+    tol = atol + rtol*g_norm
+
+    #update stats
+    push!(stats.f_seq, fval)
+    push!(stats.g_seq, g_norm)
+
     while iterations<itmax+1
-        #compute function and gradient
-        fval, back = pullback(f, x)
-        grads .= back(one(fval))[1]
-
-        g_norm = norm(grads)
-
-        #update stats
-        push!(stats.f_seq, fval)
-        push!(stats.g_seq, g_norm)
-
         #check gradient norm
         if g_norm <= tol
             converged = true
@@ -36,6 +37,16 @@ function gd!(x::S, f::F; itmax::I, time_limit::T, α=1e-3, tol::T=1e-6) where {T
 
         #step
         x .-= α*grads
+
+        #compute function and gradient
+        fval, back = pullback(f, x)
+        grads .= back(one(fval))[1]
+
+        g_norm = norm(grads)
+
+        #update stats
+        push!(stats.f_seq, fval)
+        push!(stats.g_seq, g_norm)
 
         iterations += 1
     end
@@ -49,25 +60,26 @@ function gd!(x::S, f::F; itmax::I, time_limit::T, α=1e-3, tol::T=1e-6) where {T
     return stats
 end
 
-function gd!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α=1e-3, tol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
+function gd!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α=1e-3, atol::T=1e-6, rtol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
     tic = time_ns()
     
     stats = SFNStats(T)
-
-    grads = similar(x)
-
     converged = false
     iterations = 0
 
+    grads = similar(x)
+
+    #compute function and gradient
+    fval = fg!(grads, x)
+    g_norm = norm(grads)
+
+    tol = atol + rtol*g_norm
+
+    #update stats
+    push!(stats.f_seq, fval)
+    push!(stats.g_seq, g_norm)
+
     while iterations<itmax+1
-        #compute function and gradient
-        fval = fg!(grads, x)
-        g_norm = norm(grads)
-
-        #update stats
-        push!(stats.f_seq, fval)
-        push!(stats.g_seq, g_norm)
-
         #check gradient norm
         if g_norm <= tol
             converged = true
@@ -81,6 +93,14 @@ function gd!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α=1e-3, tol::
 
         #step
         x .-= α*grads
+
+        #compute function and gradient
+        fval = fg!(grads, x)
+        g_norm = norm(grads)
+
+        #update stats
+        push!(stats.f_seq, fval)
+        push!(stats.g_seq, g_norm)
     end
 
     #update some more stats

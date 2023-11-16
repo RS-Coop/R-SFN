@@ -3,18 +3,18 @@ using SFN: SFNOptimizer, step!, minimize!
 #=
 R-SFN solvers
 =#
-function rsfn!(x::S, f::F; itmax::I, time_limit::T, M::T=1.0, quad_order::Int=100, krylov_order::Int=0, linesearch::Bool=false) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
-	opt = SFNOptimizer(size(x,1), M=M, quad_order=quad_order, krylov_order=krylov_order)
+function rsfn!(x::S, f::F; itmax::I, time_limit::T, M::T=1.0, quad_order::Int=100, krylov_order::Int=0, tol::T=1e-6, linesearch::Bool=false) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
+	opt = SFNOptimizer(size(x,1), M=M, linesearch=linesearch, quad_order=quad_order, krylov_order=krylov_order, atol=tol)
 
-	stats = minimize!(opt, x, f, linesearch=linesearch, itmax=itmax, time_limit=time_limit)
+	stats = minimize!(opt, x, f, itmax=itmax, time_limit=time_limit)
 
 	return stats
 end
 
-function rsfn!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, M::T=1.0, quad_order::Int=100, krylov_order::Int=0, linesearch::Bool=false) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
-	opt = SFNOptimizer(size(x,1), M=M, quad_order=quad_order, krylov_order=krylov_order)
+function rsfn!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, M::T=1.0, quad_order::Int=100, krylov_order::Int=0, tol::T=1e-6, linesearch::Bool=false) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
+	opt = SFNOptimizer(size(x,1), M=M, linesearch=linesearch, quad_order=quad_order, krylov_order=krylov_order, atol=tol)
 
-	stats = minimize!(opt, x, f, fg!, H, linesearch=linesearch, itmax=itmax, time_limit=time_limit)
+	stats = minimize!(opt, x, f, fg!, H, itmax=itmax, time_limit=time_limit)
 
 	return stats
 end

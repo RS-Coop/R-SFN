@@ -6,7 +6,7 @@ function cubic_subprob(d::S, fval::T, grads::S, Hv::H) where {T<:AbstractFloat, 
     return fval + dot(grads,d) + 0.5*dot(d, res)
 end
 
-function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, tol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
+function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, atol::T=1e-6, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
     #shifts
     shifts = 10.0 .^ (collect(-20.0:1.0:20.0))
 
@@ -16,23 +16,24 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
     tic = time_ns()
     
     stats = SFNStats(T)
+    converged = false
+    iterations = 0
 
     grads = similar(x)
 
-    converged = false
-    iterations = 0
+    #compute function and gradient
+    fval, back = pullback(f, x)
+    grads .= back(one(fval))[1]
+
+    g_norm = norm(grads)
+
+    tol = atol + rtol*g_norm
+
+    #update stats
+    push!(stats.f_seq, fval)
+    push!(stats.g_seq, g_norm)
     
     while iterations<itmax+1
-        #compute function and gradient
-        fval, back = pullback(f, x)
-        grads .= back(one(fval))[1]
-
-        g_norm = norm(grads)
-
-        #update stats
-        push!(stats.f_seq, fval)
-        push!(stats.g_seq, g_norm)
-
         #check gradient norm
         if g_norm <= tol
             converged = true
@@ -40,14 +41,21 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
         end
 
         #check other exit conditions
-        if (elapsed(tic)>=time_limit) || (iterations==itmax+1)
+        time = elapsed(tic)
+
+        if (time>=time_limit) || (iterations==itmax+1)
             break
         end
 
         #solve subproblem
-        cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, check_curvature=true)
+        cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true)
 
         i = findfirst(solver.converged)
+
+        if i===nothing
+            break
+        end
+
         j = argmin(abs.(α*shifts[i:length(shifts)]-norm.(solver.x[i:length(shifts)])))
 
         success = false
@@ -82,6 +90,16 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
         end
 
         α = α_new
+
+        #compute function and gradient
+        fval, back = pullback(f, x)
+        grads .= back(one(fval))[1]
+
+        g_norm = norm(grads)
+
+        #update stats
+        push!(stats.f_seq, fval)
+        push!(stats.g_seq, g_norm)
 
         #update hvp operator
         update!(Hv, x)
@@ -98,7 +116,7 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
     return stats
 end
 
-function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, tol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
+function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, atol::T=1e-6, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
     #shifts
     shifts = 10.0 .^ (collect(-20.0:1.0:20.0))
 
@@ -107,38 +125,46 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
     tic = time_ns()
 
     stats = SFNStats(T)
-
-    grads = similar(x)
-
     converged = false
     iterations = 0
     nprod = 0
 
+    grads = similar(x)
+
+    #compute function and gradient
+    fval = fg!(grads, x)
+    g_norm = norm(grads)
+
+    tol = atol + rtol*g_norm
+
+    #update stats
+    push!(stats.f_seq, fval)
+    push!(stats.g_seq, g_norm)
+
     while iterations<itmax+1
-        #compute function and gradient
-        fval = fg!(grads, x)
-        g_norm = norm(grads)
-
-        #update stats
-        push!(stats.f_seq, fval)
-        push!(stats.g_seq, g_norm)
-
         #check gradient norm
         if g_norm <= tol
             converged = true
             break
         end
-
+        
         #check other exit conditions
-        if (elapsed(tic)>=time_limit) || (iterations==itmax+1)
+        time = elapsed(tic)
+
+        if (time>=time_limit) || (iterations==itmax+1)
             break
         end
 
         #solve subproblem
         Hv = H(x)
-        cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, check_curvature=true)
+        cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true)
 
         i = findfirst(solver.converged)
+
+        if i===nothing
+            break
+        end
+
         j = argmin(abs.(α*shifts[i:length(shifts)]-norm.(solver.x[i:length(shifts)])))
 
         success = false
@@ -173,6 +199,14 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
         end
 
         α = α_new
+
+        #compute function and gradient
+        fval = fg!(grads, x)
+        g_norm = norm(grads)
+
+        #update stats
+        push!(stats.f_seq, fval)
+        push!(stats.g_seq, g_norm)
 
         #update hvp operations
         nprod += Hv.nprod

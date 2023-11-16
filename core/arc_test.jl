@@ -26,7 +26,11 @@ include("solvers/solvers.jl")
 
 using CUTEst, NLPModels
 
-nlp = CUTEstModel("FBRAIN3LS")
+# prob = "CYCLOOCFLS"
+# prob = "FBRAIN3LS"
+prob = "SPARSINE"
+
+nlp = CUTEstModel(prob)
 
 x0 = nlp.meta.x0
 f(x) = obj(nlp, x)
@@ -36,7 +40,7 @@ H(x) = hess_op(nlp, x)
 # # stats = arc!(copy(x0), f, itmax=100, time_limit=60.0)
 # @profview arc!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0)
 # @profview arc!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0)
-stats = arc!(copy(x0), f, fg!, H, itmax=711, time_limit=10.0)
+stats = arc!(copy(x0), f, fg!, H, itmax=Inf, time_limit=60.0, krylov_order=10)
 
 println("ARC")
 println(stats.converged)
@@ -50,7 +54,7 @@ println()
 # stats = rsfn!(copy(x0), f, itmax=100, time_limit=60.0, M=0.0, quad_order=40)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
-stats = rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=50, krylov_order=10)
+stats = rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=600.0, quad_order=50, krylov_order=10, linesearch=true)
 
 println("RSFN")
 println(stats.converged)

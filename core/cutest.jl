@@ -16,7 +16,7 @@ println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
 
 itmax = Inf
-time_limit = 280.0
+time_limit = 600.0
 
 #=
 Benchmark
@@ -28,12 +28,12 @@ stats = Dict(name => DataFrame(label=String[],
                                 hvp_evals=Int[],
                                 run_time=Float64[],
                                 f_seq=AbstractVector[],
-                                g_seq=AbstractVector[]) for name in names)
+                                g_seq=AbstractVector[]) for name in cutest_solvers)
 
 #=
 Serial
 =#
-
+#=
 for i in eachindex(problems)
     println("Starting on problem $i: $(problems[i])...")
 
@@ -48,19 +48,19 @@ for i in eachindex(problems)
 
     flush(stdout)
 
-    for (key, solver) in solvers
-        solver_stats = solver(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
+    for key in cutest_solvers
+        solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
 
         update_stats!(stats[key], solver_stats, :label, problems[i])
     end
 
     finalize(nlp)
 end
-
+=#
 #=
 Parallel
 =#
-#=
+
 broadcast(name -> finalize(CUTEstModel(name)), problems)
 
 addprocs(16; exeflags=["--project", "--heap-size-hint=10G"])
@@ -81,8 +81,8 @@ addprocs(16; exeflags=["--project", "--heap-size-hint=10G"])
 
     d = Dict(name=>SFNStats(typeof(x0[1])) for name in names)
 
-    for (key, solver) in solvers
-        solver_stats = solver(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
+    for key in cutest_solvers
+        solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, krylov_order=50)
 
         d[key] = solver_stats
     end
@@ -102,7 +102,7 @@ for (d, name) in prob_stats
 
     end
 end
-=#
+
 #=
 Save
 =#
