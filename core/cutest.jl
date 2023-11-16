@@ -63,7 +63,7 @@ Parallel
 #=
 broadcast(name -> finalize(CUTEstModel(name)), problems)
 
-addprocs(16; exeflags=["--project", "--heap-size-hint=16G"])
+addprocs(16; exeflags=["--project", "--heap-size-hint=10G"])
 
 @everywhere using CUTEst, NLPModels
 @everywhere include("solvers/solvers.jl")
@@ -88,8 +88,6 @@ addprocs(16; exeflags=["--project", "--heap-size-hint=16G"])
     end
 
     finalize(nlp)
-
-    flush(stdout)
 
     return d, problem
 end

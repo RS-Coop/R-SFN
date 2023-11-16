@@ -4,7 +4,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=16G
+#SBATCH --mem=10G
 #SBATCH --no-requeue
 #SBATCH --partition=blanca-appm
 #SBATCH --account=blanca-appm
@@ -19,4 +19,4 @@ module load gcc
 # module load julia/1.8.1
 
 echo "Running cutest.jl"
-julia --project=$ROOT --heap-size-hint=16G -- $ROOT/core/cutest.jl
+julia --project=$ROOT --heap-size-hint=10G -- $ROOT/core/cutest.jl

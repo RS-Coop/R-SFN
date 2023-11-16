@@ -61,7 +61,7 @@ if isfile("logs/data/rosenbrock.jld2")
         for solver_stats in eachrow(stats)
             label = solver_stats[:label]
             vals = solver_stats[:f_seq]
-            plot!(collect(1:size(vals,1)), vals, w=3, label=label)
+            plot!(collect(1:size(vals,1)), vals, w=3, label=label, linestyle=:auto)
         end
 
         savefig("logs/figures/$problem.pdf")
