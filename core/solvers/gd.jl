@@ -2,12 +2,16 @@
 GD solvers
 =#
 
-function gd!(x::S, f::F; itmax::I, time_limit::T, α=1e-3, atol::T=1e-6, rtol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
+function gd!(x::S, f::F; itmax::I, time_limit::T, α=1e-3, linesearch::Bool=false, atol::T=1e-6, rtol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
     tic = time_ns()
     
     stats = SFNStats(T)
     converged = false
     iterations = 0
+
+    if linesearch
+        ls = BackTracking(order=3)
+    end
 
     grads = similar(x)
 
@@ -35,6 +39,28 @@ function gd!(x::S, f::F; itmax::I, time_limit::T, α=1e-3, atol::T=1e-6, rtol::T
             break
         end
 
+        if linesearch
+            function ϕ(t)
+                stats.f_evals += 1
+                return f(x-t*grads)
+            end
+
+            function dϕ(t)
+                stats.f_evals += 1
+                fg!(grads, x-t*grads)
+                return dot(grads, -grads)
+            end
+
+            function ϕdϕ(t)
+                stats.f_evals += 1
+                phi = fg!(grads, x-t*grads)
+                dphi = dot(grads, -grads)
+                return (phi, dphi)
+            end  
+
+            α, _ = ls(ϕ, dϕ, ϕdϕ, 1.0, fval, dot(-grads, grads))
+        end
+
         #step
         x .-= α*grads
 
@@ -54,18 +80,23 @@ function gd!(x::S, f::F; itmax::I, time_limit::T, α=1e-3, atol::T=1e-6, rtol::T
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
+    stats.f_evals += iterations+1
     stats.hvp_evals = 0
     stats.run_time = elapsed(tic)
 
     return stats
 end
 
-function gd!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α=1e-3, atol::T=1e-6, rtol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
+function gd!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α=1e-3, linesearch::Bool=false, atol::T=1e-6, rtol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
     tic = time_ns()
     
     stats = SFNStats(T)
     converged = false
     iterations = 0
+
+    if linesearch
+        ls = BackTracking(order=3)
+    end
 
     grads = similar(x)
 
@@ -91,6 +122,28 @@ function gd!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α=1e-3, atol:
             break
         end
 
+        if linesearch
+            function ϕ(t)
+                stats.f_evals += 1
+                return f(x-t*grads)
+            end
+
+            function dϕ(t)
+                stats.f_evals += 1
+                fg!(grads, x-t*grads)
+                return dot(grads, -grads)
+            end
+
+            function ϕdϕ(t)
+                stats.f_evals += 1
+                phi = fg!(grads, x-t*grads)
+                dphi = dot(grads, -grads)
+                return (phi, dphi)
+            end  
+
+            α, _ = ls(ϕ, dϕ, ϕdϕ, 1.0, fval, dot(-grads, grads))
+        end
+
         #step
         x .-= α*grads
 
@@ -101,11 +154,14 @@ function gd!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α=1e-3, atol:
         #update stats
         push!(stats.f_seq, fval)
         push!(stats.g_seq, g_norm)
+
+        iterations += 1
     end
 
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
+    stats.f_evals += iterations+1
     stats.hvp_evals = 0
     stats.run_time = elapsed(tic)
 

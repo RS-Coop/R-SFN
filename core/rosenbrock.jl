@@ -38,6 +38,7 @@ Benchmark
 stats = Dict(name => DataFrame(label=String[],
                                     converged=Bool[],
                                     iterations=Int[],
+                                    f_evals=Int[],
                                     hvp_evals=Int[],
                                     run_time=Float64[],
                                     f_seq=AbstractVector[],
@@ -58,7 +59,7 @@ for (name, problem) in problems
 
         solver_stats = solvers[key](copy(x0), f, itmax=itmax, time_limit=time_limit)
 
-        update_stats!(stats[name], solver_stats, :label, labels[key])
+        update_stats!(stats[name], solver_stats, (:label, labels[key]))
     end
 end
 
@@ -78,6 +79,7 @@ name = "Rosenbrock (Krylov)"
 stats[name] = DataFrame(label=String[],
                             converged=Bool[],
                             iterations=Int[],
+                            f_evals=Int[],
                             hvp_evals=Int[],
                             run_time=Float64[],
                             f_seq=AbstractVector[],
@@ -86,7 +88,7 @@ stats[name] = DataFrame(label=String[],
 for r in krylov_orders
     solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, krylov_order=r)
 
-    update_stats!(stats[name], solver_stats, :label, "r=$r")
+    update_stats!(stats[name], solver_stats, (:label, "r=$r"))
 end
 
 #quad order
@@ -105,6 +107,7 @@ name = "Rosenbrock (Quadrature)"
 stats[name] = DataFrame(label=String[],
                             converged=Bool[],
                             iterations=Int[],
+                            f_evals=Int[],
                             hvp_evals=Int[],
                             run_time=Float64[],
                             f_seq=AbstractVector[],
@@ -113,7 +116,7 @@ stats[name] = DataFrame(label=String[],
 for N in quad_orders
     solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, quad_order=N)
 
-    update_stats!(stats[name], solver_stats, :label, "N=$N")
+    update_stats!(stats[name], solver_stats, (:label, "N=$N"))
 end
 
 #save

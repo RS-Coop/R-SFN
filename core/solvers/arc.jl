@@ -13,6 +13,10 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
 	solver = CgLanczosShiftSolver(size(x,1), size(x,1), length(shifts), S)
     Hv = RHvpOperator(f, x, power=1)
 
+    if krylov_order == 0
+        krylov_order = size(x,1)
+    end
+
     tic = time_ns()
     
     stats = SFNStats(T)
@@ -62,6 +66,8 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
         α_new = α
 
         while success == false
+            stats.f_evals += 1
+
             ρ = (fval - f(x+solver.x[j]))/(fval - cubic_subprob(solver.x[j], fval, grads, Hv))
 
             #unsuccessful
@@ -110,6 +116,7 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
+    stats.f_evals += iterations+1
     stats.hvp_evals = Hv.nProd
     stats.run_time = elapsed(tic)
 
@@ -121,6 +128,10 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
     shifts = 10.0 .^ (collect(-20.0:1.0:20.0))
 
 	solver = CgLanczosShiftSolver(size(x,1), size(x,1), length(shifts), S)
+
+    if krylov_order == 0
+        krylov_order = size(x,1)
+    end
     
     tic = time_ns()
 
@@ -171,6 +182,8 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
         α_new = α
 
         while success == false
+            stats.f_evals += 1
+            
             ρ = (fval - f(x+solver.x[j]))/(fval - cubic_subprob(solver.x[j], fval, grads, Hv))
 
             #unsuccessful
@@ -217,6 +230,7 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
+    stats.f_evals += iterations+1
     stats.hvp_evals = nprod
     stats.run_time = elapsed(tic)
 

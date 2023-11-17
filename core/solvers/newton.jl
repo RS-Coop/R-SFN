@@ -8,6 +8,10 @@ Newton solvers
 function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, atol::T=1e-6, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
     solver = SymmlqSolver(size(x,1), size(x,1), S)
     Hv = RHvpOperator(f, x, power=1)
+
+    if krylov_order == 0
+        krylov_order = size(x,1)
+    end
     
     tic = time_ns()
 
@@ -51,14 +55,19 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
         symmlq!(solver, Hv, grads, timemax=time_limit-time, itmax=krylov_order)
 
         if linesearch
-            ϕ = t -> f(x-t*solver.x)
+            function ϕ(t)
+                stats.f_evals += 1
+                return f(x-t*solver.x)
+            end
 
             function dϕ(t)
+                stats.f_evals += 1
                 fg!(grads, x-t*solver.x)
                 return dot(grads, -solver.x)
             end
 
             function ϕdϕ(t)
+                stats.f_evals += 1
                 phi = fg!(grads, x-t*solver.x)
                 dphi = dot(grads, -solver.x)
                 return (phi, dphi)
@@ -88,6 +97,7 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
+    stats.f_evals += iterations+1
     stats.hvp_evals = Hv.nProd
     stats.run_time = elapsed(tic)
 
@@ -96,6 +106,10 @@ end
 
 function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, atol::T=1e-6, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
     solver = SymmlqSolver(size(x,1), size(x,1), S)
+
+    if krylov_order == 0
+        krylov_order = size(x,1)
+    end
 
     tic = time_ns()
 
@@ -139,14 +153,19 @@ function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0,
         symmlq!(solver, Hv, grads, itmax=krylov_order, timemax=time_limit-time)
 
         if linesearch
-            ϕ = t -> f(x-t*solver.x)
+            function ϕ(t)
+                stats.f_evals += 1
+                return f(x-t*solver.x)
+            end
 
             function dϕ(t)
+                stats.f_evals += 1
                 fg!(grads, x-t*solver.x)
                 return dot(grads, -solver.x)
             end
 
             function ϕdϕ(t)
+                stats.f_evals += 1
                 phi = fg!(grads, x-t*solver.x)
                 dphi = dot(grads, -solver.x)
                 return (phi, dphi)
@@ -174,6 +193,7 @@ function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0,
     #update some more stats
     stats.converged = converged
     stats.iterations = iterations
+    stats.f_evals += iterations+1
     stats.hvp_evals = nprod
     stats.run_time = elapsed(tic)
 

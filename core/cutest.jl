@@ -9,8 +9,8 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-problems = CUTEst.select(contype="unc")
-# problems = ["ROSENBR", "JUDGE"]
+# problems = CUTEst.select(contype="unc", max_var=10)
+problems = ["ROSENBR", "JUDGE"]
 
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
@@ -25,15 +25,17 @@ Benchmark
 stats = Dict(name => DataFrame(label=String[],
                                 converged=Bool[],
                                 iterations=Int[],
+                                f_evals=Int[],
                                 hvp_evals=Int[],
                                 run_time=Float64[],
                                 f_seq=AbstractVector[],
-                                g_seq=AbstractVector[]) for name in cutest_solvers)
+                                g_seq=AbstractVector[],
+                                relative_error=Float64[]) for name in cutest_solvers)
 
 #=
 Serial
 =#
-#=
+
 for i in eachindex(problems)
     println("Starting on problem $i: $(problems[i])...")
 
@@ -48,19 +50,38 @@ for i in eachindex(problems)
 
     flush(stdout)
 
-    for key in cutest_solvers
+    min = Inf
+    stats_temp = Array{SFNStats}(undef, length(cutest_solvers))
+
+    for (k, key) in enumerate(cutest_solvers)
         solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
 
-        update_stats!(stats[key], solver_stats, :label, problems[i])
+        solver_min = solver_stats.f_seq[length(solver_stats.f_seq)]
+
+        if solver_min < min
+            min = solver_min
+        end
+
+        stats_temp[k] = solver_stats
+    end
+
+    for (k, key) in enumerate(cutest_solvers)
+        solver_min = stats_temp[k].f_seq[length(stats_temp[k].f_seq)]
+
+        re = abs(solver_min-min)/min
+
+        update_stats!(stats[key], stats_temp[k], (:label, problems[i]), (:relative_error, re))
     end
 
     finalize(nlp)
 end
-=#
+
+println(stats[:newton_ls])
+
 #=
 Parallel
 =#
-
+#=
 broadcast(name -> finalize(CUTEstModel(name)), problems)
 
 addprocs(16; exeflags=["--project", "--heap-size-hint=10G"])
@@ -79,30 +100,38 @@ addprocs(16; exeflags=["--project", "--heap-size-hint=10G"])
     fg!(g, x) = objgrad!(nlp, x, g)[1]
     H(x) = hess_op(nlp, x)
 
-    d = Dict(name=>SFNStats(typeof(x0[1])) for name in names)
+    d = Dict(name=>SFNStats(typeof(x0[1])) for name in cutest_solvers)
+
+    min = Inf
 
     for key in cutest_solvers
         solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, krylov_order=50)
+
+        solver_min = solver_stats.f_seq[length(solver_stats.f_seq)]
+
+        if solver_min < min
+            min = solver_min
+        end
 
         d[key] = solver_stats
     end
 
     finalize(nlp)
 
-    return d, problem
+    return d, problem, min
 end
 
 prob_stats = pmap(evalmodel, problems)
 
-for (d, name) in prob_stats
+for (d, name, min) in prob_stats
 
     for (solver, solver_stats) in d
 
-        update_stats!(stats[solver], solver_stats, :label, name)
+        update_stats!(stats[solver], solver_stats, (:label, name), (:min, min))
 
     end
 end
-
+=#
 #=
 Save
 =#

@@ -91,7 +91,7 @@ if isfile("logs/data/michalewicz.jld2")
         for solver_stats in eachrow(stats)
             label = solver_stats[:label]
             vals = solver_stats[:f_seq]
-            plot!(collect(1:size(vals,1)), vals, w=3, label=label)
+            plot!(collect(1:size(vals,1)), vals, w=3, label=label, linestyle=:auto)
         end
 
         savefig("logs/figures/$problem.pdf")
@@ -112,10 +112,11 @@ if isfile("logs/data/cutest")
 
     time_cost(df) = .!df.converged*Inf + df.run_time
     it_cost(df) = .!df.converged*Inf + df.iterations
-    hvp_cost(df) = .!df.converged*Inf + df.hvp_evals
+    eval_cost(df) = .!df.converged*Inf + df.f_evals + df.hvp_evals
+    solution_cost(df) = df.relative_error
 
-    costs = [time_cost, it_cost, hvp_cost]
-    cost_names = ["time", "iterations", "hvp"]
+    costs = [time_cost, it_cost, eval_cost, solution_cost]
+    cost_names = ["time", "iterations", "evals", "solution"]
 
     for i in eachindex(costs)
         println("Plotting $(cost_names[i]) performance profile...")
@@ -127,9 +128,6 @@ if isfile("logs/data/cutest")
 
     # p = profile_solvers(data, costs, cost_names)
     # Plots.pdf(p, "logs/figures/performance-profiles")
-
-
-
 
     # labels = data["labels"]
     # fvals = data["fvals"]
