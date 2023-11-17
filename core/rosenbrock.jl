@@ -54,6 +54,7 @@ for (name, problem) in problems
 
     for key in analytic_solvers
         println(labels[key])
+        flush(stdout)
 
         solver_stats = solvers[key](copy(x0), f, itmax=itmax, time_limit=time_limit)
 
@@ -63,6 +64,7 @@ end
 
 #krylov order
 println("Starting on Krylov problems...")
+flush(stdout)
 
 krylov_orders = [10, 20, 50, 100]
 
@@ -89,6 +91,7 @@ end
 
 #quad order
 println("Starting on quadrature order problems...")
+flush(stdout)
 
 quad_orders = [10, 50, 100, 150]
 
