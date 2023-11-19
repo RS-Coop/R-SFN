@@ -3,8 +3,8 @@
 #SBATCH --job-name=rsfn
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=1
-#SBATCH --mem=10G
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=160G
 #SBATCH --no-requeue
 #SBATCH --partition=blanca-appm
 #SBATCH --account=blanca-appm

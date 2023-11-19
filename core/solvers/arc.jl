@@ -97,6 +97,10 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
 
         α = α_new
 
+        if α == Inf
+            break
+        end
+
         #compute function and gradient
         fval, back = pullback(f, x)
         grads .= back(one(fval))[1]
@@ -212,6 +216,10 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
         end
 
         α = α_new
+
+        if α == Inf
+            break
+        end
 
         #compute function and gradient
         fval = fg!(grads, x)
