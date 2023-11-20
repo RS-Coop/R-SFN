@@ -19,7 +19,7 @@ include("solvers/solvers.jl")
 #     return res
 # end
 
-# problem = Rosenbrock(1000)
+# problem = Rosenbrock(10000)
 
 # f = problem.f
 # x0 = problem.x0
@@ -41,28 +41,28 @@ H(x) = hess_op(nlp, x)
 # # stats = arc!(copy(x0), f, itmax=100, time_limit=60.0)
 # @profview arc!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0)
 # @profview arc!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0)
-stats = arc!(copy(x0), f, fg!, H, itmax=Inf, time_limit=60.0, krylov_order=10)
+# stats = arc!(copy(x0), f, fg!, H, itmax=Inf, time_limit=60.0, krylov_order=10)
 
-println("ARC")
-println(stats.converged)
-println(stats.iterations)
-println(stats.hvp_evals)
-println(stats.run_time)
-println(length(stats.f_seq), stats.f_seq[1:2], stats.f_seq[length(stats.f_seq)-1:length(stats.f_seq)])
-
-println()
-
-# stats = rsfn!(copy(x0), f, itmax=100, time_limit=60.0, M=0.0, quad_order=40)
-# @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
-# @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
-# stats = rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=60.0, quad_order=50, krylov_order=10, linesearch=true)
-
-# println("RSFN")
+# println("ARC")
 # println(stats.converged)
 # println(stats.iterations)
 # println(stats.hvp_evals)
 # println(stats.run_time)
 # println(length(stats.f_seq), stats.f_seq[1:2], stats.f_seq[length(stats.f_seq)-1:length(stats.f_seq)])
+
+# println()
+
+# stats = rsfn!(copy(x0), f, itmax=Inf, time_limit=600.0, M=0.0, quad_order=40, krylov_order=10, linesearch=true)
+# @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
+# @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
+stats = rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=60.0, quad_order=50, krylov_order=10, linesearch=true)
+
+println("RSFN")
+println(stats.converged)
+println(stats.iterations)
+println(stats.hvp_evals)
+println(stats.run_time)
+println(length(stats.f_seq), stats.f_seq[1:2], stats.f_seq[length(stats.f_seq)-1:length(stats.f_seq)])
 
 finalize(nlp)
 

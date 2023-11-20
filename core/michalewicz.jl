@@ -43,7 +43,8 @@ stats = Dict(name => DataFrame(label=String[],
                                     hvp_evals=Int[],
                                     run_time=Float64[],
                                     f_seq=AbstractVector[],
-                                    g_seq=AbstractVector[]) for (name,_) in problems)
+                                    g_seq=AbstractVector[],
+                                    krylov_iterations=AbstractVector[]) for (name,_) in problems)
 
 #dimension
 println("Running $(length(problems)) Michalewicz problems...")
@@ -84,7 +85,8 @@ stats[name] = DataFrame(label=String[],
                             hvp_evals=Int[],
                             run_time=Float64[],
                             f_seq=AbstractVector[],
-                            g_seq=AbstractVector[])
+                            g_seq=AbstractVector[],
+                            krylov_iterations=AbstractVector[])
 
 for r in krylov_orders
     solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, krylov_order=r)
@@ -112,7 +114,8 @@ stats[name] = DataFrame(label=String[],
                             hvp_evals=Int[],
                             run_time=Float64[],
                             f_seq=AbstractVector[],
-                            g_seq=AbstractVector[])
+                            g_seq=AbstractVector[],
+                            krylov_iterations=AbstractVector[])
 
 for N in quad_orders
     solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, quad_order=N)

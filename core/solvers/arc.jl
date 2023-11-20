@@ -54,6 +54,8 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
         #solve subproblem
         cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true)
 
+        push!(stats.krylov_iterations, solver.stats.niter)
+
         i = findfirst(solver.converged)
 
         if i===nothing
@@ -173,6 +175,8 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
         #solve subproblem
         Hv = H(x)
         cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true)
+
+        push!(stats.krylov_iterations, solver.stats.niter)
 
         i = findfirst(solver.converged)
 

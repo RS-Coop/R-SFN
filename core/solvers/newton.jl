@@ -54,6 +54,8 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
         #step
         symmlq!(solver, Hv, grads, timemax=time_limit-time, itmax=krylov_order)
 
+        push!(stats.krylov_iterations, solver.stats.niter)
+
         if linesearch
             function ϕ(t)
                 stats.f_evals += 1
@@ -151,6 +153,8 @@ function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0,
         #step
         Hv = H(x)
         symmlq!(solver, Hv, grads, itmax=krylov_order, timemax=time_limit-time)
+
+        push!(stats.krylov_iterations, solver.stats.niter)
 
         if linesearch
             function ϕ(t)

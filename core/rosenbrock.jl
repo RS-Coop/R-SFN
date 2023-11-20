@@ -28,8 +28,8 @@ problems = Dict("Rosenbrock (10)"=>Rosenbrock(10),
                 "Rosenbrock (1000)"=>Rosenbrock(1000),
                 "Rosenbrock (10000)"=>Rosenbrock(10000))
 
-itmax = 250
-time_limit = Inf
+itmax = Inf
+time_limit = 60.0
 
 #=
 Benchmark
@@ -42,7 +42,8 @@ stats = Dict(name => DataFrame(label=String[],
                                     hvp_evals=Int[],
                                     run_time=Float64[],
                                     f_seq=AbstractVector[],
-                                    g_seq=AbstractVector[]) for (name,_) in problems)
+                                    g_seq=AbstractVector[],
+                                    krylov_iterations=AbstractVector[]) for (name,_) in problems)
 
 # #dimension
 println("Running $(length(problems)) Rosenbrock problems...")
@@ -83,7 +84,8 @@ stats[name] = DataFrame(label=String[],
                             hvp_evals=Int[],
                             run_time=Float64[],
                             f_seq=AbstractVector[],
-                            g_seq=AbstractVector[])
+                            g_seq=AbstractVector[],
+                            krylov_iterations=AbstractVector[])
 
 for r in krylov_orders
     solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, krylov_order=r)
@@ -111,7 +113,8 @@ stats[name] = DataFrame(label=String[],
                             hvp_evals=Int[],
                             run_time=Float64[],
                             f_seq=AbstractVector[],
-                            g_seq=AbstractVector[])
+                            g_seq=AbstractVector[],
+                            krylov_iterations=AbstractVector[])
 
 for N in quad_orders
     solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, quad_order=N)
