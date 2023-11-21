@@ -11,13 +11,14 @@ CUTEst problems
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
 # problems = CUTEst.select(contype="unc")
 # problems = ["ROSENBR", "JUDGE"]
-problems = ["NELSONLS", "THURBERLS"]
+# problems = ["NELSONLS", "THURBERLS", "CERI651ALS"]
+problems = ["THURBERLS", "CERI651ALS"]
 
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
 
 itmax = Inf
-time_limit = 30.0
+time_limit = 10.0
 
 #=
 Benchmark
@@ -31,6 +32,7 @@ stats = Dict(name => DataFrame(label=String[],
                                 run_time=Float64[],
                                 f_seq=AbstractVector[],
                                 g_seq=AbstractVector[],
+                                krylov_iterations=AbstractVector[],
                                 relative_error=Float64[]) for name in cutest_solvers)
 
 #=
@@ -55,6 +57,9 @@ for i in eachindex(problems)
     stats_temp = Array{SFNStats}(undef, length(cutest_solvers))
 
     for (k, key) in enumerate(cutest_solvers)
+        println(labels[key])
+        flush(stdout)
+
         solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
 
         solver_min = solver_stats.f_seq[length(solver_stats.f_seq)]

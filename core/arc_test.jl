@@ -29,7 +29,8 @@ using CUTEst, NLPModels
 # prob = "CYCLOOCFLS"
 # prob = "FBRAIN3LS"
 # prob = "SPARSINE"
-prob = "NELSONLS"
+# prob = "NELSONLS"
+prob = "CERI651ALS"
 
 nlp = CUTEstModel(prob)
 
@@ -55,7 +56,7 @@ H(x) = hess_op(nlp, x)
 # stats = rsfn!(copy(x0), f, itmax=Inf, time_limit=600.0, M=0.0, quad_order=40, krylov_order=10, linesearch=true)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
-stats = rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=60.0, quad_order=50, krylov_order=10, linesearch=true)
+stats = rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=30.0, quad_order=50, krylov_order=1, linesearch=true)
 
 println("RSFN")
 println(stats.converged)
