@@ -38,7 +38,7 @@ stats = Dict(name => DataFrame(label=String[],
 #=
 Serial
 =#
-
+#=
 for i in eachindex(problems)
     println("Starting on problem $i: $(problems[i])...")
 
@@ -81,11 +81,11 @@ for i in eachindex(problems)
 
     finalize(nlp)
 end
-
+=#
 #=
 Parallel
 =#
-#=
+
 broadcast(name -> finalize(CUTEstModel(name)), problems)
 
 addprocs(16; exeflags=["--project", "--heap-size-hint=10G"])
@@ -95,7 +95,7 @@ addprocs(16; exeflags=["--project", "--heap-size-hint=10G"])
 @everywhere function evalmodel(problem)
 
     itmax = Inf
-    time_limit = 600.0
+    time_limit = 60.0
 
     nlp = CUTEstModel(problem; decode=false)
 
@@ -109,7 +109,7 @@ addprocs(16; exeflags=["--project", "--heap-size-hint=10G"])
     min = Inf
 
     for key in cutest_solvers
-        solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, krylov_order=50)
+        solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
 
         solver_min = solver_stats.f_seq[length(solver_stats.f_seq)]
 
@@ -135,7 +135,7 @@ for (d, name, min) in prob_stats
 
     end
 end
-=#
+
 #=
 Save
 =#
