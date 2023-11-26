@@ -35,7 +35,7 @@ function gd!(x::S, f::F; itmax::I, time_limit::T, α=1e-3, linesearch::Bool=fals
         end
 
         #check other exit conditions
-        if (elapsed(tic)>=time_limit) || (iterations==itmax+1)
+        if (elapsed(tic)>=time_limit) || (iterations==itmax)
             break
         end
 
@@ -118,7 +118,7 @@ function gd!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α=1e-3, lines
         end
 
         #check other exit conditions
-        if (elapsed(tic)>=time_limit) || (iterations==itmax+1)
+        if (elapsed(tic)>=time_limit) || (iterations==itmax)
             break
         end
 

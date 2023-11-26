@@ -47,7 +47,7 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
         #check other exit conditions
         time = elapsed(tic)
 
-        if (time>=time_limit) || (iterations==itmax+1)
+        if (time>=time_limit) || (iterations==itmax)
             break
         end
 
@@ -146,7 +146,7 @@ function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0,
         #check other exit conditions
         time = elapsed(tic)
 
-        if (time>=time_limit) || (iterations==itmax+1)
+        if (time>=time_limit) || (iterations==itmax)
             break
         end
 
