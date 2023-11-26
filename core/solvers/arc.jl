@@ -10,7 +10,7 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
     #shifts
     shifts = 10.0 .^ (collect(-20.0:1.0:20.0))
 
-    println(shifts)
+    # println(shifts)
 
 	solver = CgLanczosShiftSolver(size(x,1), size(x,1), length(shifts), S)
     Hv = RHvpOperator(f, x, power=1)
@@ -178,7 +178,7 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
         Hv = H(x)
         cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true)
 
-        println(solver.converged)
+        # println(solver.converged)
 
         push!(stats.krylov_iterations, solver.stats.niter)
 
