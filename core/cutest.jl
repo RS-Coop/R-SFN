@@ -17,12 +17,17 @@ problems = ["THURBERLS", "CERI651ALS"]
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
 
-itmax = Inf
-time_limit = 10.0
-
 #=
 Benchmark
 =#
+
+#=
+Serial
+=#
+#=
+
+itmax = Inf
+time_limit = 10.0
 
 stats = Dict(name => DataFrame(label=String[],
                                 converged=Bool[],
@@ -35,10 +40,6 @@ stats = Dict(name => DataFrame(label=String[],
                                 krylov_iterations=AbstractVector[],
                                 relative_error=Float64[]) for name in cutest_solvers)
 
-#=
-Serial
-=#
-#=
 for i in eachindex(problems)
     println("Starting on problem $i: $(problems[i])...")
 
@@ -82,9 +83,21 @@ for i in eachindex(problems)
     finalize(nlp)
 end
 =#
+
 #=
 Parallel
 =#
+
+stats = Dict(name => DataFrame(label=String[],
+                                converged=Bool[],
+                                iterations=Int[],
+                                f_evals=Int[],
+                                hvp_evals=Int[],
+                                run_time=Float64[],
+                                f_seq=AbstractVector[],
+                                g_seq=AbstractVector[],
+                                krylov_iterations=AbstractVector[],
+                                min=Float64[]) for name in cutest_solvers)
 
 broadcast(name -> finalize(CUTEstModel(name)), problems)
 

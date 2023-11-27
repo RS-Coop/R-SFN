@@ -110,10 +110,15 @@ if isfile("logs/data/cutest")
     
     data = load_stats("logs/data/cutest")
 
+    for (key, df) in data
+        println("$key: $(sum(df.converged))/286 converged")
+    end
+
     time_cost(df) = .!df.converged*Inf + df.run_time
     it_cost(df) = .!df.converged*Inf + df.iterations
     eval_cost(df) = .!df.converged*Inf + df.f_evals + df.hvp_evals
     solution_cost(df) = df.relative_error
+    #solution_cost(df) = abs(df.f_seq[end] - df.min)/df.min
 
     costs = [time_cost, it_cost, eval_cost, solution_cost]
     cost_names = ["time", "iterations", "evals", "solution"]
