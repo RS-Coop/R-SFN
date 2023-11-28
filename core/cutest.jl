@@ -9,10 +9,10 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-# problems = CUTEst.select(contype="unc")
+problems = CUTEst.select(contype="unc")
 # problems = ["ROSENBR", "JUDGE"]
 # problems = ["NELSONLS", "THURBERLS", "CERI651ALS"]
-problems = ["THURBERLS", "CERI651ALS"]
+# problems = ["THURBERLS", "CERI651ALS"]
 
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
@@ -101,14 +101,14 @@ stats = Dict(name => DataFrame(label=String[],
 
 broadcast(name -> finalize(CUTEstModel(name)), problems)
 
-addprocs(16; exeflags=["--project", "--heap-size-hint=10G"])
+addprocs(32; exeflags=["--project", "--heap-size-hint=10G"])
 
 @everywhere using CUTEst, NLPModels
 @everywhere include("solvers/solvers.jl")
 @everywhere function evalmodel(problem)
 
     itmax = Inf
-    time_limit = 60.0
+    time_limit = 3600.0
 
     nlp = CUTEstModel(problem; decode=false)
 
@@ -124,11 +124,16 @@ addprocs(16; exeflags=["--project", "--heap-size-hint=10G"])
     for key in cutest_solvers
         solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
 
-        solver_min = solver_stats.f_seq[length(solver_stats.f_seq)]
+        solver_min = solver_stats.f_seq[end]
 
         if solver_min < min
             min = solver_min
         end
+
+        #remove some info
+        solvers_stats[:f_seq] = [solver_min]
+        solver_stats[:g_seq] = nothing
+        solver_stats[:krylov_iterations] = nothing
 
         d[key] = solver_stats
     end
