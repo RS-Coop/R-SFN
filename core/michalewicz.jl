@@ -26,8 +26,8 @@ end
 
 problems = Dict("Michalewicz (10)"=>Michalewicz(10),
                 "Michalewicz (100)"=>Michalewicz(100),
-                "Michalewicz (1000)"=>Michalewicz(1000))#,
-                # "Michalewicz (10000)"=>Michalewicz(10000))
+                "Michalewicz (1000)"=>Michalewicz(1000),
+                "Michalewicz (10000)"=>Michalewicz(10000))
 
 itmax = 250
 time_limit = Inf

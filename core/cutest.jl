@@ -101,7 +101,7 @@ stats = Dict(name => DataFrame(label=String[],
 
 broadcast(name -> finalize(CUTEstModel(name)), problems)
 
-addprocs(32; exeflags=["--project", "--heap-size-hint=10G"])
+addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
 
 @everywhere using CUTEst, NLPModels
 @everywhere include("solvers/solvers.jl")

@@ -28,8 +28,8 @@ problems = Dict("Rosenbrock (10)"=>Rosenbrock(10),
                 "Rosenbrock (1000)"=>Rosenbrock(1000),
                 "Rosenbrock (10000)"=>Rosenbrock(10000))
 
-itmax = Inf
-time_limit = 60.0
+itmax = 250
+time_limit = Inf
 
 #=
 Benchmark
