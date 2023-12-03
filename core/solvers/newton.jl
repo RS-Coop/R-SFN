@@ -5,13 +5,13 @@ using LineSearches: BackTracking
 Newton solvers
 =#
 
-function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, atol::T=1e-6, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
+function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, atol::T=1e-5, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
     solver = SymmlqSolver(size(x,1), size(x,1), S)
     Hv = RHvpOperator(f, x, power=1)
 
-    if krylov_order == 0
-        krylov_order = size(x,1)
-    end
+    # if krylov_order == 0
+    #     krylov_order = size(x,1)
+    # end
     
     tic = time_ns()
 
@@ -106,12 +106,12 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
     return stats
 end
 
-function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, atol::T=1e-6, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
+function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, atol::T=1e-5, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
     solver = SymmlqSolver(size(x,1), size(x,1), S)
 
-    if krylov_order == 0
-        krylov_order = size(x,1)
-    end
+    # if krylov_order == 0
+    #     krylov_order = size(x,1)
+    # end
 
     tic = time_ns()
 

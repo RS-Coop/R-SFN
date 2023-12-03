@@ -6,7 +6,7 @@ function cubic_subprob(d::S, fval::T, grads::S, Hv::H) where {T<:AbstractFloat, 
     return fval + dot(grads,d) + 0.5*dot(d, res)
 end
 
-function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, atol::T=1e-6, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
+function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, atol::T=1e-5, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
     #shifts
     shifts = 10.0 .^ (collect(-20.0:1.0:20.0))
 
@@ -15,9 +15,9 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
 	solver = CgLanczosShiftSolver(size(x,1), size(x,1), length(shifts), S)
     Hv = RHvpOperator(f, x, power=1)
 
-    if krylov_order == 0
-        krylov_order = size(x,1)
-    end
+    # if krylov_order == 0
+    #     krylov_order = size(x,1)
+    # end
 
     tic = time_ns()
     
@@ -131,15 +131,15 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
     return stats
 end
 
-function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, atol::T=1e-6, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
+function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, atol::T=1e-5, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
     #shifts
     shifts = 10.0 .^ (collect(-20.0:1.0:20.0))
 
 	solver = CgLanczosShiftSolver(size(x,1), size(x,1), length(shifts), S)
 
-    if krylov_order == 0
-        krylov_order = size(x,1)
-    end
+    # if krylov_order == 0
+    #     krylov_order = size(x,1)
+    # end
     
     tic = time_ns()
 
@@ -178,7 +178,7 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
         Hv = H(x)
         cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true)
 
-        # println(solver.converged)
+        # println(shifts[solver.converged])
 
         push!(stats.krylov_iterations, solver.stats.niter)
 
@@ -212,6 +212,7 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
                 success = true
 
                 #step
+                # println(norm(solver.x[j]))
                 x .+= solver.x[j]
 
                 #very successful

@@ -117,8 +117,13 @@ if isfile("logs/data/cutest")
     time_cost(df) = .!df.converged*Inf + df.run_time
     it_cost(df) = .!df.converged*Inf + df.iterations
     eval_cost(df) = .!df.converged*Inf + df.f_evals + df.hvp_evals
-    solution_cost(df) = df.relative_error
-    #solution_cost(df) = abs(df.f_seq[end] - df.min)/df.min
+    # solution_cost(df) = df.relative_error
+
+    function solution_cost(df)
+        f_seq = [df.f_seq[i][1] for i=1:286]
+
+        return abs.(f_seq .- df.min)./df.min
+    end
 
     costs = [time_cost, it_cost, eval_cost, solution_cost]
     cost_names = ["time", "iterations", "evals", "solution"]
