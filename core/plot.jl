@@ -120,7 +120,7 @@ if isfile("logs/data/cutest")
     # solution_cost(df) = df.relative_error
 
     function solution_cost(df)
-        f_seq = [df.f_seq[i][1] for i=1:286]
+        f_seq = [df.f_seq[i][end] for i=1:286]
 
         return abs.(f_seq .- df.min)./df.min
     end

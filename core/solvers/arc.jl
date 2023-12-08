@@ -64,7 +64,7 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
             break
         end
 
-        j = argmin(abs.(α*shifts[i:length(shifts)]-norm.(solver.x[i:length(shifts)])))
+        j = argmin(abs.(α*shifts[i:end]-norm.(solver.x[i:end]))) + i-1
 
         success = false
         α_new = α
@@ -178,8 +178,6 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
         Hv = H(x)
         cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true)
 
-        # println(shifts[solver.converged])
-
         push!(stats.krylov_iterations, solver.stats.niter)
 
         i = findfirst(solver.converged)
@@ -188,7 +186,7 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
             break
         end
 
-        j = argmin(abs.(α*shifts[i:length(shifts)]-norm.(solver.x[i:length(shifts)])))
+        j = argmin(abs.(α*shifts[i:end]-norm.(solver.x[i:end]))) + i-1
 
         success = false
         α_new = α
@@ -212,7 +210,8 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
                 success = true
 
                 #step
-                # println(norm(solver.x[j]))
+                println("Reg: ", shifts[j])
+                println("Update norm: ", norm(solver.x[j]))
                 x .+= solver.x[j]
 
                 #very successful
