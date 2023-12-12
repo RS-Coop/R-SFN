@@ -27,13 +27,13 @@ include("solvers/solvers.jl")
 
 using CUTEst, NLPModels
 
-# prob = "CYCLOOCFLS" #RSFN does better here, doesn't converge
-# prob = "FBRAIN3LS" #ARC succeeds and RSFN seems close, but can't quite do it, maybe not taking as big of steps as possible
-# prob = "SPARSINE" #ARC does better here and unclear why RSFN does poorly
-# prob = "NELSONLS" #does better than ARC but doesn't converge due to too small steps, maybe change decrement condition
-prob = "HAHN1LS" #problems because huge magnitude eigenvalues
-# prob = "SBRYBND" #problems large negative eigenvalue of 1e13
-# prob = "ARGLINC"
+# prob = "CYCLOOCFLS" #big #RSFN does better here, doesn't converge
+# prob = "FBRAIN3LS" #small #ARC succeeds and RSFN seems close, but can't quite do it, maybe not taking as big of steps as possible
+# prob = "SPARSINE" #big #ARC does better here and unclear why RSFN does poorly
+# prob = "NELSONLS" #small #does better than ARC but doesn't converge due to too small steps, maybe change decrement condition
+# prob = "HAHN1LS" #small #problems because huge magnitude eigenvalues
+# prob = "SBRYBND" #big #problems large negative eigenvalue of 1e13
+prob = "ARGLINC" #medium
 
 nlp = CUTEstModel(prob)
 
@@ -48,7 +48,7 @@ println()
 # # stats = arc!(copy(x0), f, itmax=100, time_limit=60.0)
 # @profview arc!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0)
 # @profview arc!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0)
-stats = arc!(copy(x0), f, fg!, H, itmax=2, time_limit=60.0, krylov_order=0)
+stats = arc!(copy(x0), f, fg!, H, itmax=10, time_limit=60.0, krylov_order=0)
 
 println("ARC")
 println(stats.converged)
@@ -63,7 +63,7 @@ println()
 # stats = rsfn!(copy(x0), f, itmax=Inf, time_limit=600.0, M=0.0, quad_order=40, krylov_order=10, linesearch=true)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
-stats = rsfn!(copy(x0), f, fg!, H, itmax=2, time_limit=60.0, quad_order=41, linesearch=true, krylov_order=0)
+stats = rsfn!(copy(x0), f, fg!, H, itmax=10, time_limit=60.0, quad_order=41, linesearch=true, krylov_order=0)
 
 println("RSFN")
 println(stats.converged)
@@ -73,10 +73,10 @@ println(stats.run_time)
 # println(stats.krylov_iterations[1:2], stats.krylov_iterations[end-1:end])
 println([stats.f_seq[1], stats.f_seq[end]])
 
-H_mat = Matrix(H(x0))
-evals = eigvals(Hermitian(H_mat))
-println()
-println(evals)
+# H_mat = Matrix(H(x0))
+# evals = eigvals(Hermitian(H_mat))
+# println()
+# println(evals)
 # println("Max eigenvalue: ", maximum(evals))
 # println("Min eigenvalue: ", minimum(evals))
 
@@ -98,8 +98,8 @@ println(evals)
 # println(norm(res))
 
 # using FastGaussQuadrature: gausslaguerre
-using Krylov: CgLanczosShiftSolver, cg_lanczos_shift!
-using SFN: LHvpOperator
+# using Krylov: CgLanczosShiftSolver, cg_lanczos_shift!
+# using SFN: LHvpOperator
 # using BenchmarkTools
 
 # x = x0

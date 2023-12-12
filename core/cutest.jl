@@ -9,7 +9,7 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-problems = CUTEst.select(contype="unc")
+problems = CUTEst.select(contype="unc", max_var=100)
 # problems = ["ROSENBR", "JUDGE"]
 # problems = ["NELSONLS", "THURBERLS", "CERI651ALS"]
 # problems = ["THURBERLS", "CERI651ALS"]
@@ -89,6 +89,7 @@ Parallel
 =#
 
 stats = Dict(name => DataFrame(label=String[],
+                                dim=Int[],
                                 converged=Bool[],
                                 iterations=Int[],
                                 f_evals=Int[],
@@ -96,7 +97,7 @@ stats = Dict(name => DataFrame(label=String[],
                                 run_time=Float64[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
-                                krylov_iterations=AbstractVector[],
+                                krylov_iterations=Vector{Float64}[],
                                 min=Float64[]) for name in cutest_solvers)
 
 broadcast(name -> finalize(CUTEstModel(name)), problems)
@@ -133,23 +134,23 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
         #remove some info
         solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
-        solver_stats.krylov_iterations = [0]
+        solver_stats.krylov_iterations = [mean(solver_stats.krylov_iterations)]
 
         d[key] = solver_stats
     end
 
     finalize(nlp)
 
-    return d, problem, min
+    return d, problem, min, length(x0)
 end
 
 prob_stats = pmap(evalmodel, problems)
 
-for (d, name, min) in prob_stats
+for (d, name, min, dim) in prob_stats
 
     for (solver, solver_stats) in d
 
-        update_stats!(stats[solver], solver_stats, (:label, name), (:min, min))
+        update_stats!(stats[solver], solver_stats, (:label, name), (:min, min), (:dim, dim))
 
     end
 end
