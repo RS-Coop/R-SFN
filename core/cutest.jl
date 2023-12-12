@@ -24,8 +24,7 @@ Benchmark
 #=
 Serial
 =#
-
-
+#=
 itmax = Inf
 time_limit = 10.0
 
@@ -66,17 +65,22 @@ for i in eachindex(problems)
 
         solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
 
-        solver_min = solver_stats.f_seq[length(solver_stats.f_seq)]
+        solver_min = solver_stats.f_seq[end]
 
         if solver_min < min
             min = solver_min
         end
 
+        #remove some info
+        solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
+        solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
+        solver_stats.krylov_iterations = [mean(solver_stats.krylov_iterations)]
+
         stats_temp[k] = solver_stats
     end
 
     for (k, key) in enumerate(cutest_solvers)
-        solver_min = stats_temp[k].f_seq[length(stats_temp[k].f_seq)]
+        solver_min = stats_temp[k].f_seq[end]
 
         re = abs(solver_min-min)/min
 
@@ -85,12 +89,11 @@ for i in eachindex(problems)
 
     finalize(nlp)
 end
-
-
+=#
 #=
 Parallel
 =#
-#=
+
 stats = Dict(name => DataFrame(label=String[],
                                 dim=Int[],
                                 converged=Bool[],
@@ -157,7 +160,7 @@ for (d, name, min, dim) in prob_stats
 
     end
 end
-=#
+
 #=
 Save
 =#
