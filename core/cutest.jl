@@ -24,20 +24,21 @@ Benchmark
 #=
 Serial
 =#
-#=
+
 
 itmax = Inf
 time_limit = 10.0
 
 stats = Dict(name => DataFrame(label=String[],
+                                dim=Int[],
                                 converged=Bool[],
                                 iterations=Int[],
                                 f_evals=Int[],
                                 hvp_evals=Int[],
                                 run_time=Float64[],
-                                f_seq=AbstractVector[],
-                                g_seq=AbstractVector[],
-                                krylov_iterations=AbstractVector[],
+                                f_seq=Vector{Float64}[],
+                                g_seq=Vector{Float64}[],
+                                krylov_iterations=Vector{Float64}[],
                                 relative_error=Float64[]) for name in cutest_solvers)
 
 for i in eachindex(problems)
@@ -50,7 +51,9 @@ for i in eachindex(problems)
     fg!(g, x) = objgrad!(nlp, x, g)[1]
     H(x) = hess_op(nlp, x)
 
-    println("Problem dimension: $(size(x0,1))")
+    dim = length(x0)
+
+    println("Problem dimension: $dim")
 
     flush(stdout)
 
@@ -77,17 +80,17 @@ for i in eachindex(problems)
 
         re = abs(solver_min-min)/min
 
-        update_stats!(stats[key], stats_temp[k], (:label, problems[i]), (:relative_error, re))
+        update_stats!(stats[key], stats_temp[k], (:label, problems[i]), (:relative_error, re), (:dim, dim))
     end
 
     finalize(nlp)
 end
-=#
+
 
 #=
 Parallel
 =#
-
+#=
 stats = Dict(name => DataFrame(label=String[],
                                 dim=Int[],
                                 converged=Bool[],
@@ -154,7 +157,7 @@ for (d, name, min, dim) in prob_stats
 
     end
 end
-
+=#
 #=
 Save
 =#
