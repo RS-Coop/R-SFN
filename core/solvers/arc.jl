@@ -61,6 +61,7 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
         i = findfirst(solver.converged)
 
         if i===nothing
+            stats.status = "solver failed"
             break
         end
 
@@ -102,6 +103,7 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
         α = α_new
 
         if α == Inf
+            stats.status = "Regularization too large"
             break
         end
 
@@ -183,7 +185,7 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
         i = findfirst(solver.converged)
 
         if i===nothing
-            println("Solver failed")
+            stats.status = "solver failed"
             break
         end
 
@@ -229,7 +231,7 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
         α = α_new
 
         if α == Inf
-            println("Regularization too large")
+            stats.status = "regularization too large"
             break
         end
 
