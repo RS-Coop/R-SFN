@@ -9,7 +9,7 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-problems = CUTEst.select(contype="unc", max_var=100)
+problems = CUTEst.select(contype="unc", max_var=100)[1:3]
 # problems = ["ROSENBR", "JUDGE"]
 # problems = ["NELSONLS", "THURBERLS", "CERI651ALS"]
 # problems = ["THURBERLS", "CERI651ALS"]
@@ -26,7 +26,7 @@ Serial
 =#
 #=
 itmax = Inf
-time_limit = 10.0
+time_limit = 600.0
 
 stats = Dict(name => DataFrame(label=String[],
                                 dim=Int[],
@@ -103,7 +103,7 @@ stats = Dict(name => DataFrame(label=String[],
                                 run_time=Float64[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
-                                krylov_iterations=Vector{Float64}[],
+                                krylov_iterations=Vector{Int64}[],
                                 min=Float64[]) for name in cutest_solvers)
 
 broadcast(name -> finalize(CUTEstModel(name)), problems)
@@ -140,7 +140,8 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
         #remove some info
         solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
-        solver_stats.krylov_iterations = [mean(solver_stats.krylov_iterations)]
+        # solver_stats.krylov_iterations = [mean(solver_stats.krylov_iterations)]
+        solver_stats.krylov_iterations = [0]
 
         d[key] = solver_stats
     end
