@@ -1,6 +1,7 @@
 using CUTEst, NLPModels
 using SolverBenchmark: save_stats
 using Distributed
+using Statistics: mean
 
 include("solvers/solvers.jl")
 
@@ -10,6 +11,7 @@ CUTEst problems
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
 problems = CUTEst.select(contype="unc", max_var=100)
+# problems = ["HAHN1LS"]
 # problems = ["ROSENBR", "JUDGE"]
 # problems = ["NELSONLS", "THURBERLS", "CERI651ALS"]
 # problems = ["THURBERLS", "CERI651ALS"]
