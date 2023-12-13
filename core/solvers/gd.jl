@@ -83,6 +83,7 @@ function gd!(x::S, f::F; itmax::I, time_limit::T, α=1e-3, linesearch::Bool=fals
     stats.f_evals += iterations+1
     stats.hvp_evals = 0
     stats.run_time = elapsed(tic)
+    stats.krylov_iterations = [0]
 
     return stats
 end
@@ -164,6 +165,7 @@ function gd!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α=1e-3, lines
     stats.f_evals += iterations+1
     stats.hvp_evals = 0
     stats.run_time = elapsed(tic)
+    stats.krylov_iterations = [0]
 
     return stats
 end
