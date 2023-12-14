@@ -47,4 +47,4 @@ solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearc
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...))
 
 analytic_solvers = [:gd_ls, :newton_ls, :sfn, :rsfn_m1, :rsfn_ls, :arc]
-cutest_solvers = [:gd_ls, :newton_ls, :rsfn_ls, :arc]
+cutest_solvers = [:rsfn_krylov, :rsfn_arpack, :arc]
