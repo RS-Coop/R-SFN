@@ -10,12 +10,12 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-# problems = CUTEst.select(contype="unc", max_var=100)
+problems = CUTEst.select(contype="unc", min_var=100)
 # problems = ["HAHN1LS"]
 # problems = ["ROSENBR", "JUDGE"]
 # problems = ["NELSONLS", "THURBERLS", "CERI651ALS"]
 # problems = ["THURBERLS", "CERI651ALS"]
-problems = ["DMN37142LS", "DMN37143LS", "DMN15332LS", "HAHN1LS", "DMN15102LS", "DIAMON2DLS", "DJTL", "DMN15333LS", "DMN15103LS", "DIAMON3DLS"]
+# problems = ["DMN37142LS", "DMN37143LS", "DMN15332LS", "HAHN1LS", "DMN15102LS", "DIAMON2DLS", "DJTL", "DMN15333LS", "DMN15103LS", "DIAMON3DLS"]
 
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
@@ -41,7 +41,8 @@ stats = Dict(name => DataFrame(label=String[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
                                 krylov_iterations=Vector{Float64}[],
-                                relative_error=Float64[]) for name in cutest_solvers)
+                                relative_error=Float64[],
+                                status=String[]) for name in cutest_solvers)
 
 for i in eachindex(problems)
     println("Starting on problem $i: $(problems[i])...")
@@ -107,7 +108,8 @@ stats = Dict(name => DataFrame(label=String[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
                                 krylov_iterations=Vector{Float64}[],
-                                min=Float64[]) for name in cutest_solvers)
+                                min=Float64[],
+                                status=String[]) for name in cutest_solvers)
 
 broadcast(name -> finalize(CUTEstModel(name)), problems)
 

@@ -20,3 +20,4 @@ module load gcc
 
 echo "Running cutest.jl"
 julia --project=$ROOT --heap-size-hint=4G -- $ROOT/core/cutest.jl
+echo "Finished"

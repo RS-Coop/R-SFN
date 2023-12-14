@@ -100,7 +100,7 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
     stats.converged = converged
     stats.iterations = iterations
     stats.f_evals += iterations+1
-    stats.hvp_evals = Hv.nProd
+    stats.hvp_evals = Hv.nprod
     stats.run_time = elapsed(tic)
 
     return stats
