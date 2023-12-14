@@ -26,7 +26,7 @@ Benchmark
 #=
 Serial
 =#
-
+#=
 itmax = Inf
 time_limit = 600.0
 
@@ -91,11 +91,11 @@ for i in eachindex(problems)
 
     finalize(nlp)
 end
-
+=#
 #=
 Parallel
 =#
-#=
+
 stats = Dict(name => DataFrame(label=String[],
                                 dim=Int[],
                                 converged=Bool[],
@@ -162,7 +162,7 @@ for (d, name, min, dim) in prob_stats
 
     end
 end
-=#
+
 #=
 Save
 =#
