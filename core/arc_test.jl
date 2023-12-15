@@ -64,7 +64,7 @@ println()
 # stats = rsfn!(copy(x0), f, itmax=Inf, time_limit=600.0, M=0.0, quad_order=40, krylov_order=10, linesearch=true)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
-stats = rsfn!(copy(x0), f, fg!, H, mode=:ArpackSolver, itmax=20, time_limit=60.0, linesearch=true)
+stats = rsfn!(copy(x0), f, fg!, H, mode=:KrylovKitSolver, itmax=Inf, time_limit=60.0, linesearch=true)
 
 println("RSFN")
 println(stats.converged)
@@ -83,12 +83,14 @@ println([stats.f_seq[1], stats.f_seq[end]])
 # println("Min eigenvalue: ", minimum(evals))
 
 # using SFN: LHvpOperator
-# using Arpack: eigs
+# using KrylovKit: eigsolve
 
 # Hv = LHvpOperator(H, x0, power=1)
-# evals, evecs = eigs(Hv; nev=6, ritzvec=true)
+# evals, evecs, info = eigsolve(Hv, 1)
 # println()
 # println(evals)
+# println(evecs)
+# println(info)
 
 ###################################################################################################
 
