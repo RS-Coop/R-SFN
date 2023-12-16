@@ -29,7 +29,7 @@ Serial
 =#
 #=
 itmax = Inf
-time_limit = 300.0
+time_limit = 600.0
 
 stats = Dict(name => DataFrame(label=String[],
                                 dim=Int[],
@@ -67,7 +67,15 @@ for i in eachindex(problems)
         println(labels[key])
         flush(stdout)
 
-        solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
+        try
+            solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
+        catch
+            solver_stats = SFNStats(Float64)
+            push!(solver_stats.f_seq, f(x0))
+            push!(solver_stats.g_seq, Inf)
+            push!(solver_stats.krylov_iterations, 0)
+            solver.status = "Optimizer failure"
+        end
 
         solver_min = solver_stats.f_seq[end]
 
@@ -134,7 +142,15 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
     min = Inf
 
     for key in cutest_solvers
-        solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
+        try
+            solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
+        catch
+            solver_stats = SFNStats(Float64)
+            push!(solver_stats.f_seq, f(x0))
+            push!(solver_stats.g_seq, Inf)
+            push!(solver_stats.krylov_iterations, 0)
+            solver.status = "Optimizer failure"
+        end
 
         solver_min = solver_stats.f_seq[end]
 

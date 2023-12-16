@@ -155,12 +155,12 @@ end
 
 #CUTEst
 
-if isfile("logs/data/cutest_small")
+if isfile("logs/data/cutest_large")
     
-    data = load_stats("logs/data/cutest_small")
+    data = load_stats("logs/data/cutest_large")
 
     for (key, df) in data
-        println("$key: $(sum(df.converged))/170 converged")
+        println("$key: $(sum(df.converged))/$(length(df.converged)) converged")
     end
 
     time_cost(df) = .!df.converged*Inf + df.run_time
@@ -169,7 +169,7 @@ if isfile("logs/data/cutest_small")
     # solution_cost(df) = df.relative_error
 
     function solution_cost(df)
-        f_seq = [df.f_seq[i][end] for i=1:170]
+        f_seq = [df.f_seq[i][end] for i=1:125]
 
         return abs.(f_seq .- df.min)./df.min
     end
@@ -182,7 +182,7 @@ if isfile("logs/data/cutest_small")
 
         p = performance_profile(data, costs[i])
 
-        Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])-small")
+        Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])-large")
     end
 
     # p = profile_solvers(data, costs, cost_names)

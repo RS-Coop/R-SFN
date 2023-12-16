@@ -178,7 +178,7 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, Î±::T=10.0, Î
 
         #solve subproblem
         Hv = H(x)
-        cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true)
+        cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true)#, atol=g_norm^(3/2), rtol=0.0)
 
         push!(stats.krylov_iterations, solver.stats.niter)
 
