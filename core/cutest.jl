@@ -10,7 +10,7 @@ CUTEst problems
 =#
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-problems = CUTEst.select(contype="unc", min_var=100)
+problems = CUTEst.select(contype="unc", max_var=30000)
 # problems = ["HAHN1LS"]
 # problems = ["ROSENBR", "JUDGE"]
 # problems = ["NELSONLS", "THURBERLS", "CERI651ALS"]
@@ -74,7 +74,7 @@ for i in eachindex(problems)
             push!(solver_stats.f_seq, f(x0))
             push!(solver_stats.g_seq, Inf)
             push!(solver_stats.krylov_iterations, 0)
-            solver.status = "Optimizer failure"
+            solver_stats.status = "Optimizer failure"
         end
 
         solver_min = solver_stats.f_seq[end]
@@ -142,15 +142,15 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
     min = Inf
 
     for key in cutest_solvers
-        try
-            solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
-        catch
-            solver_stats = SFNStats(Float64)
-            push!(solver_stats.f_seq, f(x0))
-            push!(solver_stats.g_seq, Inf)
-            push!(solver_stats.krylov_iterations, 0)
-            solver.status = "Optimizer failure"
-        end
+        solver_stats = SFNStats(Float64)
+        # try
+        solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-2, rtol=1e-3)
+        # catch
+            # push!(solver_stats.f_seq, f(x0))
+            # push!(solver_stats.g_seq, Inf)
+            # push!(solver_stats.krylov_iterations, 0)
+            # solver_stats.status = "Optimizer failure"
+        # end
 
         solver_min = solver_stats.f_seq[end]
 
@@ -177,7 +177,10 @@ for (d, name, min, dim) in prob_stats
 
     for (solver, solver_stats) in d
 
-        update_stats!(stats[solver], solver_stats, (:label, name), (:min, min), (:dim, dim))
+        solver_min = solver_stats.f_seq[end]
+        re = abs(solver_min-min)/min
+
+        update_stats!(stats[solver], solver_stats, (:label, name), (:relative_error, re), (:dim, dim))
 
     end
 end

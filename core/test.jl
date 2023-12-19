@@ -1,88 +1,67 @@
-using CUTEst, NLPModels
-using ProfileView
-using SFN: SFNOptimizer, minimize!
+using CUTEst, NLPModels, Plots
 
-# problem = "CYCLOOCFLS"
+include("solvers/solvers.jl")
 
-# nlp = CUTEstModel(problem)
+#########
 
-# x0 = nlp.meta.x0
-# f(x) = obj(nlp, x)
-# fg!(g, x) = objgrad!(nlp, x, g)[1]
-# H(x) = hess_op(nlp, x)
+prob = "BOX"
 
-# println(size(x0,1))
+#########
 
-# opt = SFNOptimizer(size(x0,1), M=1, quad_order=194)
+nlp = CUTEstModel(prob)
 
-# #compile
-# @profview minimize!(opt, copy(x0), f, fg!, H, itmax=1)
+x0 = nlp.meta.x0
+f(x) = obj(nlp, x)
+fg!(g, x) = objgrad!(nlp, x, g)[1]
+H(x) = hess_op(nlp, x)
 
-# @time minimize!(opt, copy(x0), f, fg!, H, itmax=1)
+println("Dimension: ", length(x0))
+println()
 
-# #profile
-# @profview minimize!(opt, copy(x0), f, fg!, H, itmax=1)
+#########
 
-# @time minimize!(opt, copy(x0), f, fg!, H, itmax=1)
+# x_arc = copy(x0)
+# x_rsfn_k = copy(x0)
+# x_rsfn_e = copy(x0)
+# x_gd = copy(x0)
 
-# @code_warntype minimize!(opt, copy(x0), f, fg!, H, itmax=1)
+arc_stats = arc!(copy(x0), f, fg!, H, itmax=1000, time_limit=60.0, atol=1e-2, rtol=1e-3)
+rsfn_k_stats = rsfn!(copy(x0), f, fg!, H, mode=:KrylovSolver, itmax=1000, time_limit=60.0, linesearch=true, atol=1e-2, rtol=1e-3)
+rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:KrylovKitSolver, itmax=1000, time_limit=60.0, linesearch=true, atol=1e-2, rtol=1e-3)
+gd_stats = gd!(copy(x0), f, fg!, H, itmax=1000, time_limit=60.0, linesearch=true, atol=1e-2, rtol=1e-3)
 
-# finalize(nlp)
+#########
 
-###########################################################
+println("ARC Converged: ", arc_stats.converged)
+println("R-SFN-K Converged: ", rsfn_k_stats.converged)
+println("R-SFN-E Converged: ", rsfn_e_stats.converged)
+println("GD Converged: ", gd_stats.converged)
 
-mutable struct Rosenbrock{S<:AbstractVector{<:AbstractFloat}, F}
-    x0::S
-    f::F
-end
+println("Avg. ARC Krylov Iterations: ", mean(arc_stats.krylov_iterations))
+println("Avg. R-SFN-K Krylov Iterations: ", mean(rsfn_k_stats.krylov_iterations))
 
-function Rosenbrock(dim::Int)
-    return Rosenbrock(zeros(dim), rosenbrock)
-end
+# println("Solution difference: ", norm(x_arc-x_rsfn))
 
-function rosenbrock(x::S) where {T, S<:AbstractVector{T}}
-    res = zero(T)
-    @simd for i = 1:size(x,1)-1
-        @inbounds res += 100*(x[i+1]-x[i]^2)^2 + (1-x[i])^2
-    end
-    return res
-end
+#########
 
-mutable struct Michalewicz{S<:AbstractVector{<:AbstractFloat}, F}
-    x0::S
-    f::F
-end
+plot(xlabel="Iteration",
+        ylabel="Function Value",
+        legend=:topright)
 
-function Michalewicz(dim::Int)
-    return Michalewicz(rand(Float64, dim)*pi, michalewicz)
-end
+plot!(collect(0:length(arc_stats.f_seq)-1), arc_stats.f_seq, w=3, label="ARC")
+plot!(collect(0:length(rsfn_k_stats.f_seq)-1), rsfn_k_stats.f_seq, w=3, label="R-SFN-K")
+plot!(collect(0:length(rsfn_e_stats.f_seq)-1), rsfn_e_stats.f_seq, w=3, label="R-SFN-E")
+plot!(collect(0:length(gd_stats.f_seq)-1), gd_stats.f_seq, w=3, label="GD")
 
-function michalewicz(x::S) where S<:AbstractVector
-    res = 0.0
-    m = 10
-    @simd for i in eachindex(x)
-        @inbounds res += sin(x[i])*(sin((i*x[i]*2)/pi))^(2*m)
-    end
-    return -res
-end
+savefig("logs/figures/$(prob)_f.pdf")
 
-#
+plot(xlabel="Iteration",
+        ylabel="Gradient Norm",
+        legend=:topright)
 
-problem = Rosenbrock(10)
+plot!(collect(0:length(arc_stats.g_seq)-1), arc_stats.g_seq, w=3, label="ARC")
+plot!(collect(0:length(rsfn_k_stats.g_seq)-1), rsfn_k_stats.g_seq, w=3, label="R-SFN-K")
+plot!(collect(0:length(rsfn_e_stats.g_seq)-1), rsfn_e_stats.g_seq, w=3, label="R-SFN-E")
+plot!(collect(0:length(gd_stats.g_seq)-1), gd_stats.g_seq, w=3, label="GD")
 
-f = problem.f
-x0 = problem.x0
-
-opt = SFNOptimizer(size(x0,1), M=1, quad_order=100)
-
-#compile
-@profview minimize!(opt, copy(x0), f, itmax=1)
-
-@time minimize!(opt, copy(x0), f, itmax=1)
-
-#profile
-@profview minimize!(opt, copy(x0), f, itmax=5)
-
-@time minimize!(opt, copy(x0), f, itmax=5)
-
-# minimize!(opt, copy(x0), f, itmax=1)
+savefig("logs/figures/$(prob)_g.pdf")
