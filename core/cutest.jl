@@ -8,9 +8,10 @@ include("solvers/solvers.jl")
 #=
 CUTEst problems
 =#
+problem_filter = prob -> prob["regular"]==true
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-problems = CUTEst.select(contype="unc", max_var=30000)
+problems = CUTEst.select(contype="unc", custom_filter=prob_filter)
 # problems = ["HAHN1LS"]
 # problems = ["ROSENBR", "JUDGE"]
 # problems = ["NELSONLS", "THURBERLS", "CERI651ALS"]
@@ -116,7 +117,7 @@ stats = Dict(name => DataFrame(label=String[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
                                 krylov_iterations=Vector{Float64}[],
-                                min=Float64[],
+                                relative_error=Float64[],
                                 status=String[]) for name in cutest_solvers)
 
 broadcast(name -> finalize(CUTEstModel(name)), problems)
