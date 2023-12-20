@@ -8,7 +8,7 @@ end
 
 function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, atol::T=1e-5, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
     #shifts
-    shifts = 10.0 .^ (collect(-15.0:1.0:15.0))
+    shifts = 10.0 .^ (collect(-10.0:0.5:20.0))
 
     # println(shifts)
 
@@ -80,6 +80,10 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
                 α_new = α
 
                 while α_new > γ1*α
+                    if j == length(shifts)
+                        stats.status = "no next shift" #I am hoping I don't need to deal with this
+                        break
+                    end
                     α_new = norm(solver.x[j+1])/shifts[j+1]
                     j += 1
                 end
@@ -135,7 +139,7 @@ end
 
 function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::T=0.75, γ1::T=0.1, γ2::T=5.0, atol::T=1e-5, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
     #shifts
-    shifts = 10.0 .^ (collect(-15.0:1.0:15.0))
+    shifts = 10.0 .^ (collect(-10.0:0.5:20.0))
 
 	solver = CgLanczosShiftSolver(size(x,1), size(x,1), length(shifts), S)
 
@@ -204,6 +208,10 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
                 α_new = α
 
                 while α_new > γ1*α
+                    if j == length(shifts)
+                        stats.status = "no next shift" #I am hoping I don't need to deal with this
+                        break
+                    end
                     α_new = norm(solver.x[j+1])/shifts[j+1]
                     j += 1
                 end
@@ -213,10 +221,6 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
                 success = true
 
                 #step
-                # println("Reg: ", shifts[j])
-                # println("Update norm: ", norm(solver.x[j]))
-                # println("ρ: ", ρ)
-                # println(fval - f(x+solver.x[j]))
                 x .+= solver.x[j]
 
                 #very successful

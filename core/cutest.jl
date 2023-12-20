@@ -11,7 +11,7 @@ CUTEst problems
 problem_filter = prob -> prob["regular"]==true
 
 # problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-problems = CUTEst.select(contype="unc", custom_filter=prob_filter)
+problems = CUTEst.select(contype="unc", custom_filter=problem_filter)
 # problems = ["HAHN1LS"]
 # problems = ["ROSENBR", "JUDGE"]
 # problems = ["NELSONLS", "THURBERLS", "CERI651ALS"]
