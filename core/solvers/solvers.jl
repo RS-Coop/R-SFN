@@ -39,11 +39,11 @@ solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearc
                 :newton_a1 => (args...;kwargs...) -> newton!(args...; kwargs...),
                 :newton_ahalf => (args...;kwargs...) -> newton!(args...; kwargs..., α=0.5),
                 :newton_ls => (args...;kwargs...) -> newton!(args...; kwargs..., linesearch=true),
-                :sfn => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=0.0), 
-                :rsfn_m1 => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0),
-                :rsfn_ls => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true),
+                :sfn => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=0.0, mode=:KrylovSolver), 
+                :rsfn_m1 => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, mode=:KrylovSolver),
+                :rsfn_ls => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:KrylovSolver),
                 :rsfn_krylov => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:KrylovSolver),
-                :rsfn_eigen => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:KrylovKitSolver),
+                :rsfn_eigen => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:EigenSolver),
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...))
 
 analytic_solvers = [:gd_ls, :newton_ls, :sfn, :rsfn_m1, :rsfn_ls, :arc]

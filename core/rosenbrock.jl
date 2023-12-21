@@ -84,9 +84,10 @@ stats[name] = DataFrame(label=String[],
                             f_evals=Int[],
                             hvp_evals=Int[],
                             run_time=Float64[],
-                            f_seq=AbstractVector[],
-                            g_seq=AbstractVector[],
-                            krylov_iterations=AbstractVector[])
+                            f_seq=Vector{Float64}[],
+                            g_seq=Vector{Float64}[],
+                            krylov_iterations=Vector{Float64}[],
+                            status=String[])
 
 for r in krylov_orders
     solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, krylov_order=r)
@@ -113,9 +114,9 @@ stats[name] = DataFrame(label=String[],
                             f_evals=Int[],
                             hvp_evals=Int[],
                             run_time=Float64[],
-                            f_seq=AbstractVector[],
-                            g_seq=AbstractVector[],
-                            krylov_iterations=AbstractVector[])
+                            f_seq=Vector{Float64}[],
+                            g_seq=Vector{Float64}[],
+                            krylov_iterations=Vector{Float64}[])
 
 for N in quad_orders
     solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, quad_order=N)
