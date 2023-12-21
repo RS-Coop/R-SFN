@@ -41,9 +41,10 @@ stats = Dict(name => DataFrame(label=String[],
                                     f_evals=Int[],
                                     hvp_evals=Int[],
                                     run_time=Float64[],
-                                    f_seq=AbstractVector[],
-                                    g_seq=AbstractVector[],
-                                    krylov_iterations=AbstractVector[]) for (name,_) in problems)
+                                    f_seq=Vector{Float64}[],
+                                    g_seq=Vector{Float64}[],
+                                    krylov_iterations=Vector{Float64}[],
+                                    status=String[]) for (name,_) in problems)
 
 # #dimension
 println("Running $(length(problems)) Rosenbrock problems...")

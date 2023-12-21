@@ -2,6 +2,7 @@ using Plots
 # using BenchmarkProfiles: profile_solvers, PlotsBackend
 using JLD2: load
 using SolverBenchmark: load_stats, profile_solvers, performance_profile
+using DataFrames
 
 ###############################################################################
 
@@ -109,21 +110,22 @@ end
 if isfile("logs/data/cutest")
     
     data = load_stats("logs/data/cutest")
+    data_large = Dict(sym => df[df[!,:dim].>=100,:] for (sym,df) in data)
 
-    for (key, df) in data
-        println("$key: $(sum(df.converged))/286 converged")
+    for key in keys(data)
+        println("$key: $(sum(data[key].converged))/286 total converged, $(sum(data_large[key].converged))/125 total converged")
     end
 
     time_cost(df) = .!df.converged*Inf + df.run_time
     it_cost(df) = .!df.converged*Inf + df.iterations
     eval_cost(df) = .!df.converged*Inf + df.f_evals + df.hvp_evals
-    # solution_cost(df) = df.relative_error
+    solution_cost(df) = df.relative_error
 
-    function solution_cost(df)
-        f_seq = [df.f_seq[i][end] for i=1:286]
+    # function solution_cost(df)
+    #     f_seq = [df.f_seq[i][end] for i=1:286]
 
-        return abs.(f_seq .- df.min)./df.min
-    end
+    #     return abs.(f_seq .- df.min)./df.min
+    # end
 
     costs = [time_cost, it_cost, eval_cost, solution_cost]
     cost_names = ["time", "iterations", "evals", "solution"]
@@ -132,72 +134,13 @@ if isfile("logs/data/cutest")
         println("Plotting $(cost_names[i]) performance profile...")
 
         p = performance_profile(data, costs[i])
-
         Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])")
-    end
 
-    # p = profile_solvers(data, costs, cost_names)
-    # Plots.pdf(p, "logs/figures/performance-profiles")
-
-    # labels = data["labels"]
-    # fvals = data["fvals"]
-
-    # performance_profile(PlotsBackend(), fvals, labels, 
-    #                     title="CUTEst", 
-    #                     xlabel="Within this factor of the best (log scale)",
-    #                     ylabel="Proportion of problems")
-
-    # savefig("logs/figures/cutest-performance-profile.pdf")
-
-# else println("Skipping CUTEst plot...")
-
-end
-
-#CUTEst
-
-if isfile("logs/data/cutest_large")
-    
-    data = load_stats("logs/data/cutest_large")
-
-    for (key, df) in data
-        println("$key: $(sum(df.converged))/$(length(df.converged)) converged")
-    end
-
-    time_cost(df) = .!df.converged*Inf + df.run_time
-    it_cost(df) = .!df.converged*Inf + df.iterations
-    eval_cost(df) = .!df.converged*Inf + df.f_evals + df.hvp_evals
-    # solution_cost(df) = df.relative_error
-
-    function solution_cost(df)
-        f_seq = [df.f_seq[i][end] for i=1:125]
-
-        return abs.(f_seq .- df.min)./df.min
-    end
-
-    costs = [time_cost, it_cost, eval_cost, solution_cost]
-    cost_names = ["time", "iterations", "evals", "solution"]
-
-    for i in eachindex(costs)
-        println("Plotting $(cost_names[i]) performance profile...")
-
-        p = performance_profile(data, costs[i])
-
+        p = performance_profile(data_large, costs[i])
         Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])-large")
     end
 
-    # p = profile_solvers(data, costs, cost_names)
-    # Plots.pdf(p, "logs/figures/performance-profiles")
-
-    # labels = data["labels"]
-    # fvals = data["fvals"]
-
-    # performance_profile(PlotsBackend(), fvals, labels, 
-    #                     title="CUTEst", 
-    #                     xlabel="Within this factor of the best (log scale)",
-    #                     ylabel="Proportion of problems")
-
-    # savefig("logs/figures/cutest-performance-profile.pdf")
-
-# else println("Skipping CUTEst plot...")
+else 
+    println("Skipping CUTEst plot...")
 
 end

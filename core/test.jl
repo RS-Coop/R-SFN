@@ -4,7 +4,9 @@ include("solvers/solvers.jl")
 
 #########
 
-prob = "BOX"
+# prob = "BOX"
+# prob = "DJTL"
+prob = "DMN15102LS"
 
 #########
 
@@ -36,16 +38,16 @@ println()
 # x_rsfn_e = copy(x0)
 # x_gd = copy(x0)
 
-arc_stats = arc!(copy(x0), f, fg!, H, itmax=10, time_limit=60.0, atol=1e-5, rtol=1e-6)
-rsfn_k_stats = rsfn!(copy(x0), f, fg!, H, mode=:KrylovSolver, itmax=10, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
-# rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:KrylovKitSolver, itmax=1000, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
+arc_stats = arc!(copy(x0), f, fg!, H, itmax=1000, time_limit=60.0, atol=1e-5, rtol=1e-6)
+rsfn_k_stats = rsfn!(copy(x0), f, fg!, H, mode=:KrylovSolver, itmax=1000, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=1000, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
 # gd_stats = gd!(copy(x0), f, fg!, H, itmax=1000, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
 
 #########
 
 println("ARC Converged: ", arc_stats.converged, " Status: ", arc_stats.status)
 println("R-SFN-K Converged: ", rsfn_k_stats.converged, " Status: ", rsfn_k_stats.status)
-# println("R-SFN-E Converged: ", rsfn_e_stats.converged)
+println("R-SFN-E Converged: ", rsfn_e_stats.converged)
 # println("GD Converged: ", gd_stats.converged)
 
 println("Avg. ARC Krylov Iterations: ", mean(arc_stats.krylov_iterations))
@@ -61,7 +63,7 @@ plot(xlabel="Iteration",
 
 plot!(collect(0:length(arc_stats.f_seq)-1), arc_stats.f_seq, w=3, label="ARC")
 plot!(collect(0:length(rsfn_k_stats.f_seq)-1), rsfn_k_stats.f_seq, w=3, label="R-SFN-K")
-# plot!(collect(0:length(rsfn_e_stats.f_seq)-1), rsfn_e_stats.f_seq, w=3, label="R-SFN-E")
+plot!(collect(0:length(rsfn_e_stats.f_seq)-1), rsfn_e_stats.f_seq, w=3, label="R-SFN-E")
 # plot!(collect(0:length(gd_stats.f_seq)-1), gd_stats.f_seq, w=3, label="GD")
 
 savefig("logs/figures/$(prob)_f.pdf")
@@ -72,7 +74,7 @@ plot(xlabel="Iteration",
 
 plot!(collect(0:length(arc_stats.g_seq)-1), arc_stats.g_seq, w=3, label="ARC")
 plot!(collect(0:length(rsfn_k_stats.g_seq)-1), rsfn_k_stats.g_seq, w=3, label="R-SFN-K")
-# plot!(collect(0:length(rsfn_e_stats.g_seq)-1), rsfn_e_stats.g_seq, w=3, label="R-SFN-E")
+plot!(collect(0:length(rsfn_e_stats.g_seq)-1), rsfn_e_stats.g_seq, w=3, label="R-SFN-E")
 # plot!(collect(0:length(gd_stats.g_seq)-1), gd_stats.g_seq, w=3, label="GD")
 
 savefig("logs/figures/$(prob)_g.pdf")
