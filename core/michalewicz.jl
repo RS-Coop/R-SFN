@@ -66,65 +66,65 @@ for (name, problem) in problems
     end
 end
 
-#krylov order
-println("Starting on Krylov problems...")
-flush(stdout)
+# #krylov order
+# println("Starting on Krylov problems...")
+# flush(stdout)
 
-krylov_orders = [10, 20, 50, 100]
+# krylov_orders = [10, 20, 50, 100]
 
-problem = Michalewicz(100)
+# problem = Michalewicz(100)
 
-f = problem.f
-x0 = problem.x0
+# f = problem.f
+# x0 = problem.x0
 
-name = "Michalewicz (Krylov)"
+# name = "Michalewicz (Krylov)"
 
-stats[name] = DataFrame(label=String[],
-                            converged=Bool[],
-                            iterations=Int[],
-                            f_evals=Int[],
-                            hvp_evals=Int[],
-                            run_time=Float64[],
-                            f_seq=Vector{Float64}[],
-                            g_seq=Vector{Float64}[],
-                            krylov_iterations=Vector{Float64}[],
-                            status=String[])
+# stats[name] = DataFrame(label=String[],
+#                             converged=Bool[],
+#                             iterations=Int[],
+#                             f_evals=Int[],
+#                             hvp_evals=Int[],
+#                             run_time=Float64[],
+#                             f_seq=Vector{Float64}[],
+#                             g_seq=Vector{Float64}[],
+#                             krylov_iterations=Vector{Float64}[],
+#                             status=String[])
 
-for r in krylov_orders
-    solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, krylov_order=r)
+# for r in krylov_orders
+#     solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, krylov_order=r)
 
-    update_stats!(stats[name], solver_stats, (:label, "r=$r"))
-end
+#     update_stats!(stats[name], solver_stats, (:label, "r=$r"))
+# end
 
-#quad order
-println("Starting on quadrature order problems...")
-flush(stdout)
+# #quad order
+# println("Starting on quadrature order problems...")
+# flush(stdout)
 
-quad_orders = [10, 50, 100, 150]
+# quad_orders = [10, 50, 100, 150]
 
-problem = Michalewicz(100)
+# problem = Michalewicz(100)
 
-f = problem.f
-x0 = problem.x0
+# f = problem.f
+# x0 = problem.x0
 
-name = "Michalewicz (Quadrature)"
+# name = "Michalewicz (Quadrature)"
 
-stats[name] = DataFrame(label=String[],
-                            converged=Bool[],
-                            iterations=Int[],
-                            f_evals=Int[],
-                            hvp_evals=Int[],
-                            run_time=Float64[],
-                            f_seq=Vector{Float64}[],
-                            g_seq=Vector{Float64}[],
-                            krylov_iterations=Vector{Float64}[],
-                            status=String[])
+# stats[name] = DataFrame(label=String[],
+#                             converged=Bool[],
+#                             iterations=Int[],
+#                             f_evals=Int[],
+#                             hvp_evals=Int[],
+#                             run_time=Float64[],
+#                             f_seq=Vector{Float64}[],
+#                             g_seq=Vector{Float64}[],
+#                             krylov_iterations=Vector{Float64}[],
+#                             status=String[])
 
-for N in quad_orders
-    solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, quad_order=N)
+# for N in quad_orders
+#     solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, quad_order=N)
 
-    update_stats!(stats[name], solver_stats, (:label, "N=$N"))
-end
+#     update_stats!(stats[name], solver_stats, (:label, "N=$N"))
+# end
 
 #save
 save("logs/data/michalewicz.jld2", stats)
