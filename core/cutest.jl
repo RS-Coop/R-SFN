@@ -145,7 +145,7 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
     for key in cutest_solvers
         solver_stats = SFNStats(Float64)
         # try
-        solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-2, rtol=1e-3)
+        solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
         # catch
             # push!(solver_stats.f_seq, f(x0))
             # push!(solver_stats.g_seq, Inf)
