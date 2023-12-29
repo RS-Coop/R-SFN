@@ -30,12 +30,13 @@ using CUTEst, NLPModels
 # prob = "CYCLOOCFLS" #big #RSFN does better here, doesn't converge
 # prob = "FBRAIN3LS" #small #ARC succeeds and RSFN seems close, but can't quite do it, maybe not taking as big of steps as possible
 # prob = "SPARSINE" #big #ARC does better here and unclear why RSFN does poorly
-# prob = "NELSONLS" #small #does better than ARC but doesn't converge due to too small steps, maybe change decrement condition
+prob = "NELSONLS" #small #does better than ARC but doesn't converge due to too small steps, maybe change decrement condition
 # prob = "HAHN1LS" #small #problems because huge magnitude eigenvalues
 # prob = "SBRYBND" #big #problems large negative eigenvalue of 1e13
 # prob = "ARGLINC" #medium
 # prob = "DJTL"
-prob = "BOX"
+# prob = "BOX"
+prob = "SBRYBND"
 
 nlp = CUTEstModel(prob)
 
@@ -65,7 +66,7 @@ println()
 # stats = rsfn!(copy(x0), f, itmax=Inf, time_limit=600.0, M=0.0, quad_order=40, krylov_order=10, linesearch=true)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
-stats = rsfn!(copy(x0), f, fg!, H, mode=:KrylovKitSolver, itmax=Inf, time_limit=60.0, linesearch=true)
+stats = rsfn!(copy(x0), f, fg!, H, mode=:KrylovSolver, itmax=Inf, time_limit=60.0, linesearch=true)
 
 println("RSFN")
 println(stats.converged)

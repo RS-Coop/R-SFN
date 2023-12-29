@@ -12,6 +12,12 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
 
     # println(shifts)
 
+    #setup cg solver tolerances
+    ζ = 0.5
+    ξ = T(0.01)
+    cg_atol = a -> max(sqrt(eps(T)), min(ξ, ξ*a^(1+ζ)))
+    cg_rtol = a -> max(sqrt(eps(T)), min(ξ, ξ*a^(ζ)))
+
 	solver = CgLanczosShiftSolver(size(x,1), size(x,1), length(shifts), S)
     Hv = RHvpOperator(f, x, power=1)
 
@@ -53,8 +59,19 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
             break
         end
 
+        #solver callback
+        #exits when at least one solution that will work has been found
+        cb = (slv) -> begin
+            for i = eachindex(shifts)
+                if !slv.not_cv[i] && (norm(slv.x[i]) / shifts[i] - α > 0)
+                    return true
+                end
+            end
+            return false
+        end
+
         #solve subproblem
-        cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true)
+        cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true, atol=cg_atol(g_norm), rtol=cg_rtol(g_norm), callback=cb)
 
         push!(stats.krylov_iterations, solver.stats.niter)
 
@@ -141,6 +158,12 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
     #shifts
     shifts = 10.0 .^ (collect(-10.0:0.5:20.0))
 
+    #setup cg solver tolerances
+    ζ = 0.5
+    ξ = T(0.01)
+    cg_atol = a -> max(sqrt(eps(T)), min(ξ, ξ*a^(1+ζ)))
+    cg_rtol = a -> max(sqrt(eps(T)), min(ξ, ξ*a^(ζ)))
+
 	solver = CgLanczosShiftSolver(size(x,1), size(x,1), length(shifts), S)
 
     # if krylov_order == 0
@@ -180,9 +203,20 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
             break
         end
 
+        #solver callback
+        #exits when at least one solution that will work has been found
+        cb = (slv) -> begin
+            for i = eachindex(shifts)
+                if !slv.not_cv[i] && (norm(slv.x[i]) / shifts[i] - α > 0)
+                    return true
+                end
+            end
+            return false
+        end
+
         #solve subproblem
         Hv = H(x)
-        cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true)#, atol=g_norm^(3/2), rtol=0.0)
+        cg_lanczos_shift!(solver, Hv, -grads, shifts, itmax=krylov_order, timemax=time_limit-time, check_curvature=true, atol=cg_atol(g_norm), rtol=cg_rtol(g_norm), callback=cb)
 
         push!(stats.krylov_iterations, solver.stats.niter)
 

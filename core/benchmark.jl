@@ -1,4 +1,4 @@
-using CUTEst, NLPModels
+# using CUTEst, NLPModels
 using ProfileView
 using SFN: SFNOptimizer, minimize!
 
@@ -67,22 +67,36 @@ function michalewicz(x::S) where S<:AbstractVector
 end
 
 #
+using Plots
 
 problem = Rosenbrock(10)
 
 f = problem.f
 x0 = problem.x0
 
-opt = SFNOptimizer(size(x0,1), M=1, quad_order=100)
+opt = SFNOptimizer(size(x0,1), :KrylovSolver, M=1.0, linesearch=true)
+
+stats = minimize!(opt, copy(x0), f, itmax=100)
+
+println(stats.converged)
+
+plot(xlabel="Iteration",
+        ylabel="Function Value",
+        legend=:topright,
+        yaxis=:log)
+
+plot!(collect(0:length(stats.f_seq)-1), stats.f_seq, w=3, label="R-SFN")
+
+savefig("logs/figures/rosenbrock_f.pdf")
 
 #compile
-@profview minimize!(opt, copy(x0), f, itmax=1)
+# @profview minimize!(opt, copy(x0), f, itmax=1)
 
-@time minimize!(opt, copy(x0), f, itmax=1)
+# @time minimize!(opt, copy(x0), f, itmax=1)
 
 #profile
-@profview minimize!(opt, copy(x0), f, itmax=5)
+# @profview minimize!(opt, copy(x0), f, itmax=5)
 
-@time minimize!(opt, copy(x0), f, itmax=5)
+# @time minimize!(opt, copy(x0), f, itmax=5)
 
 # minimize!(opt, copy(x0), f, itmax=1)

@@ -46,7 +46,7 @@ stats = Dict(name => DataFrame(label=String[],
                                     krylov_iterations=Vector{Float64}[],
                                     status=String[]) for (name,_) in problems)
 
-# #dimension
+#dimension
 println("Running $(length(problems)) Rosenbrock problems...")
 
 for (name, problem) in problems

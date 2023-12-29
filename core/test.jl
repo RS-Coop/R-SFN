@@ -5,8 +5,7 @@ include("solvers/solvers.jl")
 #########
 
 # prob = "BOX"
-# prob = "DJTL"
-prob = "DMN15102LS"
+prob = "SCHMVETT"
 
 #########
 
@@ -33,20 +32,21 @@ println()
 
 #########
 
-# x_arc = copy(x0)
+x = copy(x0)
 # x_rsfn_k = copy(x0)
 # x_rsfn_e = copy(x0)
 # x_gd = copy(x0)
 
-arc_stats = arc!(copy(x0), f, fg!, H, itmax=1000, time_limit=60.0, atol=1e-5, rtol=1e-6)
-rsfn_k_stats = rsfn!(copy(x0), f, fg!, H, mode=:KrylovSolver, itmax=1000, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
-rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=1000, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
+arc_stats = arc!(copy(x), f, fg!, H, itmax=10, time_limit=60.0, atol=1e-5, rtol=1e-6)
+rsfn_k_stats = rsfn!(copy(x), f, fg!, H, mode=:KrylovSolver, itmax=20, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
+println(" ")
+rsfn_e_stats = rsfn!(copy(x), f, fg!, H, mode=:KrylovKitSolver, itmax=20, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
 # gd_stats = gd!(copy(x0), f, fg!, H, itmax=1000, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
 
 #########
 
-println("ARC Converged: ", arc_stats.converged, " Status: ", arc_stats.status)
-println("R-SFN-K Converged: ", rsfn_k_stats.converged, " Status: ", rsfn_k_stats.status)
+println("ARC Converged: ", arc_stats.converged, " Status: ", arc_stats.status, " Iterations: ", arc_stats.iterations)
+println("R-SFN-K Converged: ", rsfn_k_stats.converged, " Status: ", rsfn_k_stats.status, " Iterations: ", rsfn_k_stats.iterations)
 println("R-SFN-E Converged: ", rsfn_e_stats.converged)
 # println("GD Converged: ", gd_stats.converged)
 
@@ -59,18 +59,22 @@ println("Avg. R-SFN-K Krylov Iterations: ", mean(rsfn_k_stats.krylov_iterations)
 
 plot(xlabel="Iteration",
         ylabel="Function Value",
-        legend=:topright)
+        legend=:topright,
+        yaxis=:log)
 
-plot!(collect(0:length(arc_stats.f_seq)-1), arc_stats.f_seq, w=3, label="ARC")
-plot!(collect(0:length(rsfn_k_stats.f_seq)-1), rsfn_k_stats.f_seq, w=3, label="R-SFN-K")
-plot!(collect(0:length(rsfn_e_stats.f_seq)-1), rsfn_e_stats.f_seq, w=3, label="R-SFN-E")
+min = minimum([rsfn_e_stats.f_seq[end], rsfn_k_stats.f_seq[end], arc_stats.f_seq[end]]) - 1e-12
+
+plot!(collect(0:length(arc_stats.f_seq)-1), arc_stats.f_seq.-min, w=3, label="ARC")
+plot!(collect(0:length(rsfn_k_stats.f_seq)-1), rsfn_k_stats.f_seq.-min, w=3, label="R-SFN-K")
+plot!(collect(0:length(rsfn_e_stats.f_seq)-1), rsfn_e_stats.f_seq.-min, w=3, label="R-SFN-E")
 # plot!(collect(0:length(gd_stats.f_seq)-1), gd_stats.f_seq, w=3, label="GD")
 
 savefig("logs/figures/$(prob)_f.pdf")
 
 plot(xlabel="Iteration",
         ylabel="Gradient Norm",
-        legend=:topright)
+        legend=:topright,
+        yaxis=:log)
 
 plot!(collect(0:length(arc_stats.g_seq)-1), arc_stats.g_seq, w=3, label="ARC")
 plot!(collect(0:length(rsfn_k_stats.g_seq)-1), rsfn_k_stats.g_seq, w=3, label="R-SFN-K")
