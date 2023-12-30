@@ -85,6 +85,7 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
         j = argmin(abs.(α*shifts[i:end]-norm.(solver.x[i:end]))) + i-1
 
         success = false
+        shift_failure = false
         α_new = α
 
         while success == false
@@ -98,7 +99,8 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
 
                 while α_new > γ1*α
                     if j == length(shifts)
-                        stats.status = "no next shift" #I am hoping I don't need to deal with this
+                        stats.status = "no next shift"
+                        shift_failure = true
                         break
                     end
                     α_new = norm(solver.x[j+1])/shifts[j+1]
@@ -119,12 +121,20 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
                     α_new = α
                 end
             end
+
+            if shift_failure
+                break
+            end
         end
 
         α = α_new
 
         if α == Inf
             stats.status = "Regularization too large"
+            break
+        end
+
+        if shift_failure
             break
         end
 
@@ -230,6 +240,7 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
         j = argmin(abs.(α*shifts[i:end]-norm.(solver.x[i:end]))) + i-1
 
         success = false
+        shift_failure = false
         α_new = α
 
         while success == false
@@ -243,7 +254,8 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
 
                 while α_new > γ1*α
                     if j == length(shifts)
-                        stats.status = "no next shift" #I am hoping I don't need to deal with this
+                        stats.status = "no next shift"
+                        shift_failure = true
                         break
                     end
                     α_new = norm(solver.x[j+1])/shifts[j+1]
@@ -264,12 +276,20 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=10.0, �
                     α_new = α
                 end
             end
+
+            if shift_failure
+                break
+            end
         end
 
         α = α_new
 
         if α == Inf
             stats.status = "regularization too large"
+            break
+        end
+
+        if shift_failure
             break
         end
 

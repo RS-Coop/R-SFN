@@ -11,7 +11,7 @@ CUTEst problems
 
 problems = readlines("data/cutest.dat")
 # problems = readlines("data/cutest_small.dat")
-# problems = CUTEst.select(contype="unc", custom_filter=problem_filter)
+# problems = CUTEst.select(contype="unc", max_var=30000)
 
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
@@ -141,14 +141,14 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
 
     for key in cutest_solvers
         solver_stats = SFNStats(Float64)
-        # try
-        solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
-        # catch
-            # push!(solver_stats.f_seq, f(x0))
-            # push!(solver_stats.g_seq, Inf)
-            # push!(solver_stats.krylov_iterations, 0)
-            # solver_stats.status = "Optimizer failure"
-        # end
+        try
+            solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
+        catch
+            push!(solver_stats.f_seq, f(x0))
+            push!(solver_stats.g_seq, Inf)
+            push!(solver_stats.krylov_iterations, 0)
+            solver_stats.status = "Optimizer failure"
+        end
 
         solver_min = solver_stats.f_seq[end]
 
