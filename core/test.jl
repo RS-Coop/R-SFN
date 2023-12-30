@@ -22,7 +22,7 @@ println("Dimension: ", length(x0))
 println()
 
 Hv = H(x0)
-pert = randn(length(x0))
+pert = 0.1*randn(length(x0))
 
 println("M ≈ ", norm(Hv*pert)/norm(pert))
 
@@ -35,7 +35,7 @@ println("M ≈ ", 2*norm(g2-g1-(Hv*pert))/norm(pert)^2)
 println(norm(g2), norm(g1), norm(Hv*pert))
 println(2*norm(g2-g1-(Hv*pert)), norm(pert)^2)
 
-# exit()
+exit()
 
 #########
 

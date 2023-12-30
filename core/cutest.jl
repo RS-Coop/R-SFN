@@ -8,15 +8,10 @@ include("solvers/solvers.jl")
 #=
 CUTEst problems
 =#
-problem_filter = prob -> prob["regular"]==true
 
-# problems = CUTEst.select(max_con=0, only_free_var=true, max_var=1000)
-problems = CUTEst.select(contype="unc", custom_filter=problem_filter)
-# problems = ["HAHN1LS"]
-# problems = ["ROSENBR", "JUDGE"]
-# problems = ["NELSONLS", "THURBERLS", "CERI651ALS"]
-# problems = ["THURBERLS", "CERI651ALS"]
-# problems = ["DMN37142LS", "DMN37143LS", "DMN15332LS", "HAHN1LS", "DMN15102LS", "DIAMON2DLS", "DJTL", "DMN15333LS", "DMN15103LS", "DIAMON3DLS"]
+problems = readlines("data/cutest.dat")
+# problems = readlines("data/cutest_small.dat")
+# problems = CUTEst.select(contype="unc", custom_filter=problem_filter)
 
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
@@ -67,6 +62,8 @@ for i in eachindex(problems)
     for (k, key) in enumerate(cutest_solvers)
         println(labels[key])
         flush(stdout)
+
+        solver_stats = SFNStats(Float64)
 
         try
             solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
