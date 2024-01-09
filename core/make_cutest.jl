@@ -4,25 +4,25 @@ Adapted from https://github.com/JuliaSmoothOptimizers/AdaptiveRegularization.jl/
 
 using CUTEst
 
-problems = CUTEst.select(contype = "unc")
-problems_small = CUTEst.select(contype = "unc", max_var=100)
+p = CUTEst.select(contype = "unc")
+p_small = CUTEst.select(contype = "unc", max_var=100)
+p_medium = CUTEst.select(contype="unc", min_var=101, max_var=10000)
+p_large = CUTEst.select(contype="unc", min_var=10001)
+
+problems = Dict("full"=>p, "small"=>p_small, "medium"=>p_medium, "large"=>p_large)
 
 #find all problems ending in NE and exclude
-exclude = problems[findall(x -> occursin(r"NE\b", x), problems)]
+exclude = ["S308NE", "COATINGNE", "DEVGLA2NE"]
 
-problems = setdiff(problems, exclude)
-problems_small = setdiff(problems_small, exclude)
+for (label, probs) in problems
 
-#write full problem set
-open("core/data/cutest.dat", "w") do io
-    for name in problems
-        write(io, name * "\n")
+    probs = setdiff(probs, exclude)
+
+    #write full problem set
+    open("core/data/cutest_$label.dat", "w") do io
+        for name in probs
+            write(io, name * "\n")
+        end
     end
-end
 
-#write small problem set
-open("core/data/cutest_small.dat", "w") do io
-    for name in problems_small
-        write(io, name * "\n")
-    end
 end

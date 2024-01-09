@@ -43,10 +43,10 @@ solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearc
                 :newton_ls => (args...;kwargs...) -> newton!(args...; kwargs..., linesearch=true),
                 :sfn => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=0.0, mode=:KrylovSolver), 
                 :rsfn_m1 => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, mode=:KrylovSolver),
-                :rsfn_ls => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:KrylovSolver),
+                :rsfn_ls => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:ShaleSolver),
                 :rsfn_krylov => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:KrylovKitSolver),
                 :rsfn_eigen => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:EigenSolver),
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...))
 
 analytic_solvers = [:gd_ls, :newton_ls, :sfn, :rsfn_m1, :rsfn_ls, :arc]
-cutest_solvers = [:arc, :rsfn_ls, :rsfn_krylov]
+cutest_solvers = [:arc, :rsfn_ls]
