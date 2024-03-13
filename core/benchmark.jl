@@ -74,7 +74,7 @@ problem = Rosenbrock(10)
 f = problem.f
 x0 = problem.x0
 
-opt = SFNOptimizer(size(x0,1), :KrylovSolver, M=1.0, linesearch=true)
+opt = SFNOptimizer(size(x0,1), :EigenSolver, M=1.0, linesearch=true)
 
 stats = minimize!(opt, copy(x0), f, itmax=100)
 
