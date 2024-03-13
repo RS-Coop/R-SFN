@@ -19,6 +19,6 @@ echo "Running rosenbrock.jl"
 julia --project=$ROOT -- $ROOT/core/rosenbrock.jl
 echo "Finished"
 
-echo "Running michalewicz.jl"
-julia --project=$ROOT -- $ROOT/core/michalewicz.jl
-echo "Finished"
+# echo "Running michalewicz.jl"
+# julia --project=$ROOT -- $ROOT/core/michalewicz.jl
+# echo "Finished"
