@@ -105,48 +105,6 @@ end
 
 ###############################################################################
 
-#CUTEst full
-
-if isfile("logs/data/cutest_full")
-    
-    data = load_stats("logs/data/cutest_full")
-    data_large = Dict(sym => df[df[!,:dim].>=100,:] for (sym,df) in data)
-
-    for key in keys(data)
-        println("$key: $(sum(data[key].converged))/286 total converged, $(sum(data_large[key].converged))/125 total converged")
-    end
-
-    time_cost(df) = .!df.converged*Inf + df.run_time
-    it_cost(df) = .!df.converged*Inf + df.iterations
-    eval_cost(df) = .!df.converged*Inf + df.f_evals + df.hvp_evals
-    solution_cost(df) = df.relative_error
-
-    # function solution_cost(df)
-    #     f_seq = [df.f_seq[i][end] for i=1:286]
-
-    #     return abs.(f_seq .- df.min)./df.min
-    # end
-
-    costs = [time_cost, it_cost, eval_cost, solution_cost]
-    cost_names = ["time", "iterations", "evals", "solution"]
-
-    for i in eachindex(costs)
-        println("Plotting $(cost_names[i]) performance profile...")
-
-        p = performance_profile(data, costs[i])
-        Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])")
-
-        p = performance_profile(data_large, costs[i])
-        Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])-large")
-    end
-
-else 
-    println("Skipping CUTEst plot...")
-
-end
-
-###############################################################################
-
 #CUTEst small
 
 if isfile("logs/data/cutest_small")
@@ -154,7 +112,9 @@ if isfile("logs/data/cutest_small")
     data = load_stats("logs/data/cutest_small")
 
     for key in keys(data)
-        println("$key: $(sum(data[key].converged))/170 total converged")
+        println("$key: $(sum(data[key].converged))/168 total converged")
+
+        open("logs/tables/$(key)-small.txt", "w") do io show(io, "text/plain", data[key]) end
     end
 
     time_cost(df) = .!df.converged*Inf + df.run_time
@@ -176,6 +136,86 @@ if isfile("logs/data/cutest_small")
 
         p = performance_profile(data, costs[i])
         Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])-small")
+    end
+
+else 
+    println("Skipping CUTEst plot...")
+
+end
+
+###############################################################################
+
+#CUTEst medium
+
+if isfile("logs/data/cutest_medium")
+    
+    data = load_stats("logs/data/cutest_medium")
+
+    for key in keys(data)
+        println("$key: $(sum(data[key].converged))/101 total converged")
+
+        open("logs/tables/$(key)-medium.txt", "w") do io show(io, "text/plain", data[key]) end
+    end
+
+    time_cost(df) = .!df.converged*Inf + df.run_time
+    it_cost(df) = .!df.converged*Inf + df.iterations
+    eval_cost(df) = .!df.converged*Inf + df.f_evals + df.hvp_evals
+    solution_cost(df) = df.relative_error
+
+    # function solution_cost(df)
+    #     f_seq = [df.f_seq[i][end] for i=1:286]
+
+    #     return abs.(f_seq .- df.min)./df.min
+    # end
+
+    costs = [time_cost, it_cost, eval_cost, solution_cost]
+    cost_names = ["time", "iterations", "evals", "solution"]
+
+    for i in eachindex(costs)
+        println("Plotting $(cost_names[i]) performance profile...")
+
+        p = performance_profile(data, costs[i])
+        Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])-medium")
+    end
+
+else 
+    println("Skipping CUTEst plot...")
+
+end
+
+###############################################################################
+
+#CUTEst full
+
+if isfile("logs/data/cutest_full")
+    
+    data = load_stats("logs/data/cutest_full")
+
+    for key in keys(data)
+        println("$key: $(sum(data[key].converged))/283 total converged")
+
+        open("logs/tables/$(key)-medium.txt", "w") do io show(io, "text/plain", data[key]) end
+    end
+
+    time_cost(df) = .!df.converged*Inf + df.run_time
+    it_cost(df) = .!df.converged*Inf + df.iterations
+    eval_cost(df) = .!df.converged*Inf + df.f_evals + df.hvp_evals
+    solution_cost(df) = df.relative_error
+
+    # function solution_cost(df)
+    #     f_seq = [df.f_seq[i][end] for i=1:286]
+
+    #     return abs.(f_seq .- df.min)./df.min
+    # end
+
+    costs = [time_cost, it_cost, eval_cost, solution_cost]
+    cost_names = ["time", "iterations", "evals", "solution"]
+
+    for i in eachindex(costs)
+        println("Plotting $(cost_names[i]) performance profile...")
+
+        p = performance_profile(data, costs[i])
+        Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])-full")
     end
 
 else 

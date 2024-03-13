@@ -25,8 +25,8 @@ end
 
 problems = Dict("Rosenbrock (10)"=>Rosenbrock(10),
                 "Rosenbrock (100)"=>Rosenbrock(100),
-                "Rosenbrock (1000)"=>Rosenbrock(1000),
-                "Rosenbrock (10000)"=>Rosenbrock(10000))
+                "Rosenbrock (1000)"=>Rosenbrock(1000))#,
+                #"Rosenbrock (10000)"=>Rosenbrock(10000))
 
 itmax = 250
 time_limit = Inf
