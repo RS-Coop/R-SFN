@@ -231,6 +231,7 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, Î±::T=10.0, Î
         push!(stats.krylov_iterations, solver.stats.niter)
 
         i = findfirst(solver.converged)
+        # println(solver.converged)
 
         if i===nothing
             stats.status = "solver failed"
@@ -264,6 +265,8 @@ function arc!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, Î±::T=10.0, Î
                 
             #successful
             else
+                # println("Accepted shift: ", shifts[j])
+
                 success = true
 
                 #step

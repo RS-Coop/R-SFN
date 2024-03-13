@@ -4,16 +4,15 @@ include("solvers/solvers.jl")
 
 #########
 
-# prob = "BOX"
-# prob = "SCHMVETT"
 # prob = "DMN37142LS"
 # prob = "DMN37143LS"
 # prob = "DMN15332LS"
 # prob = "DMN15102LS"
 # prob = "DIAMON2DLS"
+prob = "BOX"
 # prob = "DJTL"
 # prob = "HAHN1LS"
-prob = "OSCIPATH"
+# prob = "OSCIPATH"
 # prob = "FBRAIN3LS"
 # prob = "SCHMVETT"
 
@@ -56,7 +55,7 @@ x = copy(x0)
 arc_stats = arc!(copy(x), f, fg!, H, itmax=50, time_limit=5.0, atol=1e-5, rtol=1e-6)
 rsfn_gl_stats = rsfn!(copy(x), f, fg!, H, mode=:KrylovSolver, itmax=50, time_limit=5.0, linesearch=true, atol=1e-5, rtol=1e-6)
 rsfn_gc_stats = rsfn!(copy(x), f, fg!, H, mode=:ShaleSolver, itmax=50, time_limit=5.0, linesearch=true, atol=1e-5, rtol=1e-6)
-# rsfn_k_stats = rsfn!(copy(x), f, fg!, H, mode=:KrylovKitSolver, itmax=Inf, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
+# rsfn_nys_stats = rsfn!(copy(x), f, fg!, H, mode=:NystromSolver, itmax=50, time_limit=120.0, linesearch=true, atol=1e-5, rtol=1e-6)
 # rsfn_e_stats = rsfn!(copy(x), f, fg!, H, mode=:EigenSolver, itmax=30, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
 # gd_stats = gd!(copy(x0), f, fg!, H, itmax=1000, time_limit=60.0, linesearch=true, atol=1e-5, rtol=1e-6)
 
@@ -75,6 +74,11 @@ print('\n')
 println("RSFN-GC...")
 show(rsfn_gc_stats)
 
+# print('\n')
+
+# println("RSFN-NYS...")
+# show(rsfn_nys_stats)
+
 #########
 
 fplot = plot(xlabel="Iteration",
@@ -86,6 +90,7 @@ m = minimum([arc_stats.f_seq[end], rsfn_gl_stats.f_seq[end], rsfn_gc_stats.f_seq
 plot!(fplot, collect(0:length(arc_stats.f_seq)-1), arc_stats.f_seq.-m, w=3, label="ARC")
 plot!(fplot, collect(0:length(rsfn_gl_stats.f_seq)-1), rsfn_gl_stats.f_seq.-m, w=3, label="R-SFN-GL")
 plot!(fplot, collect(0:length(rsfn_gc_stats.f_seq)-1), rsfn_gc_stats.f_seq.-m, w=3, label="R-SFN-GC")
+# plot!(fplot, collect(0:length(rsfn_nys_stats.f_seq)-1), rsfn_nys_stats.f_seq.-m, w=3, label="R-SFN-NYS")
 
 #
 gplot= plot(xlabel="Iteration",
@@ -95,6 +100,7 @@ gplot= plot(xlabel="Iteration",
 plot!(gplot, collect(0:length(arc_stats.g_seq)-1), arc_stats.g_seq, w=3, label="ARC")
 plot!(gplot, collect(0:length(rsfn_gl_stats.g_seq)-1), rsfn_gl_stats.g_seq, w=3, label="R-SFN-GL")
 plot!(gplot, collect(0:length(rsfn_gc_stats.g_seq)-1), rsfn_gc_stats.g_seq, w=3, label="R-SFN-GC")
+# plot!(gplot, collect(0:length(rsfn_nys_stats.g_seq)-1), rsfn_nys_stats.g_seq, w=3, label="R-SFN-NYS")
 
 #
 kplot = plot(xlabel="Iteration",
@@ -103,6 +109,7 @@ kplot = plot(xlabel="Iteration",
 plot!(kplot, collect(1:length(arc_stats.krylov_iterations)), arc_stats.krylov_iterations, w=3, label="ARC")
 plot!(kplot, collect(1:length(rsfn_gl_stats.krylov_iterations)), rsfn_gl_stats.krylov_iterations, w=3, label="R-SFN-GL")
 plot!(kplot, collect(1:length(rsfn_gc_stats.krylov_iterations)), rsfn_gc_stats.krylov_iterations, w=3, label="R-SFN-GC")
+# plot!(kplot, collect(1:length(rsfn_nys_stats.krylov_iterations)), rsfn_nys_stats.krylov_iterations, w=3, label="R-SFN-NYS")
 
 #save
 plot(fplot, gplot, kplot)
