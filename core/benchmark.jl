@@ -74,11 +74,11 @@ problem = Rosenbrock(10)
 f = problem.f
 x0 = problem.x0
 
-opt = SFNOptimizer(size(x0,1), :EigenSolver, M=1.0, linesearch=true)
+opt = SFNOptimizer(size(x0,1), :NystromDefiniteSolver, M=1.0, linesearch=false)
 
 stats = minimize!(opt, copy(x0), f, itmax=100)
 
-println(stats.converged)
+show(stats)
 
 plot(xlabel="Iteration",
         ylabel="Function Value",

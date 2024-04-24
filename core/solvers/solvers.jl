@@ -24,7 +24,7 @@ include("rsfn.jl")
 Solvers
 =#
 
-names = [:gd_ls, :newton_a1, :newton_ahalf, :newton_ls, :sfn, :rsfn_m1, :rsfn_ls, :arc]
+names = [:gd_ls, :newton_a1, :newton_ahalf, :newton_ls, :sfn, :rsfn_m1, :rsfn_glk, :arc]
 
 labels = Dict(:gd_ls => "Gradient Descent (line-search)",
                 :newton_a1 => "Newton (α=1)",
@@ -32,7 +32,7 @@ labels = Dict(:gd_ls => "Gradient Descent (line-search)",
                 :newton_ls => "Newton (line-search)",
                 :sfn => "SFN", 
                 :rsfn_m1 => "R-SFN (M=1)",
-                :rsfn_ls => "R-SFN (line-search)",
+                :rsfn_glk => "R-SFN (Gauss-Laguerre)",
                 :rsfn_krylov => "R-SFN (KrylovKit)",
                 :rsfn_eigen => "R-SFN (Eigen)",
                 :arc => "ARC")
@@ -43,10 +43,10 @@ solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearc
                 :newton_ls => (args...;kwargs...) -> newton!(args...; kwargs..., linesearch=true),
                 :sfn => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=0.0, mode=:KrylovSolver), 
                 :rsfn_m1 => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, mode=:KrylovSolver),
-                :rsfn_ls => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:KrylovSolver),
-                :rsfn_krylov => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:KrylovKitSolver),
+                :rsfn_glk => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:GLKSolver),
+                :rsfn_krylov => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:KrylovSolver),
                 :rsfn_eigen => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:EigenSolver),
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...))
 
-analytic_solvers = [:gd_ls, :newton_ls, :sfn, :rsfn_m1, :rsfn_ls, :arc]
-cutest_solvers = [:arc, :rsfn_ls, :rsfn_krylov, :rsfn_eigen]
+analytic_solvers = [:gd_ls, :newton_ls, :sfn, :rsfn_m1, :rsfn_glk, :arc]
+cutest_solvers = [:arc, :rsfn_glk, :rsfn_eigen]
