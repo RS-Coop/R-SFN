@@ -1,0 +1,40 @@
+using LinearAlgebra
+# using RandomizedPreconditioners: NystromSketch
+
+function NID(A, r, k)
+    n = size(A, 1)
+    Ω = (1/sqrt(n))*randn(n, k) #Guassian test matrix
+
+    C = A*Ω #sketch
+    W = Ω'*C #sketch
+    Λ, V = eigen(Hermitian(W), sortby=λ->-abs(λ)) #eigendecomposition
+    V, Λ = V[:,1:r], Λ[1:r]
+
+    Wr = V*Diagonal(inv.(Λ))*V'
+
+    Q, R = qr(C)
+    Σ, U = eigen(Hermitian(R*Wr*R'), sortby=λ->-abs(λ))
+    Σ, U = Σ[1:r], U[:,1:r]
+
+    U1 = Q*U
+
+    return Eigen(Σ, U1), C, Wr
+end
+
+A = diagm(10.0 .^ collect(-10:0))
+# A = (A+A')/2
+
+r = 4
+k = Int(ceil(log(r)*r))
+
+E1 = eigen(A, sortby=λ->-abs(λ))
+E2, C, Wr = NID(A, r, k)
+# E3 = NystromSketch(A*A, r, k)
+
+println(E1.values[1:r+1])
+println(E2.values)
+println(norm(A-C*Wr*C'))
+# println('\n')
+# println(diag(E3.Λ))
+# println(norm(A*A-E3.U*E3.Λ*E3.U'))
+
