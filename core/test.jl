@@ -4,7 +4,7 @@ include("solvers/solvers.jl")
 
 #########
 
-prob = "DMN37142LS"
+# prob = "DMN37142LS"
 # prob = "DMN37143LS"
 # prob = "DMN15332LS"
 # prob = "DMN15102LS"
@@ -15,7 +15,7 @@ prob = "DMN37142LS"
 # prob = "OSCIPATH"
 # prob = "FBRAIN3LS"
 # prob = "SPIN2LS"
-# prob = "ARGLINC" #CERI651CLS, SENSORS
+prob = "LUKSAN13LS"
 
 #########
 
@@ -53,7 +53,7 @@ x = copy(x0)
 # x_rsfn_k = copy(x0)
 # x_gd = copy(x0)
 
-itmax = 20
+itmax = 100
 time_limit = 60.0
 
 arc_stats = arc!(copy(x), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)

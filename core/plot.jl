@@ -187,14 +187,14 @@ end
 
 #CUTEst full
 
-if isfile("logs/data/cutest_full")
+if isfile("logs/data/cutest_large")
     
-    data = load_stats("logs/data/cutest_full")
+    data = load_stats("logs/data/cutest_large")
 
     for key in keys(data)
-        println("$key: $(sum(data[key].converged))/283 total converged")
+        println("$key: $(sum(data[key].converged))/14 total converged")
 
-        open("logs/tables/$(key)-medium.txt", "w") do io show(io, "text/plain", data[key]) end
+        open("logs/tables/$(key)-large.txt", "w") do io show(io, "text/plain", data[key]) end
     end
 
     time_cost(df) = .!df.converged*Inf + df.run_time
@@ -215,7 +215,7 @@ if isfile("logs/data/cutest_full")
         println("Plotting $(cost_names[i]) performance profile...")
 
         p = performance_profile(data, costs[i])
-        Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])-full")
+        Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])-large")
     end
 
 else 

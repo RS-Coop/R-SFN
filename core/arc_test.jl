@@ -36,7 +36,7 @@ using CUTEst, NLPModels
 # prob = "ARGLINC" #medium
 # prob = "DJTL"
 # prob = "BOX"
-prob = "SPIN2LS"
+prob = "LUKSAN13LS"
 
 nlp = CUTEstModel(prob)
 
@@ -61,7 +61,7 @@ println()
 # stats = rsfn!(copy(x0), f, itmax=Inf, time_limit=600.0, M=0.0, quad_order=40, krylov_order=10, linesearch=true)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
-stats = rsfn!(copy(x0), f, fg!, H, mode=:RSVDSolver, itmax=50, time_limit=60.0, linesearch=true)
+stats = rsfn!(copy(x0), f, fg!, H, mode=:RNSolver, itmax=Inf, time_limit=60.0, linesearch=true)
 
 println("RSFN")
 show(stats)

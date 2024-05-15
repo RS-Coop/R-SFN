@@ -1,4 +1,5 @@
 using LinearAlgebra
+using StatsBase: sample
 # using RandomizedPreconditioners: NystromSketch
 
 function NID(A, r, k)
@@ -21,7 +22,7 @@ function NID(A, r, k)
     return Eigen(Σ, U1), C, Wr
 end
 
-A = diagm(10.0 .^ collect(-10:0))
+A = diagm((10.0 .^ collect(-10:0)).*sample([-1,1], 11))
 # A = (A+A')/2
 
 r = 4
