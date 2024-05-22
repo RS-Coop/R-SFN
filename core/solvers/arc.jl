@@ -1,4 +1,4 @@
-using Krylov: CgLanczosShiftSolver, cg_lanczos_shift!
+using Krylov: CgLanczosShiftSolver, cg_lanczos_shift!, cg_lanczos_shift
 
 function cubic_subprob(d::S, fval::T, grads::S, Hv::H) where {T<:AbstractFloat, S<:AbstractVector{T}, H}
     res = similar(grads)
@@ -11,7 +11,6 @@ function arc!(x::S, f::F; itmax::I, time_limit::T, α::T=10.0, η1::T=0.1, η2::
     shifts = 10.0 .^ (collect(-10.0:0.5:20.0))
 
     # println(shifts)
-    # tic = time_ns()
 
     #setup cg solver tolerances
     ζ = 0.5
