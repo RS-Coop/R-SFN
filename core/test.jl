@@ -14,9 +14,10 @@ include("solvers/solvers.jl")
 # prob = "HAHN1LS"
 # prob = "OSCIPATH"
 # prob = "FBRAIN3LS"
-# prob = "SPIN2LS"
+prob = "SPIN2LS"
 # prob = "ARGLINB"
 # prob = "PENALTY3"
+# prob = "INTEQNELS"
 
 #########
 
@@ -54,7 +55,7 @@ x = copy(x0)
 # x_rsfn_k = copy(x0)
 # x_gd = copy(x0)
 
-itmax = 25
+itmax = 50
 time_limit = 60.0
 
 println("Running ARC...")
