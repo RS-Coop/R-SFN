@@ -43,13 +43,14 @@ solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearc
                 :newton_ls => (args...;kwargs...) -> newton!(args...; kwargs..., linesearch=true),
                 :sfn => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=0.0, mode=:GLKSolver), 
                 :rsfn_m1 => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, mode=:GLKSolver),
-                :rsfn_glk => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:GLKSolver),
-                :rsfn_glc => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:GLCSolver),
-                :rsfn_krylov => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:KrylovSolver),
-                :rsfn_eigen => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:EigenSolver),
-                :rsfn_rn => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, linesearch=true, mode=:RNSolver),
+                :rsfn_glk => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:GLKSolver),
+                :rsfn_glc => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:GLCSolver),
+                :rsfn_krylov => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:KrylovSolver),
+                :rsfn_lobpcg => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:LOBPCGSolver),
+                :rsfn_eigen => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:EigenSolver),
+                :rsfn_rn => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:RNSolver),
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...))
 
 analytic_solvers = [:gd_ls, :newton_ls, :rsfn_glk, :rsfn_krylov, :arc]
-cutest_solvers = [:arc, :rsfn_glk, :rsfn_krylov, :rsfn_eigen]
+cutest_solvers = [:arc, :rsfn_glk, :rsfn_eigen]
 # cutest_solvers = [:arc, :rsfn_glk, :rsfn_krylov]
