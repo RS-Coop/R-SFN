@@ -11,8 +11,8 @@
 
 ROOT=/projects/cosi1728/R-SFN
 
-# module purge
-# module load julia
+module purge
+module load julia
 
 # echo "Running rosenbrock.jl"
 # julia --project=$ROOT -- $ROOT/core/rosenbrock.jl

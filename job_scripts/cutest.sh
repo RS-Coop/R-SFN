@@ -16,7 +16,7 @@ ROOT=/projects/cosi1728/R-SFN
 
 module purge
 module load gcc
-# module load julia/1.8.1
+module load julia
 
 echo "Running cutest.jl"
 julia --project=$ROOT --heap-size-hint=4G -- $ROOT/core/cutest.jl
