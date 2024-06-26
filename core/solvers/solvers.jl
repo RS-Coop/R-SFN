@@ -18,7 +18,6 @@ end
 include("arc.jl")
 include("gd.jl")
 include("newton.jl")
-include("rsfn.jl")
 
 #=
 Solvers
