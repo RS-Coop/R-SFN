@@ -15,7 +15,7 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
     
     tic = time_ns()
 
-    stats = SFNStats(T)
+    stats = Stats(T)
     converged = false
     iterations = 0
 

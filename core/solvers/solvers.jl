@@ -2,10 +2,10 @@ using BenchmarkTools
 using Statistics
 using LinearAlgebra
 using Zygote: pullback, gradient, hessian
-using SFN: RHvpOperator, SFNStats, update!, elapsed
+using SFN: rsfn!, arc!, RHvpOperator, Stats, update!, elapsed
 using DataFrames
 
-function update_stats!(stats::DataFrame, s::SFNStats, extras::Tuple{Symbol, Union{String, Int64, Float64}}...)
+function update_stats!(stats::DataFrame, s::Stats, extras::Tuple{Symbol, Union{String, Int64, Float64}}...)
     d = Dict(key=>getfield(s, key) for key in fieldnames(typeof(s)))
     
     for extra in extras
@@ -15,7 +15,6 @@ function update_stats!(stats::DataFrame, s::SFNStats, extras::Tuple{Symbol, Unio
     push!(stats, d)
 end
 
-include("arc.jl")
 include("gd.jl")
 include("newton.jl")
 
