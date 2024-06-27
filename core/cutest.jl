@@ -58,18 +58,18 @@ for i in eachindex(problems)
     flush(stdout)
 
     min = Inf
-    stats_temp = Array{SFNStats}(undef, length(cutest_solvers))
+    stats_temp = Array{Stats}(undef, length(cutest_solvers))
 
     for (k, key) in enumerate(cutest_solvers)
         println(labels[key])
         flush(stdout)
 
-        solver_stats = SFNStats(Float64)
+        solver_stats = Stats(Float64)
 
         try
             solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
         catch
-            solver_stats = SFNStats(Float64)
+            solver_stats = Stats(Float64)
             push!(solver_stats.f_seq, f(x0))
             push!(solver_stats.g_seq, Inf)
             push!(solver_stats.krylov_iterations, 0)
@@ -136,12 +136,12 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
     fg!(g, x) = objgrad!(nlp, x, g)[1]
     H(x) = hess_op(nlp, x)
 
-    d = Dict(name=>SFNStats(typeof(x0[1])) for name in cutest_solvers)
+    d = Dict(name=>Stats(typeof(x0[1])) for name in cutest_solvers)
 
     min = Inf
 
     for key in cutest_solvers
-        solver_stats = SFNStats(Float64)
+        solver_stats = Stats(Float64)
         try
             solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
         catch
