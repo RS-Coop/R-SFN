@@ -36,7 +36,7 @@ using CUTEst, NLPModels
 # prob = "ARGLINC" #medium
 # prob = "DJTL"
 # prob = "BOX"
-prob = "SPIN2LS"
+prob = "GAUSS2LS"
 
 nlp = CUTEstModel(prob)
 
@@ -51,9 +51,16 @@ println()
 # # stats = arc!(copy(x0), f, itmax=100, time_limit=60.0)
 # @profview arc!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0)
 # @profview arc!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0)
-stats = arc!(copy(x0), f, fg!, H, itmax=100, time_limit=60.0)
+# stats = arc!(copy(x0), f, fg!, H, itmax=10, time_limit=60.0)
 
-println("ARC")
+# println("ARC")
+# show(stats)
+
+# println()
+
+stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=10, time_limit=60.0, linesearch=true)
+
+println("RSFN-Eigen")
 show(stats)
 
 println()
@@ -61,9 +68,9 @@ println()
 # stats = rsfn!(copy(x0), f, itmax=Inf, time_limit=600.0, M=0.0, quad_order=40, krylov_order=10, linesearch=true)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
 # @profview rsfn!(copy(x0), f, fg!, H, itmax=Inf, time_limit=10.0, M=0.0, quad_order=2)
-stats = rsfn!(copy(x0), f, fg!, H, mode=:GLKSolver, itmax=100, time_limit=60.0, linesearch=true)
+stats = rsfn!(copy(x0), f, fg!, H, mode=:GLKSolver, itmax=10, time_limit=60.0, linesearch=true)
 
-println("RSFN")
+println("RSFN-GLK")
 show(stats)
 
 # H_mat = Matrix(H(x0))

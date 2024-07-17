@@ -14,7 +14,7 @@ include("solvers/solvers.jl")
 # prob = "HAHN1LS"
 # prob = "OSCIPATH"
 # prob = "FBRAIN3LS"
-prob = "SPIN2LS"
+prob = "GAUSS2LS"
 # prob = "ARGLINB"
 # prob = "PENALTY3"
 # prob = "INTEQNELS"
@@ -55,7 +55,7 @@ x = copy(x0)
 # x_rsfn_k = copy(x0)
 # x_gd = copy(x0)
 
-itmax = 50
+itmax = 11
 time_limit = 60.0
 
 println("Running ARC...")
@@ -69,7 +69,7 @@ println("Finished \n")
 # rsfn_gc_stats = rsfn!(copy(x), f, fg!, H, mode=:GCKSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 
 println("Running RSFN-Krylov...")
-rsfn_kry_stats = rsfn!(copy(x), f, fg!, H, mode=:KrylovSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_kry_stats = rsfn!(copy(x), f, fg!, H, mode=:EigenSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 # rsfn_rn_stats = rsfn!(copy(x), f, fg!, H, mode=:RNSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)

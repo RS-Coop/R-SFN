@@ -49,6 +49,6 @@ solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearc
                 :rsfn_rn => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:RNSolver),
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...))
 
-analytic_solvers = [:gd_ls, :newton_ls, :rsfn_glk, :rsfn_krylov, :arc]
+analytic_solvers = [:gd_ls, :newton_ls, :rsfn_glk, :arc]
 cutest_solvers = [:arc, :rsfn_glk, :rsfn_eigen]
 # cutest_solvers = [:arc, :rsfn_glk, :rsfn_krylov]
