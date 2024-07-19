@@ -2,7 +2,7 @@ using BenchmarkTools
 using Statistics
 using LinearAlgebra
 using Zygote: pullback, gradient, hessian
-using SFN: rsfn!, arc!, RHvpOperator, Stats, update!, elapsed
+using QuasiNewton: rsfn!, arc!, RHvpOperator, Stats, update!, elapsed
 using DataFrames
 
 function update_stats!(stats::DataFrame, s::Stats, extras::Tuple{Symbol, Union{String, Int64, Float64}}...)
@@ -24,15 +24,16 @@ Solvers
 
 names = [:gd_ls, :newton_a1, :newton_ahalf, :newton_ls, :sfn, :rsfn_m1, :rsfn_glk, :arc]
 
-labels = Dict(:gd_ls => "Gradient Descent (line-search)",
+labels = Dict(:gd_ls => "Gradient Descent (Line-search)",
                 :newton_a1 => "Newton (α=1)",
                 :newton_ahalf => "Newton (α=0.5)",
-                :newton_ls => "Newton (line-search)",
+                :newton_ls => "Newton (Line-search)",
                 :sfn => "SFN", 
                 :rsfn_m1 => "R-SFN (M=1)",
                 :rsfn_glk => "R-SFN (Gauss-Laguerre)",
                 :rsfn_krylov => "R-SFN (KrylovKit)",
                 :rsfn_eigen => "R-SFN (Eigen)",
+                :rsfn_direct => "R-SFN (Direct)",
                 :arc => "ARC")
 
 solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearch=true),
@@ -44,11 +45,10 @@ solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearc
                 :rsfn_glk => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:GLKSolver),
                 :rsfn_glc => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:GLCSolver),
                 :rsfn_krylov => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:KrylovSolver),
-                :rsfn_lobpcg => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:LOBPCGSolver),
                 :rsfn_eigen => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:EigenSolver),
-                :rsfn_rn => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:RNSolver),
+                :rsfn_eigen => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:DirectSolver),
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...))
 
 analytic_solvers = [:gd_ls, :newton_ls, :rsfn_glk, :arc]
-cutest_solvers = [:arc, :rsfn_glk, :rsfn_eigen]
+cutest_solvers = [:arc, :rsfn_glk, :rsfn_eigen, :rsfn_direct]
 # cutest_solvers = [:arc, :rsfn_glk, :rsfn_krylov]

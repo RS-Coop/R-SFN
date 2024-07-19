@@ -1,6 +1,6 @@
 using CUTEst, NLPModels
 using ProfileView
-using SFN: SFNOptimizer, minimize!
+using QuasiNewton: SFNOptimizer, minimize!
 
 problem = "DIXMAANI"
 

@@ -80,7 +80,7 @@ show(stats)
 # println("Max eigenvalue: ", maximum(evals))
 # println("Min eigenvalue: ", minimum(evals))
 
-# using SFN: LHvpOperator
+# using QuasiNewton: LHvpOperator
 # using KrylovKit: eigsolve
 
 # Hv = LHvpOperator(H, x0, power=1)
@@ -120,7 +120,7 @@ show(stats)
 
 # using FastGaussQuadrature: gausslaguerre
 # using Krylov: CgLanczosShiftSolver, cg_lanczos_shift!
-# using SFN: LHvpOperator
+# using QuasiNewton: LHvpOperator
 # using BenchmarkTools
 
 # x = x0
