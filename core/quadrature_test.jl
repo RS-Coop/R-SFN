@@ -1,6 +1,7 @@
 using FastGaussQuadrature: gausslaguerre, gausschebyshevt
 using LinearAlgebra
 using CUTEst, NLPModels
+using QuasiNewton
 
 #setup matrix
 # n = 100
@@ -15,11 +16,6 @@ using CUTEst, NLPModels
 # A = Diagonal(inv.(sqrt.(a)))
 
 #
-λ = 1e-1
-# c = sqrt(λ)
-c = 1.0
-
-#
 nlp = CUTEstModel("GAUSS2LS")
 
 x0 = nlp.meta.x0
@@ -28,7 +24,15 @@ g = similar(x0)
 objgrad!(nlp, x0, g)
 H = Matrix(hess_op(nlp, x0))
 
+#
+λ = 1e-8*norm(g)
+c = sqrt(λ)
+
+#
 E = eigen(H, sortby=x->-1/abs(x))
+
+# c = maximum(E.values)
+
 @. E.values = inv(sqrt(E.values^2+λ))
 println(E.values)
 invabsH = Matrix(E)
@@ -42,7 +46,7 @@ A_gl = zeros(n, n)
 #gauss laguerre
 nodes, weights = gausslaguerre(N, 0.0, reduced=true)
 
-@. weights *= c*(2/pi)*exp(nodes)
+@. weights *= (2/pi)*exp(nodes)
 @. nodes = c^2*nodes^2
 
 for i=1:N
@@ -50,8 +54,11 @@ for i=1:N
     A_gl .+= weights[i]*inv(H*H+(nodes[i]+λ)*I)
 end
 
-println("Gauss Laguerre Error: ", opnorm(invabsH-A_gl))
+A_gl *= c
+
 println(eigen(A_gl, sortby=x->-abs(x)).values)
+
+println("Gauss Laguerre Error: ", opnorm(invabsH-A_gl))
 println(norm(A_gl*g-invabsH*g))
 
 #gauss chebyshev
