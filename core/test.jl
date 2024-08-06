@@ -63,15 +63,14 @@ arc_stats = arc!(copy(x), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e
 println("Finished \n")
 
 println("Running RSFN-GLK...")
-rsfn_gl_stats = rsfn!(copy(x), f, fg!, H, mode=:GLKSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_gl_stats = rsfn!(copy(x), f, fg!, H, mode=:GCKSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
-
-# rsfn_gc_stats = rsfn!(copy(x), f, fg!, H, mode=:GCKSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 
 println("Running RSFN-Krylov...")
 rsfn_kry_stats = rsfn!(copy(x), f, fg!, H, mode=:EigenSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
+# rsfn_gc_stats = rsfn!(copy(x), f, fg!, H, mode=:GCKSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 # rsfn_rn_stats = rsfn!(copy(x), f, fg!, H, mode=:RNSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 # rsfn_e_stats = rsfn!(copy(x), f, fg!, H, mode=:KrylovKit, itmax=50, time_limit=Inf, linesearch=true, atol=1e-5, rtol=1e-6)
 # gd_stats = gd!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)

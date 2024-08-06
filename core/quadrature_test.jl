@@ -16,7 +16,7 @@ using QuasiNewton
 # A = Diagonal(inv.(sqrt.(a)))
 
 #
-nlp = CUTEstModel("GAUSS2LS")
+nlp = CUTEstModel("GAUSS1LS")
 
 x0 = nlp.meta.x0
 n = length(x0)
@@ -27,6 +27,7 @@ H = Matrix(hess_op(nlp, x0))
 #
 λ = 1e-8*norm(g)
 c = sqrt(λ)
+β = 100.0
 
 #
 E = eigen(H, sortby=x->-1/abs(x))
@@ -38,28 +39,47 @@ println(E.values)
 invabsH = Matrix(E)
 
 #
-N = 31 #quadrature nodes
+N = 91 #quadrature nodes
 
 A_gl = zeros(n, n)
-# A_gc = zeros(n, n)
+A_gc = zeros(n, n)
 
 #gauss laguerre
-nodes, weights = gausslaguerre(N, 0.0, reduced=true)
+gl_nodes, gl_weights = gausslaguerre(N, 0.0, reduced=true)
 
-@. weights *= (2/pi)*exp(nodes)
-@. nodes = c^2*nodes^2
+@. gl_weights *= (2/pi)*exp(gl_nodes)
+@. gl_nodes = c^2*gl_nodes^2
+
+#gauss chebyshev
+gc_nodes, gc_weights = gausschebyshevt(N)
+
+@. gc_weights *= 2/pi
+
+shifts = (λ-β) .* gc_nodes .+ (λ+β)
+scales = gc_nodes .+ 1
 
 for i=1:N
-    # A_gl .+= weights[i]*Diagonal(inv.(a .+ nodes[i]))
-    A_gl .+= weights[i]*inv(H*H+(nodes[i]+λ)*I)
+    A_gl .+= gl_weights[i].*inv(H*H+(gl_nodes[i]+λ)*I)
+    A_gc .+= gc_weights[i]*inv(scales[i]*H*H+shifts[i]*I)
+
+    # A_gl .-= gl_weights[i].*(H*H+(gl_nodes[i]+λ)*I)\g
+    # A_gc .-= gc_weights[i]*scales[i]*(H*H+shifts[i]*I)\g
 end
 
-A_gl *= c
+A_gl .*= c
+A_gc .*= sqrt(β)
 
 println(eigen(A_gl, sortby=x->-abs(x)).values)
 
-println("Gauss Laguerre Error: ", opnorm(invabsH-A_gl))
-println(norm(A_gl*g-invabsH*g))
+println('\n')
+
+println("Laguerre Matrix Error: ", norm(A_gl - invabsH))
+println("Chebyshev Matrix Error: ", norm(A_gc - invabsH))
+
+println('\n')
+
+println("Laguerre Vector Error: ", norm(A_gl*g - invabsH*g))
+println("Chebyshev Vector Error: ", norm(A_gc*g - invabsH*g))
 
 #gauss chebyshev
 # nodes, weights = gausschebyshevt(N)
