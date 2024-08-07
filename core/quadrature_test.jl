@@ -16,7 +16,7 @@ using QuasiNewton
 # A = Diagonal(inv.(sqrt.(a)))
 
 #
-nlp = CUTEstModel("GAUSS1LS")
+nlp = CUTEstModel("GAUSS2LS")
 
 x0 = nlp.meta.x0
 n = length(x0)
@@ -25,21 +25,23 @@ objgrad!(nlp, x0, g)
 H = Matrix(hess_op(nlp, x0))
 
 #
-λ = 1e-8*norm(g)
+# λ = 1e-8*norm(g)
+λ = norm(g)
 c = sqrt(λ)
-β = 100.0
+β = sqrt(λ)
 
 #
 E = eigen(H, sortby=x->-1/abs(x))
 
-# c = maximum(E.values)
+# c = sqrt(maximum(E.values))
+β = sqrt(maximum(E.values))
 
 @. E.values = inv(sqrt(E.values^2+λ))
 println(E.values)
 invabsH = Matrix(E)
 
 #
-N = 91 #quadrature nodes
+N = 61 #quadrature nodes
 
 A_gl = zeros(n, n)
 A_gc = zeros(n, n)
@@ -61,15 +63,13 @@ scales = gc_nodes .+ 1
 for i=1:N
     A_gl .+= gl_weights[i].*inv(H*H+(gl_nodes[i]+λ)*I)
     A_gc .+= gc_weights[i]*inv(scales[i]*H*H+shifts[i]*I)
-
-    # A_gl .-= gl_weights[i].*(H*H+(gl_nodes[i]+λ)*I)\g
-    # A_gc .-= gc_weights[i]*scales[i]*(H*H+shifts[i]*I)\g
 end
 
 A_gl .*= c
 A_gc .*= sqrt(β)
 
 println(eigen(A_gl, sortby=x->-abs(x)).values)
+println(eigen(A_gc, sortby=x->-abs(x)).values)
 
 println('\n')
 

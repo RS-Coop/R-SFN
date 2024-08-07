@@ -31,6 +31,7 @@ labels = Dict(:gd_ls => "Gradient Descent (Line-search)",
                 :sfn => "SFN", 
                 :rsfn_m1 => "R-SFN (M=1)",
                 :rsfn_glk => "R-SFN (Gauss-Laguerre)",
+                :rsfn_gck => "R-SFN (Gauss-Chebyshev)",
                 :rsfn_krylov => "R-SFN (KrylovKit)",
                 :rsfn_eigen => "R-SFN (Eigen)",
                 :arc => "ARC")
@@ -42,11 +43,11 @@ solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearc
                 :sfn => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=0.0, mode=:GLKSolver), 
                 :rsfn_m1 => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, mode=:GLKSolver),
                 :rsfn_glk => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:GLKSolver),
-                :rsfn_glc => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:GLCSolver),
+                :rsfn_gck => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:GCKSolver),
                 :rsfn_krylov => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:KrylovSolver),
                 :rsfn_eigen => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:EigenSolver),
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...))
 
 analytic_solvers = [:gd_ls, :newton_ls, :rsfn_glk, :arc]
-cutest_solvers = [:arc, :rsfn_glk, :rsfn_eigen]
+cutest_solvers = [:arc, :rsfn_glk, :rsfn_gck, :rsfn_eigen]
 # cutest_solvers = [:arc, :rsfn_glk, :rsfn_krylov]
