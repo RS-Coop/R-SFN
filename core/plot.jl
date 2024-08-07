@@ -112,7 +112,7 @@ if isfile("logs/data/cutest_small")
     data = load_stats("logs/data/cutest_small")
 
     for key in keys(data)
-        println("$key: $(sum(data[key].converged))/168 total converged")
+        println("$key: $(sum(data[key].converged))/$(length(data[key].converged)) total converged")
 
         open("logs/tables/$(key)-small.txt", "w") do io show(io, "text/plain", data[key]) end
     end
@@ -152,7 +152,7 @@ if isfile("logs/data/cutest_medium")
     data = load_stats("logs/data/cutest_medium")
 
     for key in keys(data)
-        println("$key: $(sum(data[key].converged))/101 total converged")
+        println("$key: $(sum(data[key].converged))/$(length(data[key].converged)) total converged")
 
         open("logs/tables/$(key)-medium.txt", "w") do io show(io, "text/plain", data[key]) end
     end
@@ -192,7 +192,7 @@ if isfile("logs/data/cutest_large")
     data = load_stats("logs/data/cutest_large")
 
     for key in keys(data)
-        println("$key: $(sum(data[key].converged))/14 total converged")
+        println("$key: $(sum(data[key].converged))/$(length(data[key].converged)) total converged")
 
         open("logs/tables/$(key)-large.txt", "w") do io show(io, "text/plain", data[key]) end
     end

@@ -18,7 +18,7 @@ include("solvers/solvers.jl")
 # prob = "ARGLINB"
 # prob = "PENALTY3"
 # prob = "TRIGON1"
-prob = "KSSLS"
+prob = "SCHMVETT"
 
 #########
 
