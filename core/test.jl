@@ -11,14 +11,14 @@ include("solvers/solvers.jl")
 # prob = "DIAMON2DLS"
 # prob = "BOX"
 # prob = "SCHMVETT"
-prob = "HAHN1LS"
+# prob = "HAHN1LS"
 # prob = "OSCIPATH"
 # prob = "FBRAIN3LS"
 # prob = "GAUSS2LS"
 # prob = "ARGLINB"
 # prob = "PENALTY3"
-# prob = "INTEQNELS"
 # prob = "TRIGON1"
+prob = "KSSLS"
 
 #########
 
