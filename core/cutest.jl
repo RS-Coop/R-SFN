@@ -9,7 +9,7 @@ include("solvers/solvers.jl")
 CUTEst problems
 =#
 
-size = "small" #small, medium, or large
+size = "medium" #small, medium, or large
 
 problems = readlines("core/data/cutest_$size.dat")
 # problems = CUTEst.select(contype="unc", max_var=30000)

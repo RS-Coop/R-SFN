@@ -2,6 +2,7 @@ using FastGaussQuadrature: gausslaguerre, gausschebyshevt
 using LinearAlgebra
 using CUTEst, NLPModels
 using QuasiNewton
+using Statistics
 
 #setup matrix
 # n = 100
@@ -16,7 +17,9 @@ using QuasiNewton
 # A = Diagonal(inv.(sqrt.(a)))
 
 #
-nlp = CUTEstModel("GAUSS2LS")
+# nlp = CUTEstModel("GAUSS2LS")
+# nlp = CUTEstModel("KIRBY2LS")
+nlp = CUTEstModel("VIBRBEAM")
 
 x0 = nlp.meta.x0
 n = length(x0)
@@ -25,17 +28,17 @@ objgrad!(nlp, x0, g)
 H = Matrix(hess_op(nlp, x0))
 
 #
-# λ = 1e-8*norm(g)
-λ = norm(g)
-c = sqrt(λ)
-β = sqrt(λ)
+M = 1.0
+λ = M*norm(g)
 
 #
 E = eigen(H, sortby=x->-1/abs(x))
 
-# c = sqrt(maximum(E.values))
-β = sqrt(maximum(E.values))
+c = maximum(E.values)
+β = mean(E.values.^2)
+# β = median(E.values.^2)
 
+println(E.values)
 @. E.values = inv(sqrt(E.values^2+λ))
 println(E.values)
 invabsH = Matrix(E)
