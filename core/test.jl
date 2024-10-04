@@ -18,10 +18,10 @@ include("solvers/solvers.jl")
 # prob = "ARGLINB"
 # prob = "PENALTY3"
 # prob = "TRIGON1"
-prob = "KIRBY2LS"
+# prob = "KIRBY2LS"
 # prob = "VIBRBEAM"
 # prob = "BENNETT5LS"
-# prob = "YATP1LS"
+prob = "YATP1LS"
 
 #########
 
@@ -63,27 +63,27 @@ itmax = 10
 time_limit = 60.0
 
 println("Running ARC...")
-arc_stats = arc!(copy(x), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
+arc_stats = arc!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 println("Running RSFN-GLK...")
-rsfn_gl_stats = rsfn!(copy(x), f, fg!, H, mode=:GLKSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_gl_stats = rsfn!(copy(x0), f, fg!, H, mode=:GLKSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 println("Running RSFN-GCK...")
-rsfn_gc_stats = rsfn!(copy(x), f, fg!, H, mode=:GCKSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_gc_stats = rsfn!(copy(x0), f, fg!, H, mode=:GCKSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 println("Running RSFN-E...")
-rsfn_e_stats = rsfn!(copy(x), f, fg!, H, mode=:EigenSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 println("Running RSFN-K...")
-rsfn_k_stats = rsfn!(copy(x), f, fg!, H, mode=:KrylovSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_k_stats = rsfn!(copy(x0), f, fg!, H, mode=:KrylovSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 println("Running RSFN-N...")
-rsfn_n_stats = rsfn!(copy(x), f, fg!, H, mode=:NystromSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_n_stats = rsfn!(copy(x0), f, fg!, H, mode=:NystromSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 # gd_stats = gd!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
