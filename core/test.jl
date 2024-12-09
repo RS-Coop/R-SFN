@@ -9,7 +9,7 @@ include("solvers/solvers.jl")
 # prob = "DMN15332LS"
 # prob = "DMN15102LS"
 # prob = "DIAMON2DLS"
-# prob = "BOX"
+prob = "BOX"
 # prob = "SCHMVETT"
 # prob = "HAHN1LS"
 # prob = "OSCIPATH"
@@ -21,7 +21,7 @@ include("solvers/solvers.jl")
 # prob = "KIRBY2LS"
 # prob = "VIBRBEAM"
 # prob = "BENNETT5LS"
-prob = "YATP1LS"
+# prob = "YATP1LS"
 
 #########
 
@@ -59,7 +59,7 @@ x = copy(x0)
 # x_rsfn_k = copy(x0)
 # x_gd = copy(x0)
 
-itmax = 10
+itmax = 20
 time_limit = 60.0
 
 println("Running ARC...")
@@ -67,7 +67,7 @@ arc_stats = arc!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1
 println("Finished \n")
 
 println("Running RSFN-GLK...")
-rsfn_gl_stats = rsfn!(copy(x0), f, fg!, H, mode=:GLKSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_gl_stats = rsfn!(copy(x0), f, fg!, H, mode=:GLKSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 println("Running RSFN-GCK...")
@@ -78,13 +78,13 @@ println("Running RSFN-E...")
 rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
-println("Running RSFN-K...")
-rsfn_k_stats = rsfn!(copy(x0), f, fg!, H, mode=:KrylovSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+println("Running RSFN-LFA...")
+rsfn_lfa_stats = rsfn!(copy(x0), f, fg!, H, mode=:LanczosFA, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
-println("Running RSFN-N...")
-rsfn_n_stats = rsfn!(copy(x0), f, fg!, H, mode=:NystromSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
-println("Finished \n")
+# println("Running RSFN-N...")
+# rsfn_n_stats = rsfn!(copy(x0), f, fg!, H, mode=:NystromSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+# println("Finished \n")
 
 # gd_stats = gd!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 
@@ -110,13 +110,13 @@ show(rsfn_e_stats)
 
 print('\n')
 
-println("RSFN-K...")
-show(rsfn_k_stats)
+println("RSFN-LFA...")
+show(rsfn_lfa_stats)
 
-print('\n')
+# print('\n')
 
-println("RSFN-N...")
-show(rsfn_n_stats)
+# println("RSFN-N...")
+# show(rsfn_n_stats)
 
 # println("GD...")
 # show(gd_stats)
@@ -128,14 +128,14 @@ fplot = plot(xlabel="Iteration",
                 yaxis=:log,
                 legend=false)
 
-m = minimum([arc_stats.f_seq[end], rsfn_gl_stats.f_seq[end], rsfn_gc_stats.f_seq[end], rsfn_e_stats.f_seq[end], rsfn_k_stats.f_seq[end], rsfn_n_stats.f_seq[end]]) - 1e-8
+m = minimum([arc_stats.f_seq[end], rsfn_gl_stats.f_seq[end], rsfn_gc_stats.f_seq[end], rsfn_e_stats.f_seq[end], rsfn_lfa_stats.f_seq[end]]) - 1e-8
 
 plot!(fplot, collect(0:length(arc_stats.f_seq)-1), arc_stats.f_seq.-m, w=3, label="ARC")
 plot!(fplot, collect(0:length(rsfn_gl_stats.f_seq)-1), rsfn_gl_stats.f_seq.-m, w=3, label="R-SFN-GL")
 plot!(fplot, collect(0:length(rsfn_gc_stats.f_seq)-1), rsfn_gc_stats.f_seq.-m, w=3, label="R-SFN-GC")
 plot!(fplot, collect(0:length(rsfn_e_stats.f_seq)-1), rsfn_e_stats.f_seq.-m, w=3, label="R-SFN-E")
-plot!(fplot, collect(0:length(rsfn_k_stats.f_seq)-1), rsfn_k_stats.f_seq.-m, w=3, label="R-SFN-K")
-plot!(fplot, collect(0:length(rsfn_n_stats.f_seq)-1), rsfn_n_stats.f_seq.-m, w=3, label="R-SFN-N")
+plot!(fplot, collect(0:length(rsfn_lfa_stats.f_seq)-1), rsfn_lfa_stats.f_seq.-m, w=3, label="R-SFN-LFA")
+# plot!(fplot, collect(0:length(rsfn_n_stats.f_seq)-1), rsfn_n_stats.f_seq.-m, w=3, label="R-SFN-N")
 # plot!(fplot, collect(0:length(gd_stats.f_seq)-1), gd_stats.f_seq.-m, w=3, label="GD")
 
 #
@@ -148,8 +148,8 @@ plot!(gplot, collect(0:length(arc_stats.g_seq)-1), arc_stats.g_seq, w=3, label="
 plot!(gplot, collect(0:length(rsfn_gl_stats.g_seq)-1), rsfn_gl_stats.g_seq, w=3, label="R-SFN-GL")
 plot!(gplot, collect(0:length(rsfn_gc_stats.g_seq)-1), rsfn_gc_stats.g_seq, w=3, label="R-SFN-GC")
 plot!(gplot, collect(0:length(rsfn_e_stats.g_seq)-1), rsfn_e_stats.g_seq, w=3, label="R-SFN-E")
-plot!(gplot, collect(0:length(rsfn_k_stats.g_seq)-1), rsfn_k_stats.g_seq, w=3, label="R-SFN-K")
-plot!(gplot, collect(0:length(rsfn_n_stats.g_seq)-1), rsfn_n_stats.g_seq, w=3, label="R-SFN-N")
+plot!(gplot, collect(0:length(rsfn_lfa_stats.g_seq)-1), rsfn_lfa_stats.g_seq, w=3, label="R-SFN-LFA")
+# plot!(gplot, collect(0:length(rsfn_n_stats.g_seq)-1), rsfn_n_stats.g_seq, w=3, label="R-SFN-N")
 # plot!(gplot, collect(0:length(gd_stats.g_seq)-1), gd_stats.g_seq, w=3, label="GD")
 
 #
@@ -161,8 +161,8 @@ plot!(kplot, collect(1:length(arc_stats.krylov_iterations)), arc_stats.krylov_it
 plot!(kplot, collect(1:length(rsfn_gl_stats.krylov_iterations)), rsfn_gl_stats.krylov_iterations, w=3, label="R-SFN-GL")
 plot!(kplot, collect(1:length(rsfn_gc_stats.krylov_iterations)), rsfn_gc_stats.krylov_iterations, w=3, label="R-SFN-GC")
 plot!(kplot, collect(0:length(rsfn_e_stats.krylov_iterations)-1), rsfn_e_stats.krylov_iterations, w=3, label="R-SFN-E")
-plot!(kplot, collect(0:length(rsfn_k_stats.krylov_iterations)-1), rsfn_k_stats.krylov_iterations, w=3, label="R-SFN-K")
-plot!(kplot, collect(0:length(rsfn_n_stats.krylov_iterations)-1), rsfn_n_stats.krylov_iterations, w=3, label="R-SFN-N")
+plot!(kplot, collect(0:length(rsfn_lfa_stats.krylov_iterations)-1), rsfn_lfa_stats.krylov_iterations, w=3, label="R-SFN-LFA")
+# plot!(kplot, collect(0:length(rsfn_n_stats.krylov_iterations)-1), rsfn_n_stats.krylov_iterations, w=3, label="R-SFN-N")
 
 #
 lplot = plot(xlabel="",
@@ -173,8 +173,8 @@ plot!(lplot, collect(1:10), zeros(10), w=3, label="ARC")
 plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN-GL")
 plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN-GC")
 plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN-E")
-plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN-K")
-plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN-N")
+plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN-LFA")
+# plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN-N")
 # plot!(lplot, collect(1:10), zeros(10), w=3, label="GD")
 
 plot(fplot, gplot, kplot, lplot)
