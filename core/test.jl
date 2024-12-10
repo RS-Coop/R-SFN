@@ -9,7 +9,7 @@ include("solvers/solvers.jl")
 # prob = "DMN15332LS"
 # prob = "DMN15102LS"
 # prob = "DIAMON2DLS"
-prob = "BOX"
+# prob = "BOX"
 # prob = "SCHMVETT"
 # prob = "HAHN1LS"
 # prob = "OSCIPATH"
@@ -22,6 +22,8 @@ prob = "BOX"
 # prob = "VIBRBEAM"
 # prob = "BENNETT5LS"
 # prob = "YATP1LS"
+# prob = "HYDC20LS"
+prob = "EG2"
 
 #########
 
