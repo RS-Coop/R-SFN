@@ -127,7 +127,7 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
 @everywhere function evalmodel(problem)
 
     itmax = Inf
-    time_limit = 600.0
+    time_limit = 3600.0
 
     nlp = CUTEstModel(problem; decode=false)
 

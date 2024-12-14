@@ -14,7 +14,7 @@ include("solvers/solvers.jl")
 # prob = "HAHN1LS"
 # prob = "OSCIPATH"
 # prob = "FBRAIN3LS"
-# prob = "GAUSS2LS"
+prob = "GAUSS2LS"
 # prob = "ARGLINB"
 # prob = "PENALTY3"
 # prob = "TRIGON1"
@@ -23,7 +23,7 @@ include("solvers/solvers.jl")
 # prob = "BENNETT5LS"
 # prob = "YATP1LS"
 # prob = "HYDC20LS"
-prob = "EG2"
+# prob = "EG2"
 
 #########
 
@@ -77,7 +77,7 @@ rsfn_gc_stats = rsfn!(copy(x0), f, fg!, H, mode=:GCKSolver, itmax=itmax, time_li
 println("Finished \n")
 
 println("Running RSFN-E...")
-rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 println("Running RSFN-LFA...")
