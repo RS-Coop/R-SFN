@@ -14,7 +14,7 @@ include("solvers/solvers.jl")
 # prob = "HAHN1LS"
 # prob = "OSCIPATH"
 # prob = "FBRAIN3LS"
-prob = "GAUSS2LS"
+# prob = "GAUSS2LS"
 # prob = "ARGLINB"
 # prob = "PENALTY3"
 # prob = "TRIGON1"
@@ -24,6 +24,20 @@ prob = "GAUSS2LS"
 # prob = "YATP1LS"
 # prob = "HYDC20LS"
 # prob = "EG2"
+
+# prob = "DIXON3DQ"
+prob = "CURLY20"
+# prob = "EIGENCLS"
+
+# prob = "EIGENALS"
+# prob = "SSCOSINE"
+# prob = "CURLY30" #convergence issue
+# prob = "SCURLY20"
+# prob = "SCURLY30"
+# prob = "INDEFM" #convergence issue
+# prob = "INDEF"
+# prob = "CURLY10" #convergence issue
+# prob = "SCURLY10"
 
 #########
 
@@ -61,7 +75,7 @@ x = copy(x0)
 # x_rsfn_k = copy(x0)
 # x_gd = copy(x0)
 
-itmax = 20
+itmax = 30
 time_limit = 60.0
 
 println("Running ARC...")
@@ -69,19 +83,19 @@ arc_stats = arc!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1
 println("Finished \n")
 
 println("Running RSFN-GLK...")
-rsfn_gl_stats = rsfn!(copy(x0), f, fg!, H, mode=:GLKSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_gl_stats = rsfn!(copy(x0), f, fg!, H, mode=:GLKSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 println("Running RSFN-GCK...")
-rsfn_gc_stats = rsfn!(copy(x0), f, fg!, H, mode=:GCKSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_gc_stats = rsfn!(copy(x0), f, fg!, H, mode=:GCKSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 println("Running RSFN-E...")
-rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 println("Running RSFN-LFA...")
-rsfn_lfa_stats = rsfn!(copy(x0), f, fg!, H, mode=:LanczosFA, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_lfa_stats = rsfn!(copy(x0), f, fg!, H, mode=:LanczosFA, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-5)
 println("Finished \n")
 
 # println("Running RSFN-N...")

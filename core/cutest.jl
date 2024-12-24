@@ -144,11 +144,11 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
         solver_stats = Stats(Float64)
         try
             solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
-        catch
+        catch e
             push!(solver_stats.f_seq, f(x0))
             push!(solver_stats.g_seq, Inf)
             push!(solver_stats.krylov_iterations, 0)
-            solver_stats.status = "Optimizer failure"
+            solver_stats.status = "Optimizer failures -> " * sprint(showerror, e)
         end
 
         solver_min = solver_stats.f_seq[end]

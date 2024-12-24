@@ -234,7 +234,7 @@ if isfile("logs/data/cutest_full")
     for key in keys(data)
         println("$key: $(sum(data[key].converged))/$(length(data[key].converged)) total converged")
 
-        # open("logs/tables/$(key)-full.txt", "w") do io show(io, "text/plain", data[key]) end
+        open("logs/tables/$(key)-full.txt", "w") do io show(io, "text/plain", data[key]) end
     end
 
     time_cost(df) = .!df.converged*Inf + df.run_time
