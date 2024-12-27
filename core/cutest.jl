@@ -9,7 +9,7 @@ include("solvers/solvers.jl")
 CUTEst problems
 =#
 
-size = "medium" #small, medium, or large
+size = "full" #small, medium, large, or full
 
 problems = readlines("core/data/cutest_$size.dat")
 # problems = CUTEst.select(contype="unc", max_var=30000)
@@ -148,7 +148,7 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
             push!(solver_stats.f_seq, f(x0))
             push!(solver_stats.g_seq, Inf)
             push!(solver_stats.krylov_iterations, 0)
-            solver_stats.status = "Optimizer failures -> " * sprint(showerror, e)
+            solver_stats.status = sprint(showerror, e)
         end
 
         solver_min = solver_stats.f_seq[end]

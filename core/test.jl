@@ -26,7 +26,7 @@ include("solvers/solvers.jl")
 # prob = "EG2"
 
 # prob = "DIXON3DQ"
-prob = "CURLY20"
+# prob = "CURLY20"
 # prob = "EIGENCLS"
 
 # prob = "EIGENALS"
@@ -38,6 +38,8 @@ prob = "CURLY20"
 # prob = "INDEF"
 # prob = "CURLY10" #convergence issue
 # prob = "SCURLY10"
+
+prob = "CURLY10"
 
 #########
 
