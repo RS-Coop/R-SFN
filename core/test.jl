@@ -25,7 +25,7 @@ include("solvers/solvers.jl")
 # prob = "HYDC20LS"
 # prob = "EG2"
 
-# prob = "DIXON3DQ"
+prob = "DIXON3DQ"
 # prob = "CURLY20"
 # prob = "EIGENCLS"
 
@@ -39,7 +39,7 @@ include("solvers/solvers.jl")
 # prob = "CURLY10" #convergence issue
 # prob = "SCURLY10"
 
-prob = "CURLY10"
+# prob = "SPMSRTLS"
 
 #########
 
@@ -77,7 +77,7 @@ x = copy(x0)
 # x_rsfn_k = copy(x0)
 # x_gd = copy(x0)
 
-itmax = 30
+itmax = 50
 time_limit = 60.0
 
 println("Running ARC...")
