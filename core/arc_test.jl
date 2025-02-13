@@ -58,7 +58,7 @@ println()
 
 # println()
 
-stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=10, time_limit=60.0, linesearch=true)
+stats = rsfn!(copy(x0), f, fg!, H, mode=:LanczosFA, itmax=10, time_limit=60.0, linesearch=true)
 
 println("RSFN-Eigen")
 show(stats)
