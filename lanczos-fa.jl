@@ -17,32 +17,38 @@ function lfa_res(A, b, k)
 	Q, b_norm, T = hermitian_lanczos(A, b, k)
 
 	Qk = Q[:,1:k]
-	Tk = Tridiagonal(Matrix(T[1:k,:]))
+	Tk = SymTridiagonal(Matrix(T[1:k,:]))
 
 	q1 = Q[:,1]
 	qkp1 = Q[:,k+1]
 
 	E = eigen(Tk)
 
-	z = dot(E.vectors[k,:], inv.(E.values).*E.vectors[1,:])
+	z = dot(E.vectors[k,:], pinv.(E.values).*E.vectors[1,:])
 
-	x = Qk*(Tk\Qk')*b
+	x = Qk*(Tk\(Qk'*b))
 
 	r1 = b-A*x
 	r2 = -b_norm*T[k+1,k]*z*qkp1
+	println("True Residual: ", round(norm(r1),digits=5))
+	println("Estimated Residual: ", round(norm(r2),digits=5))
+	println(norm(z))
+	println(E.values)
+	println()
 	
 	return norm(r1-r2)
 end
-
-# ╔═╡ a8125e74-9b55-4c23-9039-109ae2dda9c6
-#Simple test
-lfa_res(randn(20,20), randn(20), 4)
 
 # ╔═╡ 302de11b-b418-420a-be77-c8e83cea84cb
 begin
 	n = 20
 	b = randn(n)
 	A = Diagonal(10 .^ range(0,3,n))
+end
+
+# ╔═╡ 60e96664-657d-47c5-855f-1bcdbe02eda3
+for i=1:20
+	lfa_res(A, b, i)
 end
 
 # ╔═╡ 79642413-54a5-4ce8-b0a2-0e80bb4f0201
@@ -79,7 +85,7 @@ Plots = "~1.40.9"
 PLUTO_MANIFEST_TOML_CONTENTS = """
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.11.2"
+julia_version = "1.11.3"
 manifest_format = "2.0"
 project_hash = "cb5c2db75c0e62435b9400896985681d5da60efc"
 
@@ -1223,8 +1229,8 @@ version = "1.4.1+2"
 # ╔═╡ Cell order:
 # ╠═617d77b4-e839-11ef-2516-6facf7df0168
 # ╠═a1f10008-09d5-44d0-9d35-c2c3fa7dc9fc
-# ╠═a8125e74-9b55-4c23-9039-109ae2dda9c6
 # ╠═302de11b-b418-420a-be77-c8e83cea84cb
+# ╠═60e96664-657d-47c5-855f-1bcdbe02eda3
 # ╠═79642413-54a5-4ce8-b0a2-0e80bb4f0201
 # ╠═3f091589-eebd-4b98-a8ba-3f1eab5535b8
 # ╠═d6614a18-90d3-4837-83c9-b7c047448c2a
