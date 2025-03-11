@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.4
+# v0.20.3
 
 using Markdown
 using InteractiveUtils
@@ -26,18 +26,24 @@ function lfa_res(A, b, k)
 
 	z = dot(E.vectors[k,:], pinv.(E.values).*E.vectors[1,:])
 
-	x = Qk*(Tk\(Qk'*b))
+	x = Qk*(T[1:k,:]\(Qk'*b))
 
 	r1 = b-A*x
 	r2 = -b_norm*T[k+1,k]*z*qkp1
-	println("True Residual: ", round(norm(r1),digits=5))
-	println("Estimated Residual: ", round(norm(r2),digits=5))
-	println(norm(z))
-	println(E.values)
-	println()
+	r3 = -b_norm*T[k+1,k]*(I[k,1:k]'*(Tk\I[1:k,1]))*qkp1
 	
-	return norm(r1-r2)
+	println("True Residual: ", round(norm(r1), digits=5))
+	# println("Estimated Residual: ", round(norm(r2), digits=5))
+	# println("Estimated Residual2: ", round(norm(r3), digits=5))
+	println("Matrix Residual: ", round(norm(A*Qk-Qk*T[1:k,:]), digits=5))
+	# println(norm(z))
+	# println(E.values)
+	
+	return T, norm(r1-r2)
 end
+
+# ╔═╡ 5e9f1089-088a-42c1-bae4-90f28ab6230b
+1.0*I[10,1:10]
 
 # ╔═╡ 302de11b-b418-420a-be77-c8e83cea84cb
 begin
@@ -45,6 +51,12 @@ begin
 	b = randn(n)
 	A = Diagonal(10 .^ range(0,3,n))
 end
+
+# ╔═╡ c22560dc-b2e9-41ee-9db3-55634e809f43
+T, r = lfa_res(A, b, 20)
+
+# ╔═╡ f5f73cc4-2116-428b-a8cb-12bca01c9afd
+Matrix(T)
 
 # ╔═╡ 60e96664-657d-47c5-855f-1bcdbe02eda3
 for i=1:20
@@ -1229,7 +1241,10 @@ version = "1.4.1+2"
 # ╔═╡ Cell order:
 # ╠═617d77b4-e839-11ef-2516-6facf7df0168
 # ╠═a1f10008-09d5-44d0-9d35-c2c3fa7dc9fc
+# ╠═5e9f1089-088a-42c1-bae4-90f28ab6230b
 # ╠═302de11b-b418-420a-be77-c8e83cea84cb
+# ╠═c22560dc-b2e9-41ee-9db3-55634e809f43
+# ╠═f5f73cc4-2116-428b-a8cb-12bca01c9afd
 # ╠═60e96664-657d-47c5-855f-1bcdbe02eda3
 # ╠═79642413-54a5-4ce8-b0a2-0e80bb4f0201
 # ╠═3f091589-eebd-4b98-a8ba-3f1eab5535b8
