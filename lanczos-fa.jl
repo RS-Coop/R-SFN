@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.3
+# v0.20.4
 
 using Markdown
 using InteractiveUtils
@@ -14,49 +14,42 @@ end
 # ╔═╡ a1f10008-09d5-44d0-9d35-c2c3fa7dc9fc
 #Lanczos proc
 function lfa_res(A, b, k)
-	Q, b_norm, T = hermitian_lanczos(A, b, k)
-
-	Qk = Q[:,1:k]
-	Tk = SymTridiagonal(Matrix(T[1:k,:]))
+	Q, β, T = hermitian_lanczos(A, b, k)
 
 	q1 = Q[:,1]
 	qkp1 = Q[:,k+1]
+	Qk = Q[:,1:k]
+	
+	Tk = SymTridiagonal(Matrix(T[1:k,:]))
+	βkp1 = T[k+1,k]
+
+	x = β*Qk*(Tk\(I[1:k,1])) #NOTE: This is what was causing an issue when doing ldiv with b
 
 	E = eigen(Tk)
 
 	z = dot(E.vectors[k,:], pinv.(E.values).*E.vectors[1,:])
 
-	x = Qk*(T[1:k,:]\(Qk'*b))
-
 	r1 = b-A*x
-	r2 = -b_norm*T[k+1,k]*z*qkp1
-	r3 = -b_norm*T[k+1,k]*(I[k,1:k]'*(Tk\I[1:k,1]))*qkp1
+	r2 = -β*βkp1*z*qkp1
 	
-	println("True Residual: ", round(norm(r1), digits=5))
+	# println("True Residual: ", round(norm(r1), digits=5))
 	# println("Estimated Residual: ", round(norm(r2), digits=5))
-	# println("Estimated Residual2: ", round(norm(r3), digits=5))
-	println("Matrix Residual: ", round(norm(A*Qk-Qk*T[1:k,:]), digits=5))
-	# println(norm(z))
-	# println(E.values)
+	# println("Matrix Residual: ", round(norm(A*Qk-Qk*Tk), digits=5), '\n')
 	
-	return T, norm(r1-r2)
+	return norm(r1-r2)
 end
-
-# ╔═╡ 5e9f1089-088a-42c1-bae4-90f28ab6230b
-1.0*I[10,1:10]
 
 # ╔═╡ 302de11b-b418-420a-be77-c8e83cea84cb
 begin
 	n = 20
 	b = randn(n)
-	A = Diagonal(10 .^ range(0,3,n))
+	D = Diagonal(5 .^ range(0,3,n))
+	Q, _ = qr(randn(20,20))
+	A = Hermitian(Q*D*Q')
 end
 
 # ╔═╡ c22560dc-b2e9-41ee-9db3-55634e809f43
-T, r = lfa_res(A, b, 20)
-
-# ╔═╡ f5f73cc4-2116-428b-a8cb-12bca01c9afd
-Matrix(T)
+lfa_res(A, b, 20)
 
 # ╔═╡ 60e96664-657d-47c5-855f-1bcdbe02eda3
 for i=1:20
@@ -71,9 +64,11 @@ end
 
 # ╔═╡ 3f091589-eebd-4b98-a8ba-3f1eab5535b8
 begin
-	a = zeros(n)
-	a[1:10] = 10 .^ range(0,3,10)
-	A2 = Diagonal(a)
+	d = zeros(n)
+	d[1:10] = 5 .^ range(0,3,10)
+	Q2, _ = qr(randn(20,20))
+	A2 = Hermitian(Q2*Diagonal(d)*Q2')
+	eigvals(A2)
 end
 
 # ╔═╡ d6614a18-90d3-4837-83c9-b7c047448c2a
@@ -1241,10 +1236,8 @@ version = "1.4.1+2"
 # ╔═╡ Cell order:
 # ╠═617d77b4-e839-11ef-2516-6facf7df0168
 # ╠═a1f10008-09d5-44d0-9d35-c2c3fa7dc9fc
-# ╠═5e9f1089-088a-42c1-bae4-90f28ab6230b
 # ╠═302de11b-b418-420a-be77-c8e83cea84cb
 # ╠═c22560dc-b2e9-41ee-9db3-55634e809f43
-# ╠═f5f73cc4-2116-428b-a8cb-12bca01c9afd
 # ╠═60e96664-657d-47c5-855f-1bcdbe02eda3
 # ╠═79642413-54a5-4ce8-b0a2-0e80bb4f0201
 # ╠═3f091589-eebd-4b98-a8ba-3f1eab5535b8

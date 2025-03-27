@@ -4,10 +4,10 @@ Adapted from https://github.com/JuliaSmoothOptimizers/AdaptiveRegularization.jl/
 
 using CUTEst
 
-p = CUTEst.select(contype = "unc")
-p_small = CUTEst.select(contype = "unc", max_var=100)
-p_medium = CUTEst.select(contype="unc", min_var=101, max_var=10000)
-p_large = CUTEst.select(contype="unc", min_var=10001)
+p = CUTEst.select_sif_problems(contype="unc")
+p_small = CUTEst.select_sif_problems(contype="unc", max_var=100)
+p_medium = CUTEst.select_sif_problems(contype="unc", min_var=101, max_var=10000)
+p_large = CUTEst.select_sif_problems(contype="unc", min_var=10001)
 
 problems = Dict("full"=>p, "small"=>p_small, "medium"=>p_medium, "large"=>p_large)
 

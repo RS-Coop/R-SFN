@@ -24,14 +24,14 @@ include("solvers/solvers.jl")
 # prob = "YATP1LS"
 # prob = "HYDC20LS"
 
-prob = "DIXON3DQ"
+# prob = "DIXON3DQ"
 # prob = "CURLY20"
 # prob = "EIGENCLS"
 # prob = "EIGENALS"
 # prob = "INDEFM" #convergence issue
 # prob = "INDEF"
 # prob = "CURLY10" #convergence issue
-# prob = "GENHUMPS"
+prob = "GENHUMPS"
 
 # prob = "SPMSRTLS" #Why does this work with 80, but not larger
 # prob = "SSCOSINE" #Eventually it needs way more accuracy, i.e Krylov iterations
@@ -77,7 +77,7 @@ x = copy(x0)
 # x_rsfn_k = copy(x0)
 # x_gd = copy(x0)
 
-itmax = 50
+itmax = 10000
 time_limit = 60.0
 
 println("Running ARC...")
