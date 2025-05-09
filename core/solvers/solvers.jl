@@ -2,6 +2,7 @@ using BenchmarkTools
 using Statistics
 using LinearAlgebra
 using Zygote: pullback, gradient, hessian
+using QuasiNewton
 using QuasiNewton: rsfn!, arc!, RHvpOperator, Stats, update!, elapsed
 using DataFrames
 
@@ -28,6 +29,7 @@ labels = Dict(:gd_ls => "Gradient Descent (Line-search)",
                 :newton_a1 => "Newton (α=1)",
                 :newton_ahalf => "Newton (α=0.5)",
                 :newton_ls => "Newton (Line-search)",
+                :newton_test => "Newton Test",
                 :sfn => "SFN", 
                 :rsfn_m1 => "R-SFN (M=1)",
                 :rsfn_glk => "R-SFN (Gauss-Laguerre)",
@@ -42,6 +44,7 @@ solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearc
                 :newton_a1 => (args...;kwargs...) -> newton!(args...; kwargs...),
                 :newton_ahalf => (args...;kwargs...) -> newton!(args...; kwargs..., α=0.5),
                 :newton_ls => (args...;kwargs...) -> newton!(args...; kwargs..., linesearch=true),
+                :newton_test => (args...;kwargs...) -> QuasiNewton.newton!(args...; kwargs..., linesearch=true, posdef=false),
                 :sfn => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=0.0, mode=:GLKSolver), 
                 :rsfn_m1 => (args...;kwargs...) -> rsfn!(args...; kwargs..., M=1.0, mode=:GLKSolver),
                 :rsfn_glk => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:GLKSolver),
@@ -54,7 +57,7 @@ solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearc
 
 # analytic_solvers = [:gd_ls, :newton_ls, :rsfn_glk, :arc]
 # analytic_solvers = [:arc, :rsfn_glk, :rsfn_gck, :rsfn_lfa]
-analytic_solvers = [:arc, :rsfn_lfa, :newton_ls]
+analytic_solvers = [:arc, :rsfn_lfa, :newton_ls, :newton_test]
 # cutest_solvers = [:arc, :rsfn_glk, :rsfn_gck, :rsfn_eigen, :rsfn_lfa]
 # cutest_solvers = [:arc, :rsfn_glk, :rsfn_gck, :rsfn_lfa]
 cutest_solvers = [:arc, :rsfn_lfa]

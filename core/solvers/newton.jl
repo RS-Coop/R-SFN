@@ -1,4 +1,4 @@
-using Krylov: SymmlqSolver, symmlq!
+using Krylov: krylov_workspace, krylov_solve!
 using LineSearches: BackTracking
 
 #=
@@ -6,7 +6,7 @@ Newton solvers
 =#
 
 function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, atol::T=1e-5, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
-    solver = SymmlqSolver(size(x,1), size(x,1), S)
+    solver = krylov_workspace(Val(:symmlq), size(x,1), size(x,1), S)
     Hv = RHvpOperator(f, x, power=1)
 
     # if krylov_order == 0
@@ -52,7 +52,7 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
         end
 
         #step
-        symmlq!(solver, Hv, grads, timemax=time_limit-time, itmax=krylov_order)
+        krylov_solve!(solver, Hv, grads, timemax=time_limit-time, itmax=krylov_order)
 
         push!(stats.krylov_iterations, solver.stats.niter)
 
@@ -107,7 +107,7 @@ function newton!(x::S, f::F; itmax::I, time_limit::T, α::T=1e0, linesearch::Boo
 end
 
 function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0, linesearch::Bool=false, atol::T=1e-5, rtol::T=1e-6, krylov_order::Int=0) where {T<:AbstractFloat, S<:AbstractVector{T}, F1, F2, L, I}
-    solver = SymmlqSolver(size(x,1), size(x,1), S)
+    solver = krylov_workspace(Val(:symmlq), size(x,1), size(x,1), S)
 
     # if krylov_order == 0
     #     krylov_order = size(x,1)
@@ -152,7 +152,7 @@ function newton!(x::S, f::F1, fg!::F2, H::L; itmax::I, time_limit::T, α::T=1e0,
 
         #step
         Hv = H(x)
-        symmlq!(solver, Hv, grads, itmax=krylov_order, timemax=time_limit-time)
+        krylov_solve!(solver, Hv, grads, itmax=krylov_order, timemax=time_limit-time)
 
         push!(stats.krylov_iterations, solver.stats.niter)
 
@@ -208,27 +208,27 @@ end
 Newton step
 =#
 
-function newton_step!(solver::SymmlqSolver, x::S, f::F, grads::S, Hv::RHvpOperator) where {S<:AbstractVector{<:AbstractFloat}, F}
-    symmlq!(solver, Hv, grads)
+# function newton_step!(solver::SymmlqSolver, x::S, f::F, grads::S, Hv::RHvpOperator) where {S<:AbstractVector{<:AbstractFloat}, F}
+#     symmlq!(solver, Hv, grads)
 
-    x .-= solver.x[1]
-end
+#     x .-= solver.x[1]
+# end
 
-function newton_step!(x::S, f::F, grads::S, hess::H) where {S<:AbstractVector{<:AbstractFloat}, F, H}
-    hess = hess(x)
-    x .-= Symmetric(hess+1e-6*I(size(hess,2)))\grads
-end
+# function newton_step!(x::S, f::F, grads::S, hess::H) where {S<:AbstractVector{<:AbstractFloat}, F, H}
+#     hess = hess(x)
+#     x .-= Symmetric(hess+1e-6*I(size(hess,2)))\grads
+# end
 
-#=
-Newton benchmark
-=#
+# #=
+# Newton benchmark
+# =#
 
-function eval_newton(f, n)
-	solver = SymmlqSolver(n, n, 1, Vector{Float64})
+# function eval_newton(f, n)
+# 	solver = SymmlqSolver(n, n, 1, Vector{Float64})
 
-	return @benchmark newton_step!($solver, x, $f, grads, Hv) setup=begin; x=randn($n); grads=gradient($f,x)[1]; Hv=RHvpOperator($f, x, power=1);end
-end
+# 	return @benchmark newton_step!($solver, x, $f, grads, Hv) setup=begin; x=randn($n); grads=gradient($f,x)[1]; Hv=RHvpOperator($f, x, power=1);end
+# end
 
-function eval_newton(f, hess, n)
-	return @benchmark newton_step!(x, $f, grads, $hess) setup=begin; x=randn($n); grads=gradient($f,x)[1];end
-end
+# function eval_newton(f, hess, n)
+# 	return @benchmark newton_step!(x, $f, grads, $hess) setup=begin; x=randn($n); grads=gradient($f,x)[1];end
+# end
