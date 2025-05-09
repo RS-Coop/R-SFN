@@ -23,8 +23,8 @@ function rosenbrock(x::S) where S<:AbstractVector
     return res
 end
 
-problems = Dict("Rosenbrock (10)"=>Rosenbrock(10),
-                "Rosenbrock (100)"=>Rosenbrock(100))#,
+problems = Dict("Rosenbrock (10)"=>Rosenbrock(10))#,
+                #"Rosenbrock (100)"=>Rosenbrock(100))#,
                 #"Rosenbrock (1000)"=>Rosenbrock(1000))#,
                 #"Rosenbrock (10000)"=>Rosenbrock(10000))
 

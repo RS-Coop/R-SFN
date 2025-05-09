@@ -49,11 +49,12 @@ solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearc
                 :rsfn_krylov => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:KrylovSolver),
                 :rsfn_nystrom => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:NystromSolver),
                 :rsfn_eigen => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:EigenSolver),
-                :rsfn_lfa => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:LanczosFA),
+                :rsfn_lfa => (args...;kwargs...) -> rsfn!(args...; kwargs..., linesearch=true, mode=:LFASolver),
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...))
 
 # analytic_solvers = [:gd_ls, :newton_ls, :rsfn_glk, :arc]
-analytic_solvers = [:arc, :rsfn_glk, :rsfn_gck, :rsfn_lfa]
+# analytic_solvers = [:arc, :rsfn_glk, :rsfn_gck, :rsfn_lfa]
+analytic_solvers = [:arc, :rsfn_lfa, :newton_ls]
 # cutest_solvers = [:arc, :rsfn_glk, :rsfn_gck, :rsfn_eigen, :rsfn_lfa]
 # cutest_solvers = [:arc, :rsfn_glk, :rsfn_gck, :rsfn_lfa]
 cutest_solvers = [:arc, :rsfn_lfa]
