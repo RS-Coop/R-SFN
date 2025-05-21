@@ -57,7 +57,8 @@ solvers = Dict(:gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearc
 
 # analytic_solvers = [:gd_ls, :newton_ls, :rsfn_glk, :arc]
 # analytic_solvers = [:arc, :rsfn_glk, :rsfn_gck, :rsfn_lfa]
-analytic_solvers = [:arc, :rsfn_lfa, :newton_ls, :newton_test]
+# analytic_solvers = [:arc, :rsfn_lfa, :newton_ls, :newton_test]
+analytic_solvers = [:arc, :rsfn_lfa]
 # cutest_solvers = [:arc, :rsfn_glk, :rsfn_gck, :rsfn_eigen, :rsfn_lfa]
 # cutest_solvers = [:arc, :rsfn_glk, :rsfn_gck, :rsfn_lfa]
 cutest_solvers = [:arc, :rsfn_lfa]

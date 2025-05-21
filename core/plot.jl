@@ -55,13 +55,13 @@ if isfile("logs/data/rosenbrock.jld2")
         println("Plotting $problem...")
 
         plot(xlabel="Iteration",
-                ylabel="Function Value",
+                ylabel="Gradient Norm",
                 yaxis=:log,
                 legend=:topright)
 
         for solver_stats in eachrow(stats)
             label = solver_stats[:label]
-            vals = solver_stats[:f_seq]
+            vals = solver_stats[:g_seq]
             plot!(collect(1:size(vals,1)), vals, w=3, label=label, linestyle=:auto)
         end
 
@@ -85,13 +85,13 @@ if isfile("logs/data/michalewicz.jld2")
         println("Plotting $problem...")
 
         plot(xlabel="Iteration",
-                ylabel="Function Value",
-                # yaxis=:log,
+                ylabel="Gradient Norm",
+                yaxis=:log,
                 legend=:topright)
 
         for solver_stats in eachrow(stats)
             label = solver_stats[:label]
-            vals = solver_stats[:f_seq]
+            vals = solver_stats[:g_seq]
             plot!(collect(1:size(vals,1)), vals, w=3, label=label, linestyle=:auto)
         end
 
