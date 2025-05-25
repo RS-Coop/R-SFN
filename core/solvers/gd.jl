@@ -2,6 +2,8 @@
 GD solvers
 =#
 
+using Zygote: pullback, gradient, hessian
+
 function gd!(x::S, f::F; itmax::I, time_limit::T, α=1e-3, linesearch::Bool=false, atol::T=1e-5, rtol::T=1e-6) where {T<:AbstractFloat, S<:AbstractVector{T}, F, I}
     tic = time_ns()
     

@@ -24,7 +24,7 @@ include("solvers/solvers.jl")
 # prob = "YATP1LS"
 # prob = "HYDC20LS"
 
-# prob = "DIXON3DQ"
+prob = "DIXON3DQ"
 # prob = "CURLY20"
 # prob = "EIGENCLS"
 # prob = "EIGENALS"
@@ -32,7 +32,7 @@ include("solvers/solvers.jl")
 # prob = "INDEF"
 # prob = "CURLY10" #convergence issue
 # prob = "GENHUMPS"
-prob = "NONMSQRT"
+# prob = "NONMSQRT"
 
 # prob = "SPMSRTLS" #Why does this work with 80, but not larger
 # prob = "SSCOSINE" #Eventually it needs way more accuracy, i.e Krylov iterations
@@ -98,7 +98,7 @@ rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=0, time_limit
 println("Finished \n")
 
 println("Running RSFN-LFA...")
-rsfn_lfa_stats = rsfn!(copy(x0), f, fg!, H, mode=:LanczosFA, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_lfa_stats = rsfn!(copy(x0), f, fg!, H, mode=:LFASolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 # println("Running RSFN-N...")

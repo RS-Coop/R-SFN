@@ -2,7 +2,7 @@ using CUTEst, NLPModels
 using ProfileView
 using QuasiNewton: SFNOptimizer, minimize!
 
-problem = "DIXMAANI"
+problem = "NONMSQRT"
 
 nlp = CUTEstModel(problem)
 
@@ -13,7 +13,7 @@ H(x) = hess_op(nlp, x)
 
 println(size(x0,1))
 
-opt = SFNOptimizer(size(x0,1), :KrylovSolver, M=1.0, linesearch=true, atol=1e-5, rtol=1e-6)
+opt = SFNOptimizer(size(x0,1), :LFASolver, M=NaN, linesearch=true, atol=1e-5, rtol=1e-6)
 
 #compile
 @profview minimize!(opt, copy(x0), f, fg!, H, itmax=1)
@@ -21,7 +21,7 @@ opt = SFNOptimizer(size(x0,1), :KrylovSolver, M=1.0, linesearch=true, atol=1e-5,
 # @time minimize!(opt, copy(x0), f, fg!, H, itmax=1)
 
 #profile
-@profview minimize!(opt, copy(x0), f, fg!, H, itmax=1)
+@profview minimize!(opt, copy(x0), f, fg!, H, itmax=3)
 
 # @time minimize!(opt, copy(x0), f, fg!, H, itmax=1)
 
