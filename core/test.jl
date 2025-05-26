@@ -82,7 +82,7 @@ itmax = 100
 time_limit = 60.0
 
 println("Running ARC...")
-arc_stats = arc!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
+arc_stats = arc!(copy(x0), f, fg!, H, itmax=0, time_limit=time_limit, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 println("Running RSFN-GLK...")

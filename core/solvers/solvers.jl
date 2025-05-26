@@ -36,5 +36,6 @@ solvers = Dict(:newton => (args...;kwargs...) -> newton!(args...; linesearch=tru
                 :rsfn_adaptive => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, linesearch=true, adapt=true, kwargs...))
                 # :gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearch=true)
 
-analytic_solvers = [:newton, :arc, :sfn, :rsfn_fixed, :rsfn_adaptive]
-cutest_solvers = [:arc, :rsfn_fixed, :rsfn_adaptive]
+rosenbrock_solvers = [:newton, :arc, :sfn, :rsfn_fixed, :rsfn_adaptive]
+michalewicz_solvers = [:arc, :sfn, :rsfn_fixed, :rsfn_adaptive]
+cutest_solvers = [:arc, :sfn, :rsfn_fixed, :rsfn_adaptive]

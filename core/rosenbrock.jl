@@ -52,7 +52,7 @@ for (name, problem) in problems
     f = problem.f
     x0 = problem.x0
 
-    for key in analytic_solvers
+    for key in rosenbrock_solvers
         println(labels[key])
         flush(stdout)
 
