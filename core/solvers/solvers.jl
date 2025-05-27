@@ -20,22 +20,24 @@ end
 Solvers
 =#
 
-names = [:gd, :newton, :arc, :sfn, :rsfn_fixed, :rsfn_adaptive]
+names = [:gd, :newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive]
 
 labels = Dict(:gd => "Gradient Descent (Line-search)",
                 :newton => "Newton (Line-search)",
                 :arc => "ARC",
-                :sfn => "SFN (λ=0)",
+                :sfn_fixed => "SFN (Fixed Rank, λ=0)",
+                :sfn_adaptive => "SFN (Adaptive Rank, λ=0)",
                 :rsfn_fixed => "R-SFN (Fixed Rank)",
                 :rsfn_adaptive => "R-SFN (Adaptive Rank)")
 
 solvers = Dict(:newton => (args...;kwargs...) -> newton!(args...; linesearch=true, posdef=false, kwargs...),
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...),
-                :sfn => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=0.0, linesearch=false, kwargs...), 
+                :sfn_fixed => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=0.0, linesearch=true, adapt=false, kwargs...),
+                :sfn_adaptive => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=0.0, linesearch=true, adapt=true, kwargs...),
                 :rsfn_fixed => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, linesearch=true, adapt=false, kwargs...),
                 :rsfn_adaptive => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, linesearch=true, adapt=true, kwargs...))
                 # :gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearch=true)
 
-rosenbrock_solvers = [:newton, :arc, :sfn, :rsfn_fixed, :rsfn_adaptive]
-michalewicz_solvers = [:arc, :sfn, :rsfn_fixed, :rsfn_adaptive]
-cutest_solvers = [:arc, :sfn, :rsfn_fixed, :rsfn_adaptive]
+rosenbrock_solvers = [:newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive]
+michalewicz_solvers = [:arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive]
+cutest_solvers = [:arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive]

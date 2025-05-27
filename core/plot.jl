@@ -4,6 +4,8 @@ using JLD2: load
 using SolverBenchmark: load_stats, profile_solvers, performance_profile
 using DataFrames
 
+include("solvers/solvers.jl")
+
 ###############################################################################
 
 #Logistic regression
@@ -251,10 +253,12 @@ if isfile("logs/data/cutest_full")
     costs = [time_cost, it_cost, eval_cost, solution_cost]
     cost_names = ["time", "iterations", "evals", "solution"]
 
+    data_ = Dict([Symbol(labels[key]) => data[key] for key in keys(data)])
+
     for i in eachindex(costs)
         println("Plotting $(cost_names[i]) performance profile...")
 
-        p = performance_profile(data, costs[i])
+        p = performance_profile(data_, costs[i], lw=3)
         Plots.pdf(p, "logs/figures/performance-profiles-$(cost_names[i])-full")
     end
 

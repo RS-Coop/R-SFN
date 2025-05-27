@@ -98,7 +98,7 @@ rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=0, time_limit
 println("Finished \n")
 
 println("Running RSFN-LFA...")
-rsfn_lfa_stats = rsfn!(copy(x0), f, fg!, H, mode=:LFASolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+rsfn_lfa_stats = rsfn!(copy(x0), f, fg!, H, mode=:LFASolver, itmax=itmax, time_limit=time_limit, linesearch=true, adapt=false, M=0., atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 # println("Running RSFN-N...")
