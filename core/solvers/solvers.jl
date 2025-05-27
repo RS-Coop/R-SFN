@@ -25,8 +25,8 @@ names = [:gd, :newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adapt
 labels = Dict(:gd => "Gradient Descent (Line-search)",
                 :newton => "Newton (Line-search)",
                 :arc => "ARC",
-                :sfn_fixed => "SFN (Fixed Rank, λ=0)",
-                :sfn_adaptive => "SFN (Adaptive Rank, λ=0)",
+                :sfn_fixed => "SFN (Fixed Rank)",
+                :sfn_adaptive => "SFN (Adaptive Rank)",
                 :rsfn_fixed => "R-SFN (Fixed Rank)",
                 :rsfn_adaptive => "R-SFN (Adaptive Rank)")
 
