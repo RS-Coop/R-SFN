@@ -12,7 +12,7 @@ include("solvers/solvers.jl")
 # prob = "BOX"
 # prob = "SCHMVETT"
 # prob = "HAHN1LS"
-prob = "OSCIPATH"
+# prob = "OSCIPATH"
 # prob = "FBRAIN3LS"
 # prob = "GAUSS2LS"
 # prob = "ARGLINB"
@@ -21,7 +21,7 @@ prob = "OSCIPATH"
 # prob = "KIRBY2LS"
 # prob = "VIBRBEAM"
 # prob = "BENNETT5LS"
-# prob = "YATP1LS"
+prob = "YATP1LS"
 # prob = "HYDC20LS"
 
 # prob = "SPIN2LS"
@@ -80,7 +80,7 @@ x = copy(x0)
 # x_gd = copy(x0)
 
 itmax = 50
-time_limit = 60.0
+time_limit = 60.
 
 println("Running ARC...")
 arc_stats = arc!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
