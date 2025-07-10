@@ -12,7 +12,7 @@ include("solvers/solvers.jl")
 # prob = "BOX"
 # prob = "SCHMVETT"
 # prob = "HAHN1LS"
-# prob = "OSCIPATH"
+prob = "OSCIPATH"
 # prob = "FBRAIN3LS"
 # prob = "GAUSS2LS"
 # prob = "ARGLINB"
@@ -25,7 +25,7 @@ include("solvers/solvers.jl")
 # prob = "HYDC20LS"
 
 # prob = "SPIN2LS"
-prob = "DIXON3DQ"
+# prob = "DIXON3DQ"
 # prob = "CURLY20"
 # prob = "EIGENCLS"
 # prob = "EIGENALS"
@@ -99,7 +99,7 @@ rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=0, time_limit
 println("Finished \n")
 
 println("Running RSFN-LFA...")
-rsfn_lfa_stats = rsfn!(copy(x0), f, fg!, H, mode=:LFASolver, itmax=itmax, time_limit=time_limit, linesearch=true, adapt=true, max_rank=1000, depth=4, M=1e-8, atol=1e-5, rtol=1e-6)
+rsfn_lfa_stats = rsfn!(copy(x0), f, fg!, H, mode=:LFASolver, itmax=itmax, time_limit=time_limit, linesearch=true, adapt=true, depth=3, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
 # println("Running RSFN-N...")
