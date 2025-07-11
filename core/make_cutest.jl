@@ -11,8 +11,9 @@ p_large = CUTEst.select_sif_problems(contype="unc", min_var=10001)
 
 problems = Dict("full"=>p, "small"=>p_small, "medium"=>p_medium, "large"=>p_large)
 
-#find all problems ending in NE and exclude
-exclude = ["S308NE", "COATINGNE", "DEVGLA2NE"]
+#Find all problems ending in NE and exclude
+#Also exlcuding some problems that have weird behaviour due to HUGE values
+exclude = ["S308NE", "COATINGNE", "DEVGLA2NE", "10FOLDTRLS", "SCURLY20", "SCURLY10"]
 
 for (label, probs) in problems
 

@@ -21,9 +21,10 @@ include("solvers/solvers.jl")
 # prob = "KIRBY2LS"
 # prob = "VIBRBEAM"
 # prob = "BENNETT5LS"
-prob = "YATP1LS"
+# prob = "YATP1LS"
 # prob = "HYDC20LS"
 
+prob = "SPARSINE"
 # prob = "SPIN2LS"
 # prob = "DIXON3DQ"
 # prob = "CURLY20"
