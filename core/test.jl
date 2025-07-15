@@ -24,9 +24,9 @@ include("solvers/solvers.jl")
 # prob = "YATP1LS"
 # prob = "HYDC20LS"
 
-prob = "SPARSINE"
+# prob = "SPARSINE"
 # prob = "SPIN2LS"
-# prob = "DIXON3DQ"
+prob = "DIXON3DQ"
 # prob = "CURLY20"
 # prob = "EIGENCLS"
 # prob = "EIGENALS"
