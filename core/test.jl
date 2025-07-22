@@ -26,7 +26,7 @@ include("solvers/solvers.jl")
 
 # prob = "SPARSINE"
 # prob = "SPIN2LS"
-prob = "DIXON3DQ"
+# prob = "DIXON3DQ"
 # prob = "CURLY20"
 # prob = "EIGENCLS"
 # prob = "EIGENALS"
@@ -38,7 +38,7 @@ prob = "DIXON3DQ"
 
 # prob = "SPMSRTLS" #Why does this work with 80, but not larger
 # prob = "SSCOSINE" #Eventually it needs way more accuracy, i.e Krylov iterations
-# prob = "CURLY30"
+prob = "CURLY30"
 # prob = "SCURLY10" 
 # prob = "SCURLY20"
 # prob = "SCURLY30"
@@ -80,32 +80,16 @@ x = copy(x0)
 # x_rsfn_k = copy(x0)
 # x_gd = copy(x0)
 
-itmax = 50
+itmax = 10000
 time_limit = 60.
 
 println("Running ARC...")
 arc_stats = arc!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
 println("Finished \n")
 
-println("Running RSFN-GLK...")
-rsfn_gl_stats = rsfn!(copy(x0), f, fg!, H, mode=:GLKSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+println("Running RSFN...")
+rsfn_stats = rsfn!(copy(x0), f, fg!, H, mode=:LFASolver, itmax=itmax, time_limit=time_limit, linesearch=true, η=1., adapt=true, M=1e-8, depth=1, atol=1e-5, rtol=1e-6)
 println("Finished \n")
-
-# println("Running RSFN-GCK...")
-# rsfn_gc_stats = rsfn!(copy(x0), f, fg!, H, mode=:GCKSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
-# println("Finished \n")
-
-println("Running RSFN-E...")
-rsfn_e_stats = rsfn!(copy(x0), f, fg!, H, mode=:EigenSolver, itmax=0, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
-println("Finished \n")
-
-println("Running RSFN-LFA...")
-rsfn_lfa_stats = rsfn!(copy(x0), f, fg!, H, mode=:LFASolver, itmax=itmax, time_limit=time_limit, linesearch=true, adapt=true, depth=3, atol=1e-5, rtol=1e-6)
-println("Finished \n")
-
-# println("Running RSFN-N...")
-# rsfn_n_stats = rsfn!(copy(x0), f, fg!, H, mode=:NystromSolver, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
-# println("Finished \n")
 
 # gd_stats = gd!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 
@@ -116,28 +100,8 @@ show(arc_stats)
 
 print('\n')
 
-println("RSFN-GL...")
-show(rsfn_gl_stats)
-
-print('\n')
-
-# println("RSFN-GC...")
-# show(rsfn_gc_stats)
-
-# print('\n')
-
-println("RSFN-E...")
-show(rsfn_e_stats)
-
-print('\n')
-
-println("RSFN-LFA...")
-show(rsfn_lfa_stats)
-
-# print('\n')
-
-# println("RSFN-N...")
-# show(rsfn_n_stats)
+println("RSFN...")
+show(rsfn_stats)
 
 # println("GD...")
 # show(gd_stats)
@@ -149,15 +113,10 @@ fplot = plot(xlabel="Iteration",
                 yaxis=:log,
                 legend=false)
 
-m = minimum([arc_stats.f_seq[end], rsfn_gl_stats.f_seq[end], rsfn_e_stats.f_seq[end], rsfn_lfa_stats.f_seq[end]]) - 1e-8
+m = minimum([arc_stats.f_seq[end], rsfn_stats.f_seq[end]]) - 1e-8
 
 plot!(fplot, collect(0:length(arc_stats.f_seq)-1), arc_stats.f_seq.-m, w=3, label="ARC")
-plot!(fplot, collect(0:length(rsfn_gl_stats.f_seq)-1), rsfn_gl_stats.f_seq.-m, w=3, label="R-SFN-GL")
-# plot!(fplot, collect(0:length(rsfn_gc_stats.f_seq)-1), rsfn_gc_stats.f_seq.-m, w=3, label="R-SFN-GC")
-plot!(fplot, collect(0:length(rsfn_e_stats.f_seq)-1), rsfn_e_stats.f_seq.-m, w=3, label="R-SFN-E")
-plot!(fplot, collect(0:length(rsfn_lfa_stats.f_seq)-1), rsfn_lfa_stats.f_seq.-m, w=3, label="R-SFN-LFA")
-# plot!(fplot, collect(0:length(rsfn_n_stats.f_seq)-1), rsfn_n_stats.f_seq.-m, w=3, label="R-SFN-N")
-# plot!(fplot, collect(0:length(gd_stats.f_seq)-1), gd_stats.f_seq.-m, w=3, label="GD")
+plot!(fplot, collect(0:length(rsfn_stats.f_seq)-1), rsfn_stats.f_seq.-m, w=3, label="R-SFN")
 
 #
 gplot= plot(xlabel="Iteration",
@@ -166,37 +125,31 @@ gplot= plot(xlabel="Iteration",
                 legend=false)
 
 plot!(gplot, collect(0:length(arc_stats.g_seq)-1), arc_stats.g_seq, w=3, label="ARC")
-plot!(gplot, collect(0:length(rsfn_gl_stats.g_seq)-1), rsfn_gl_stats.g_seq, w=3, label="R-SFN-GL")
-# plot!(gplot, collect(0:length(rsfn_gc_stats.g_seq)-1), rsfn_gc_stats.g_seq, w=3, label="R-SFN-GC")
-plot!(gplot, collect(0:length(rsfn_e_stats.g_seq)-1), rsfn_e_stats.g_seq, w=3, label="R-SFN-E")
-plot!(gplot, collect(0:length(rsfn_lfa_stats.g_seq)-1), rsfn_lfa_stats.g_seq, w=3, label="R-SFN-LFA")
-# plot!(gplot, collect(0:length(rsfn_n_stats.g_seq)-1), rsfn_n_stats.g_seq, w=3, label="R-SFN-N")
-# plot!(gplot, collect(0:length(gd_stats.g_seq)-1), gd_stats.g_seq, w=3, label="GD")
+plot!(gplot, collect(0:length(rsfn_stats.g_seq)-1), rsfn_stats.g_seq, w=3, label="R-SFN")
 
 #
 kplot = plot(xlabel="Iteration",
                 ylabel="Krylov Iterations",
                 legend=false)
 
-plot!(kplot, collect(1:length(arc_stats.krylov_iterations)), arc_stats.krylov_iterations, w=3, label="ARC")
-plot!(kplot, collect(1:length(rsfn_gl_stats.krylov_iterations)), rsfn_gl_stats.krylov_iterations, w=3, label="R-SFN-GL")
-# plot!(kplot, collect(1:length(rsfn_gc_stats.krylov_iterations)), rsfn_gc_stats.krylov_iterations, w=3, label="R-SFN-GC")
-plot!(kplot, collect(0:length(rsfn_e_stats.krylov_iterations)-1), rsfn_e_stats.krylov_iterations, w=3, label="R-SFN-E")
-plot!(kplot, collect(0:length(rsfn_lfa_stats.krylov_iterations)-1), rsfn_lfa_stats.krylov_iterations, w=3, label="R-SFN-LFA")
-# plot!(kplot, collect(0:length(rsfn_n_stats.krylov_iterations)-1), rsfn_n_stats.krylov_iterations, w=3, label="R-SFN-N")
+plot!(kplot, collect(0:length(arc_stats.krylov_iterations)-1), arc_stats.krylov_iterations, w=3, label="ARC")
+plot!(kplot, collect(0:length(rsfn_stats.krylov_iterations)-1), rsfn_stats.krylov_iterations, w=3, label="R-SFN")
 
 #
-lplot = plot(xlabel="",
-                ylabel="",
+rplot = plot(xlabel="Iteration",
+                ylabel="Residual Norm",
                 legend=true)
 
-plot!(lplot, collect(1:10), zeros(10), w=3, label="ARC")
-plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN-GL")
-# plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN-GC")
-plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN-E")
-plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN-LFA")
-# plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN-N")
-# plot!(lplot, collect(1:10), zeros(10), w=3, label="GD")
+plot!(rplot, collect(0:length(arc_stats.r_seq)-1), arc_stats.r_seq, w=3, label="ARC")
+plot!(rplot, collect(0:length(rsfn_stats.r_seq)-1), rsfn_stats.r_seq, w=3, label="R-SFN")
 
-plot(fplot, gplot, kplot, lplot)
+# #
+# lplot = plot(xlabel="",
+#                 ylabel="",
+#                 legend=true)
+
+# plot!(lplot, collect(1:10), zeros(10), w=3, label="ARC")
+# plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN")
+
+plot(fplot, gplot, kplot, rplot)
 savefig("logs/figures/$(prob).pdf")

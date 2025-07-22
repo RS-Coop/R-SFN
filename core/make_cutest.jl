@@ -13,7 +13,7 @@ problems = Dict("full"=>p, "small"=>p_small, "medium"=>p_medium, "large"=>p_larg
 
 #Find all problems ending in NE and exclude
 #Also exlcuding some problems that have weird behaviour due to HUGE values
-exclude = ["S308NE", "COATINGNE", "DEVGLA2NE", "10FOLDTRLS", "SCURLY20", "SCURLY10"]
+exclude = ["S308NE", "COATINGNE", "DEVGLA2NE", "10FOLDTRLS", "SCURLY30", "SCURLY20", "SCURLY10"]
 
 for (label, probs) in problems
 
