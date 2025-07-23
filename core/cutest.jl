@@ -153,6 +153,7 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
         #remove some info
         solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
+        solver.stats.r_seq = [extrema(solver_stats.r_seq)..., mean(solver_stats.r_seq)]
         solver_stats.krylov_iterations = [mean(solver_stats.krylov_iterations)]
 
         d[key] = solver_stats
