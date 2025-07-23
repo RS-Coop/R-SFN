@@ -106,6 +106,7 @@ stats = Dict(name => DataFrame(label=String[],
                                 run_time=Float64[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
+                                r_seq=Vector{Float64}[],
                                 krylov_iterations=Vector{Float64}[],
                                 relative_error=Float64[],
                                 status=String[]) for name in cutest_solvers)
