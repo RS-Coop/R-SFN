@@ -9,7 +9,7 @@ include("solvers/solvers.jl")
 CUTEst problems
 =#
 
-size = "full" #small, medium, large, or full
+size = "medium" #small, medium, large, or full
 
 problems = readlines("core/data/cutest_$size.dat")
 # problems = CUTEst.select(contype="unc", max_var=30000)
@@ -37,6 +37,7 @@ stats = Dict(name => DataFrame(label=String[],
                                 run_time=Float64[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
+                                r_seq=Vector{Float64}[],
                                 krylov_iterations=Vector{Float64}[],
                                 relative_error=Float64[],
                                 status=String[]) for name in cutest_solvers)
@@ -77,6 +78,7 @@ for i in eachindex(problems)
         #remove some info
         solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
+        solver_stats.r_seq = [maximum(solver_stats.r_seq), mean(solver_stats.r_seq)]
         solver_stats.krylov_iterations = [mean(solver_stats.krylov_iterations)]
 
         stats_temp[k] = solver_stats
