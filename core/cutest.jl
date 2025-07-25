@@ -78,7 +78,7 @@ for i in eachindex(problems)
         #remove some info
         solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
-        solver_stats.r_seq = [maximum(solver_stats.r_seq; init=NaN), mean(solver_stats.r_seq)]
+        solver_stats.r_seq = [maximum(solver_stats.r_seq; init=0.), mean(solver_stats.r_seq)]
         solver_stats.krylov_iterations = [mean(solver_stats.krylov_iterations)]
 
         stats_temp[k] = solver_stats
@@ -155,7 +155,7 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
         #remove some info
         solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
-        solver_stats.r_seq = [maximum(solver_stats.r_seq; init=NaN), mean(solver_stats.r_seq)]
+        solver_stats.r_seq = [maximum(solver_stats.r_seq; init=0.), mean(solver_stats.r_seq)]
         solver_stats.krylov_iterations = [mean(solver_stats.krylov_iterations)]
 
         d[key] = solver_stats

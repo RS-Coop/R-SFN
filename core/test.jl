@@ -38,11 +38,14 @@ include("solvers/solvers.jl")
 
 # prob = "SPMSRTLS" #Why does this work with 80, but not larger
 # prob = "SSCOSINE" #Eventually it needs way more accuracy, i.e Krylov iterations
-prob = "CURLY30"
+# prob = "CURLY30"
 # prob = "SCURLY10" 
 # prob = "SCURLY20"
 # prob = "SCURLY30"
 # prob = "EG2"
+
+# prob = "GENROSE"
+prob = "NCB20B"
 
 #########
 
