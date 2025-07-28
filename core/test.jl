@@ -83,31 +83,20 @@ x = copy(x0)
 # x_rsfn_k = copy(x0)
 # x_gd = copy(x0)
 
-itmax = 10000
+itmax = 1000
 time_limit = 60.
 
 println("Running ARC...")
 arc_stats = arc!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
-println("Finished \n")
-
-println("Running RSFN...")
-rsfn_stats = rsfn!(copy(x0), f, fg!, H, mode=:LFASolver, itmax=itmax, time_limit=time_limit, linesearch=true, η=1., adapt=true, M=1e-8, depth=1, atol=1e-5, rtol=1e-6)
-println("Finished \n")
-
-# gd_stats = gd!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
-
-#########
-
-println("ARC...")
 show(arc_stats)
 
-print('\n')
+println()
 
-println("RSFN...")
+println("Running RSFN...")
+rsfn_stats = rsfn!(copy(x0), f, fg!, H, mode=:LFASolver, itmax=itmax, time_limit=time_limit, linesearch=true, η=1., adapt=true, M=0.0, depth=10, atol=1e-5, rtol=1e-6)
 show(rsfn_stats)
 
-# println("GD...")
-# show(gd_stats)
+# gd_stats = gd!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
 
 #########
 
@@ -141,18 +130,18 @@ plot!(kplot, collect(0:length(rsfn_stats.krylov_iterations)-1), rsfn_stats.krylo
 #
 rplot = plot(xlabel="Iteration",
                 ylabel="Residual Norm",
-                legend=true)
+                legend=false)
 
 plot!(rplot, collect(0:length(arc_stats.r_seq)-1), arc_stats.r_seq, w=3, label="ARC")
 plot!(rplot, collect(0:length(rsfn_stats.r_seq)-1), rsfn_stats.r_seq, w=3, label="R-SFN")
 
-# #
-# lplot = plot(xlabel="",
-#                 ylabel="",
-#                 legend=true)
+#
+lplot = plot(xlabel="Iteration",
+                ylabel="Regularization",
+                legend=true)
 
-# plot!(lplot, collect(1:10), zeros(10), w=3, label="ARC")
-# plot!(lplot, collect(1:10), zeros(10), w=3, label="R-SFN")
+plot!(lplot, collect(0:length(arc_stats.λ_seq)-1), arc_stats.λ_seq, w=3, label="ARC")
+plot!(lplot, collect(0:length(rsfn_stats.λ_seq)-1), rsfn_stats.λ_seq, w=3, label="R-SFN")
 
-plot(fplot, gplot, kplot, rplot)
+plot(fplot, gplot, kplot, rplot, lplot)
 savefig("logs/figures/$(prob).pdf")

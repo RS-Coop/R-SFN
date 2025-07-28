@@ -33,9 +33,9 @@ labels = Dict(:gd => "Gradient Descent (Line-search)",
 solvers = Dict(:newton => (args...;kwargs...) -> newton!(args...; linesearch=true, posdef=false, kwargs...),
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...),
                 :sfn_fixed => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=0., linesearch=true, adapt=false, depth=1, kwargs...),
-                :sfn_adaptive => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=0., linesearch=true, adapt=true, depth=3, kwargs...),
+                :sfn_adaptive => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=0., linesearch=true, adapt=true, depth=10, kwargs...),
                 :rsfn_fixed => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, linesearch=true, adapt=false, depth=1, kwargs...),
-                :rsfn_adaptive => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, linesearch=true, adapt=true, depth=3, kwargs...))
+                :rsfn_adaptive => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, linesearch=true, adapt=true, depth=10, kwargs...))
                 # :gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearch=true)
 
 rosenbrock_solvers = [:newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive]
