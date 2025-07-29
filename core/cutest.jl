@@ -159,7 +159,7 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
         solver_stats.r_seq = [maximum(solver_stats.r_seq; init=0.), mean(solver_stats.r_seq)]
         solver_stats.λ_seq = [maximum(solver_stats.λ_seq; init=0.), mean(solver_stats.λ_seq)]
-        solver_stats.krylov_iterations = [mean(solver_stats.krylov_iterations)]
+        solver_stats.krylov_iterations = [maximum(solver_stats.krylov_iterations; init=0.), mean(solver_stats.krylov_iterations)]
 
         d[key] = solver_stats
     end
