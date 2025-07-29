@@ -38,6 +38,7 @@ stats = Dict(name => DataFrame(label=String[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
                                 r_seq=Vector{Float64}[],
+                                λ_seq=Vector{Float64}[]
                                 krylov_iterations=Vector{Float64}[],
                                 relative_error=Float64[],
                                 status=String[]) for name in cutest_solvers)
@@ -109,6 +110,7 @@ stats = Dict(name => DataFrame(label=String[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
                                 r_seq=Vector{Float64}[],
+                                λ_seq=Vector{Float64}[],
                                 krylov_iterations=Vector{Float64}[],
                                 relative_error=Float64[],
                                 status=String[]) for name in cutest_solvers)
@@ -156,6 +158,7 @@ addprocs(32; exeflags=["--project", "--heap-size-hint=4G"])
         solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
         solver_stats.r_seq = [maximum(solver_stats.r_seq; init=0.), mean(solver_stats.r_seq)]
+        solver_stats.λ_seq = [maximum(solver_stats.λ_seq; init=0.), mean(solver_stats.λ_seq)]
         solver_stats.krylov_iterations = [mean(solver_stats.krylov_iterations)]
 
         d[key] = solver_stats
