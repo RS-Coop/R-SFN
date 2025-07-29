@@ -33,7 +33,7 @@ include("solvers/solvers.jl")
 # prob = "INDEFM" #convergence issue
 # prob = "INDEF"
 # prob = "CURLY10" #convergence issue
-# prob = "GENHUMPS"
+prob = "GENHUMPS"
 # prob = "NONMSQRT"
 
 # prob = "SPMSRTLS" #Why does this work with 80, but not larger
@@ -45,7 +45,7 @@ include("solvers/solvers.jl")
 # prob = "EG2"
 
 # prob = "GENROSE"
-prob = "NCB20B"
+# prob = "NCB20B"
 
 #########
 
@@ -93,7 +93,7 @@ show(arc_stats)
 println()
 
 println("Running RSFN...")
-rsfn_stats = rsfn!(copy(x0), f, fg!, H, mode=:LFASolver, itmax=itmax, time_limit=time_limit, linesearch=true, η=1., adapt=true, M=0.0, depth=10, atol=1e-5, rtol=1e-6)
+rsfn_stats = rsfn!(copy(x0), f, fg!, H, mode=:LFASolver, itmax=itmax, time_limit=time_limit, linesearch=true, η=1., adapt=false, M=1e-8, depth=1, atol=1e-5, rtol=1e-6)
 show(rsfn_stats)
 
 # gd_stats = gd!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
