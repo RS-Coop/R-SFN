@@ -35,11 +35,14 @@ solvers = Dict(:newton => (args...;kwargs...) -> newton!(args...; linesearch=tru
                 :sfn_fixed => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=0., linesearch=true, adapt=false, depth=1, kwargs...),
                 :sfn_mixed => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=0., linesearch=true, adapt=false, depth=10, kwargs...),
                 :sfn_adaptive => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=0., linesearch=true, adapt=true, depth=10, kwargs...),
-                :rsfn_fixed => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, linesearch=true, adapt=false, depth=1, kwargs...),
-                :rsfn_mixed => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, linesearch=true, adapt=false, depth=10, kwargs...),
-                :rsfn_adaptive => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, linesearch=true, adapt=true, depth=10, kwargs...))
+                :rsfn_fixed => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=1e-8, linesearch=true, adapt=false, depth=1, kwargs...),
+                :rsfn_mixed => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=1e-8,  linesearch=true, adapt=false, depth=10, kwargs...),
+                :rsfn_adaptive => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=1e-8,  linesearch=true, adapt=true, depth=10, kwargs...),
+                :rsfn_fixed_M => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=NaN, linesearch=true, adapt=false, depth=1, kwargs...),
+                :rsfn_mixed_M => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=NaN, linesearch=true, adapt=false, depth=10, kwargs...),
+                :rsfn_adaptive_M => (args...;kwargs...) -> rsfn!(args...; mode=:LFASolver, M=NaN, linesearch=true, adapt=true, depth=10, kwargs...))
                 # :gd_ls => (args...;kwargs...) -> gd!(args...;kwargs..., linesearch=true)
 
 rosenbrock_solvers = [:newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive]
 michalewicz_solvers = [:newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive]
-cutest_solvers = [:arc, :sfn_fixed, :sfn_mixed, :sfn_adaptive, :rsfn_fixed, :rsfn_mixed, :rsfn_adaptive]
+cutest_solvers = [:arc, :sfn_fixed, :sfn_mixed, :sfn_adaptive, :rsfn_fixed, :rsfn_mixed, :rsfn_adaptive, :rsfn_fixed_M, :rsfn_mixed_M, :rsfn_adaptive_M]
