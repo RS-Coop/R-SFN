@@ -38,13 +38,13 @@ for i=1:nrow(data[solvers[1]])
         end
     end
 
-    data[solvers[best]][i,:status] = String(solvers[best])
-
     push!(df, data[solvers[best]][i,:])
+    df[i,:status] = String(solvers[best])
+
 end
 
 show(df)
 
 data[:rsfn_meta] = df
 
-save_stats(data, file*"_meta")
+save_stats(data, file, force=true)

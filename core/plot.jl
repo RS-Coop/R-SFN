@@ -116,7 +116,8 @@ costs = Dict("time" => time_cost,
             "evals" => eval_cost,
             "solution" => solution_cost)
 
-for size in ["small", "medium", "large", "full"]
+# for size in ["small", "medium", "large", "full"]
+for size in ["medium"]
 
     file = "logs/data/cutest_" * size
 
@@ -130,7 +131,9 @@ for size in ["small", "medium", "large", "full"]
             open("logs/tables/$(key)-$size.txt", "w") do io show(io, "text/plain", data[key]) end
         end
 
-        data_ = Dict([Symbol(labels[key]) => data[key] for key in keys(data)])
+        # data_ = Dict([Symbol(labels[key]) => data[key] for key in keys(data)])
+        # data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_M_adaptive]])
+        data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_meta]])
 
         for (name, cost_f) in costs
             println("Plotting $name performance profile...")

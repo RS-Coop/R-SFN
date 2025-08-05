@@ -30,7 +30,8 @@ labels = Dict(:gd => "Gradient Descent (Line-search)",
                 :rsfn_fixed => "R-SFN (Fixed Rank)",
                 :rsfn_adaptive => "R-SFN (Adaptive Rank)",
                 :rsfn_M_fixed => "R-SFN M (Fixed Rank)",
-                :rsfn_M_adaptive => "R-SFN M (Adaptive Rank)")
+                :rsfn_M_adaptive => "R-SFN M (Adaptive Rank)",
+                :rsfn_meta => "R-SFN (Meta)")
 
 solvers = Dict(:newton => (args...;kwargs...) -> newton!(args...; linesearch=true, posdef=false, kwargs...),
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...),
