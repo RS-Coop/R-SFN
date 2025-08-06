@@ -23,6 +23,7 @@ include("solvers/solvers.jl")
 # prob = "BENNETT5LS"
 # prob = "YATP1LS"
 # prob = "HYDC20LS"
+# prob = "NELSONLS"
 
 # prob = "SPARSINE"
 # prob = "SPIN2LS"
@@ -46,7 +47,8 @@ include("solvers/solvers.jl")
 
 # prob = "GENROSE"
 # prob = "NCB20B"
-prob = "SPMSRTLS"
+# prob = "SPMSRTLS"
+# prob = "LIARWHD"
 
 #########
 
@@ -94,7 +96,7 @@ show(arc_stats)
 println()
 
 println("Running RSFN...")
-rsfn_stats = rsfn!(copy(x0), f, fg!, H, mode=:LFASolver, itmax=itmax, time_limit=time_limit, linesearch=true, η=1., adapt=true, M=NaN, depth=10, atol=1e-5, rtol=1e-6)
+rsfn_stats = rsfn!(copy(x0), f, fg!, H; itmax=itmax, time_limit=time_limit, linesearch=true, η=1., adapt=true, M=NaN, depth=10, atol=1e-5, rtol=1e-6)
 show(rsfn_stats)
 
 # gd_stats = gd!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
