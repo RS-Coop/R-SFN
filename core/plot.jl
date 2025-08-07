@@ -7,7 +7,6 @@ using DataFrames
 include("solvers/solvers.jl")
 
 ###############################################################################
-
 #Logistic regression
 
 # try
@@ -46,7 +45,6 @@ include("solvers/solvers.jl")
 # end
 
 ###############################################################################
-
 #Rosenbrock
 
 if isfile("logs/data/rosenbrock.jld2")
@@ -75,7 +73,6 @@ else  println("Skipping Rosenbrock plots...")
 end
 
 ###############################################################################
-
 #Michalewicz
 
 if isfile("logs/data/michalewicz.jld2")
@@ -104,8 +101,10 @@ else  println("Skipping Michalewicz plots...")
 end
 
 ###############################################################################
-
 #CUTEst
+
+include("rsfn-meta.jl") #generate meta results
+
 time_cost(df) = .!df.converged*Inf + df.run_time
 iteration_cost(df) = .!df.converged*Inf + df.iterations
 eval_cost(df) = .!df.converged*Inf + df.f_evals + df.hvp_evals
@@ -116,8 +115,7 @@ costs = Dict("time" => time_cost,
             "evals" => eval_cost,
             "solution" => solution_cost)
 
-# for size in ["small", "medium", "large", "full"]
-for size in ["medium"]
+for size in ["small", "medium", "large", "full"]
 
     file = "logs/data/cutest_" * size
 
@@ -133,7 +131,7 @@ for size in ["medium"]
 
         # data_ = Dict([Symbol(labels[key]) => data[key] for key in keys(data)])
         # data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_M_adaptive]])
-        data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_meta]])
+        data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_M_adaptive, :rsfn_meta]])
 
         for (name, cost_f) in costs
             println("Plotting $name performance profile...")
