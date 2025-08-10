@@ -4,7 +4,7 @@ using JLD2: load
 using SolverBenchmark: load_stats, profile_solvers, performance_profile
 using DataFrames
 
-include("solvers/solvers.jl")
+include("solvers.jl")
 
 ###############################################################################
 #Logistic regression

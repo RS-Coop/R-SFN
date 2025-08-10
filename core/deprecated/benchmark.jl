@@ -1,6 +1,7 @@
 using CUTEst, NLPModels
 using ProfileView
-using QuasiNewton: SFNOptimizer, minimize!
+using JET
+using QuasiNewton
 
 problem = "NONMSQRT"
 
@@ -13,19 +14,17 @@ H(x) = hess_op(nlp, x)
 
 println(size(x0,1))
 
-opt = SFNOptimizer(size(x0,1), :LFASolver, M=NaN, linesearch=true, atol=1e-5, rtol=1e-6)
-
 #compile
-@profview minimize!(opt, copy(x0), f, fg!, H, itmax=1)
+@profview optimize!(x0, f, fg!, H, Val(:rsfn); itmax=1, M=NaN)
 
-# @time minimize!(opt, copy(x0), f, fg!, H, itmax=1)
+# #profile
+@profview optimize!(x0, f, fg!, H, Val(:rsfn); itmax=1, M=NaN)
 
-#profile
-@profview minimize!(opt, copy(x0), f, fg!, H, itmax=3)
+@time optimize!(x0, f, fg!, H, Val(:rsfn); itmax=1, M=NaN)
 
-# @time minimize!(opt, copy(x0), f, fg!, H, itmax=1)
+@code_warntype optimize!(x0, f, fg!, H, Val(:rsfn); itmax=1, M=NaN)
 
-# @code_warntype minimize!(opt, copy(x0), f, fg!, H, itmax=2)
+# @report_opt target_modules=(QuasiNewton,) optimize!(x0, f, fg!, H, Val(:rsfn); itmax=1, linesearch=true, M=NaN)
 
 finalize(nlp)
 

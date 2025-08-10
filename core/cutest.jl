@@ -3,7 +3,7 @@ using SolverBenchmark: save_stats
 using Distributed
 using Statistics: mean
 
-include("solvers/solvers.jl")
+include("solvers.jl")
 
 #=
 CUTEst problems
@@ -120,7 +120,7 @@ broadcast(name -> finalize(CUTEstModel(name)), problems)
 addprocs(64; exeflags=["--project", "--heap-size-hint=4G"])
 
 @everywhere using CUTEst, NLPModels
-@everywhere include("solvers/solvers.jl")
+@everywhere include("solvers.jl")
 @everywhere function evalmodel(problem)
 
     itmax = typemax(Int)-1

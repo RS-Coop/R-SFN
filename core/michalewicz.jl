@@ -1,6 +1,6 @@
 using JLD2: save
 
-include("solvers/solvers.jl")
+include("solvers.jl")
 
 #=
 Objective functions

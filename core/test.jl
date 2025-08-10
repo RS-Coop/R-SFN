@@ -1,6 +1,6 @@
 using CUTEst, NLPModels, Plots
 
-include("solvers/solvers.jl")
+include("solvers.jl")
 
 #########
 
