@@ -1,3 +1,5 @@
+using DifferentiationInterface
+using Enzyme
 using JLD2: save
 
 include("solvers.jl")
@@ -41,6 +43,7 @@ stats = Dict(name => DataFrame(label=String[],
                                     f_seq=Vector{Float64}[],
                                     g_seq=Vector{Float64}[],
                                     r_seq=Vector{Float64}[],
+                                    λ_seq=Vector{Float64}[],
                                     krylov_iterations=Vector{Float64}[],
                                     status=String[]) for (name,_) in problems)
 
@@ -57,7 +60,7 @@ for (name, problem) in problems
         println(labels[key])
         flush(stdout)
 
-        solver_stats = solvers[key](copy(x0), f, itmax=itmax, time_limit=time_limit)
+        solver_stats = solvers[key](copy(x0), f, AutoEnzyme(), itmax=itmax, time_limit=time_limit)
 
         update_stats!(stats[name], solver_stats, (:label, labels[key]))
     end
