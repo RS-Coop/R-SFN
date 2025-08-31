@@ -16,6 +16,7 @@ for size in ["small", "medium", "large", "full"]
                         converged=Bool[],
                         iterations=Int[],
                         f_evals=Int[],
+                        g_evals=Int[],
                         hvp_evals=Int[],
                         run_time=Float64[],
                         f_seq=Vector{Float64}[],
