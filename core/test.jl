@@ -10,7 +10,7 @@ include("solvers.jl")
 # prob = "DMN15102LS"
 # prob = "DIAMON2DLS"
 # prob = "BOX"
-prob = "SCHMVETT"
+# prob = "SCHMVETT"
 # prob = "HAHN1LS"
 # prob = "OSCIPATH"
 # prob = "FBRAIN3LS"
@@ -49,6 +49,8 @@ prob = "SCHMVETT"
 # prob = "NCB20B"
 # prob = "SPMSRTLS"
 # prob = "LIARWHD"
+
+prob = "MUONSINELS"
 
 #########
 
