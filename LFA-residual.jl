@@ -33,11 +33,13 @@ function lfa_res(A, b, k, λ)
 
 	r1 = b-sqrt(A*A+λ*I)*x #True residual
 	r2 = -β*βkp1*z*qkp1 #Estimated residual (old)
-	# r3 = -inv(2*sqrt(λ))*β*βkp1*z*(A*qkp1) #Estimated residual (new)
 
-	μ = mean(E.values)
-	println(μ)
-	r3 = -(μ/sqrt(μ^2 + λ))*β*βkp1*z*qkp1
+	μ = minimum(E.values)
+	ω = inv(sqrt(μ^2 + λ))
+	a1 = -μ*ω
+	a2 = (ω - μ^2*ω^3)/2
+	
+	r3 = β*βkp1*z*(a1*qkp1+a2*(A-μ*I)*qkp1)
 	
 	println("True Residual: ", round(norm(r1), digits=6))
 	println("Estimated Residual 1: ", round(norm(r2), digits=6))
@@ -66,14 +68,8 @@ begin
 	r = hcat(first.(r), last.(r))
 end
 
-# ╔═╡ 011e43e0-08e1-4044-bad6-d5d45102565e
-f(z,λ) = 1/sqrt(z^2+λ) - z^2(z^2+λ)^(-3/2)
-
 # ╔═╡ e92d0cae-b170-4e33-9d4a-1c63501e37ec
-plot(λ, r, axis=:log, lw=3, labels=["Old" "New"])
-
-# ╔═╡ 4e5d8df7-a63d-4786-9eb5-f44080996dd7
-plot(λ, f.(1,λ), xaxis=:log, lw=3)
+plot(λ, r, xaxis=:log, lw=3, labels=["Old" "New"])
 
 # ╔═╡ 60e96664-657d-47c5-855f-1bcdbe02eda3
 # ╠═╡ disabled = true
@@ -1227,9 +1223,7 @@ version = "1.9.2+0"
 # ╠═302de11b-b418-420a-be77-c8e83cea84cb
 # ╠═c22560dc-b2e9-41ee-9db3-55634e809f43
 # ╠═a9220ffa-d8db-46bb-8192-155d91daed64
-# ╠═011e43e0-08e1-4044-bad6-d5d45102565e
 # ╠═e92d0cae-b170-4e33-9d4a-1c63501e37ec
-# ╠═4e5d8df7-a63d-4786-9eb5-f44080996dd7
 # ╠═60e96664-657d-47c5-855f-1bcdbe02eda3
 # ╠═79642413-54a5-4ce8-b0a2-0e80bb4f0201
 # ╠═3f091589-eebd-4b98-a8ba-3f1eab5535b8
