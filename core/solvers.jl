@@ -32,13 +32,21 @@ labels = Dict(:newton => "Newton (Line-search)",
 
 solvers = Dict(:newton => (args...;kwargs...) -> newton!(args...; posdef=false, kwargs...),
                 :arc => (args...;kwargs...) -> arc!(args...; kwargs...),
+
                 :sfn_fixed => (args...;kwargs...) -> rsfn!(args...; M=0., adapt=false, depth=1, kwargs...),
                 :sfn_adaptive => (args...;kwargs...) -> rsfn!(args...; M=0., adapt=true, depth=10, kwargs...),
+
                 :rsfn_fixed => (args...;kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, depth=1, kwargs...),
                 :rsfn_adaptive => (args...;kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, depth=10, kwargs...),
                 :rsfn_M_fixed => (args...;kwargs...) -> rsfn!(args...; M=NaN, adapt=false, depth=1, kwargs...),
-                :rsfn_M_adaptive => (args...;kwargs...) -> rsfn!(args...; M=NaN, adapt=true, depth=10, kwargs...))
+                :rsfn_M_adaptive => (args...;kwargs...) -> rsfn!(args...; M=NaN, adapt=true, depth=10, kwargs...)
+
+                :rsfn_fixed_backtrack => (args...;kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, depth=1, linesearch=backtrack!, kwargs...),
+                :rsfn_adaptive_backtrack => (args...;kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, depth=10, linesearch=backtrack!, kwargs...),
+                :rsfn_M_fixed_backtrack => (args...;kwargs...) -> rsfn!(args...; M=NaN, adapt=false, depth=1, linesearch=backtrack!, kwargs...),
+                :rsfn_M_adaptive_backtrack => (args...;kwargs...) -> rsfn!(args...; M=NaN, adapt=true, depth=10, linesearch=backtrack!, kwargs...))
 
 rosenbrock_solvers = [:newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive, :rsfn_M_fixed, :rsfn_M_adaptive]
 michalewicz_solvers = [:newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive, :rsfn_M_fixed, :rsfn_M_adaptive]
-cutest_solvers = [:arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive, :rsfn_M_fixed, :rsfn_M_adaptive]
+# cutest_solvers = [:arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive, :rsfn_M_fixed, :rsfn_M_adaptive]
+cutest_solvers = [keys(solvers)...]

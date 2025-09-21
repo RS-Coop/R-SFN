@@ -4,6 +4,7 @@ Adapted from https://github.com/JuliaSmoothOptimizers/AdaptiveRegularization.jl/
 
 using CUTEst
 
+#Sizes
 p = CUTEst.select_sif_problems(contype="unc")
 p_small = CUTEst.select_sif_problems(contype="unc", max_var=100)
 p_medium = CUTEst.select_sif_problems(contype="unc", min_var=101, max_var=10000)
@@ -11,10 +12,12 @@ p_large = CUTEst.select_sif_problems(contype="unc", min_var=10001)
 
 problems = Dict("full"=>p, "small"=>p_small, "medium"=>p_medium, "large"=>p_large)
 
-#Find all problems ending in NE and exclude
-#Also exlcuding some problems that have weird behaviour due to HUGE values
-exclude = ["S308NE", "COATINGNE", "DEVGLA2NE", "10FOLDTRLS", "SCURLY30", "SCURLY20", "SCURLY10"]
+#Exclude some problems
+exclude = ["S308NE", "COATINGNE", "DEVGLA2NE"] #Ending in NE, see email from Orban, they have another variant
+push!(exclude, "10FOLDTRLS", "SCURLY30", "SCURLY20", "SCURLY10") #Weird behaviour due to HUGE values
+push!(exclude, "MUONSINELS") #One dimensional problem, which doesn't work with Lanczos and isn't that interesting
 
+#Make test sets
 for (label, probs) in problems
 
     probs = setdiff(probs, exclude)
