@@ -2,7 +2,7 @@ using BenchmarkTools
 using Statistics
 using LinearAlgebra
 using DataFrames
-using QuasiNewton: newton!, arc!, rsfn!, Stats, update!, elapsed
+using QuasiNewton: newton!, arc!, rsfn!, Stats, update!, elapsed, backtrack!
 
 function update_stats!(stats::DataFrame, s::Stats, extras::Tuple{Symbol, Union{String, Int64, Float64}}...)
     d = Dict(key=>getfield(s, key) for key in fieldnames(typeof(s)))
