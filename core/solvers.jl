@@ -39,7 +39,7 @@ solvers = Dict(:newton => (args...;kwargs...) -> newton!(args...; posdef=false, 
                 :rsfn_fixed => (args...;kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, depth=1, kwargs...),
                 :rsfn_adaptive => (args...;kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, depth=10, kwargs...),
                 :rsfn_M_fixed => (args...;kwargs...) -> rsfn!(args...; M=NaN, adapt=false, depth=1, kwargs...),
-                :rsfn_M_adaptive => (args...;kwargs...) -> rsfn!(args...; M=NaN, adapt=true, depth=10, kwargs...)
+                :rsfn_M_adaptive => (args...;kwargs...) -> rsfn!(args...; M=NaN, adapt=true, depth=10, kwargs...),
 
                 :rsfn_fixed_backtrack => (args...;kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, depth=1, linesearch=backtrack!, kwargs...),
                 :rsfn_adaptive_backtrack => (args...;kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, depth=10, linesearch=backtrack!, kwargs...),
