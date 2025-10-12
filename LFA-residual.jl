@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.13
+# v0.20.18
 
 using Markdown
 using InteractiveUtils
@@ -34,12 +34,13 @@ function lfa_res(A, b, k, λ)
 	r1 = b-sqrt(A*A+λ*I)*x #True residual
 	r2 = -β*βkp1*z*qkp1 #Estimated residual (old)
 
-	μ = minimum(E.values)
+	μ = mean(E.values)
 	ω = inv(sqrt(μ^2 + λ))
-	a1 = -μ*ω
-	a2 = (ω - μ^2*ω^3)/2
+	a1 = -μ*ω^3
+	# a2 = (2*μ^2-λ)*ω^5/2
+	a2 = 0
 	
-	r3 = β*βkp1*z*(a1*qkp1+a2*(A-μ*I)*qkp1)
+	r3 = -β*βkp1*z*(a1*qkp1+a2*(A-μ*I)*qkp1)
 	
 	println("True Residual: ", round(norm(r1), digits=6))
 	println("Estimated Residual 1: ", round(norm(r2), digits=6))
@@ -123,7 +124,7 @@ Plots = "~1.40.18"
 PLUTO_MANIFEST_TOML_CONTENTS = """
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.11.6"
+julia_version = "1.11.7"
 manifest_format = "2.0"
 project_hash = "6726ee999983bb4cc040b05e3758b14890578dbd"
 
