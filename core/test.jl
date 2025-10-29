@@ -11,7 +11,7 @@ include("solvers.jl")
 # prob = "DIAMON2DLS"
 # prob = "BOX"
 # prob = "SCHMVETT"
-# prob = "HAHN1LS"
+prob = "HAHN1LS"
 # prob = "OSCIPATH"
 # prob = "FBRAIN3LS"
 # prob = "GAUSS2LS"
@@ -50,7 +50,7 @@ include("solvers.jl")
 # prob = "SPMSRTLS"
 # prob = "LIARWHD"
 
-prob = "MUONSINELS"
+# prob = "MUONSINELS"
 
 #########
 
@@ -98,11 +98,15 @@ show(arc_stats)
 println()
 
 println("Running RSFN...")
-# rsfn_stats = rsfn!(copy(x0), f, fg!, H; itmax=itmax, time_limit=time_limit, η=1., adapt=true, M=0., depth=10, atol=1e-5, rtol=1e-6)
-rsfn_stats = newton!(copy(x0), f, fg!, H; itmax=itmax, time_limit=time_limit,posdef=false,atol=1e-5, rtol=1e-6)
+rsfn_stats = rsfn!(copy(x0), f, fg!, H; itmax=itmax, time_limit=time_limit, η=1., adapt=true, M=NaN, depth=10, atol=1e-5, rtol=1e-6)
+# rsfn_stats = newton!(copy(x0), f, fg!, H; itmax=itmax, time_limit=time_limit,posdef=false,atol=1e-5, rtol=1e-6)
 show(rsfn_stats)
 
 # gd_stats = gd!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+
+#########
+
+finalize(nlp)
 
 #########
 
