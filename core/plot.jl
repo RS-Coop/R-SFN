@@ -105,7 +105,7 @@ end
 
 include("rsfn-meta.jl") #generate meta results
 
-time_cost(df) = .!df.converged*Inf + df.run_time
+time_cost(df) = .!df.converged*Inf + df.runtime
 iteration_cost(df) = .!df.converged*Inf + df.iterations
 eval_cost(df) = .!df.converged*Inf + df.f_evals + df.g_evals + df.hvp_evals
 solution_cost(df) = df.relative_error
