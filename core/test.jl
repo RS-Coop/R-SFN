@@ -11,7 +11,7 @@ include("solvers.jl")
 # prob = "DIAMON2DLS"
 # prob = "BOX"
 # prob = "SCHMVETT"
-prob = "HAHN1LS"
+# prob = "HAHN1LS"
 # prob = "OSCIPATH"
 # prob = "FBRAIN3LS"
 # prob = "GAUSS2LS"
@@ -34,7 +34,7 @@ prob = "HAHN1LS"
 # prob = "INDEFM" #convergence issue
 # prob = "INDEF"
 # prob = "CURLY10" #convergence issue
-# prob = "GENHUMPS"
+prob = "GENHUMPS"
 # prob = "NONMSQRT"
 
 # prob = "SPMSRTLS" #Why does this work with 80, but not larger
@@ -88,17 +88,17 @@ x = copy(x0)
 # x_rsfn_k = copy(x0)
 # x_gd = copy(x0)
 
-itmax = 30
+itmax = typemax(Int)
 time_limit = 60.
 
 println("Running ARC...")
-arc_stats = arc!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
+arc_stats = arc!(copy(x0), f, fg!, H, itmax=0, time_limit=time_limit, atol=1e-5, rtol=1e-6)
 show(arc_stats)
 
 println()
 
 println("Running RSFN...")
-rsfn_stats = rsfn!(copy(x0), f, fg!, H; itmax=itmax, time_limit=time_limit, η=1., adapt=true, M=NaN, depth=10, atol=1e-5, rtol=1e-6)
+rsfn_stats = rsfn!(copy(x0), f, fg!, H; itmax=itmax, time_limit=time_limit, η=1., adapt=false, M=NaN, depth=10, atol=1e-5, rtol=1e-6)
 # rsfn_stats = newton!(copy(x0), f, fg!, H; itmax=itmax, time_limit=time_limit,posdef=false,atol=1e-5, rtol=1e-6)
 show(rsfn_stats)
 
@@ -140,6 +140,7 @@ plot!(kplot, collect(0:length(rsfn_stats.krylov_iterations)-1), rsfn_stats.krylo
 #
 rplot = plot(xlabel="Iteration",
                 ylabel="Residual Norm",
+                yaxis=:log,
                 legend=false)
 
 plot!(rplot, collect(0:length(arc_stats.r_seq)-1), arc_stats.r_seq, w=3, label="ARC")
@@ -148,6 +149,7 @@ plot!(rplot, collect(0:length(rsfn_stats.r_seq)-1), rsfn_stats.r_seq, w=3, label
 #
 lplot = plot(xlabel="Iteration",
                 ylabel="Regularization",
+                yaxis=:log,
                 legend=true)
 
 plot!(lplot, collect(0:length(arc_stats.λ_seq)-1), arc_stats.λ_seq, w=3, label="ARC")
