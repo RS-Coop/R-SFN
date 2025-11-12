@@ -25,8 +25,8 @@ Benchmark
 Serial
 =#
 #=
-itmax = typemax(Int)-1
-time_limit = 600.0
+max_iter = typemax(Int)-1
+max_time = 600.0
 
 stats = Dict(name => DataFrame(label=String[],
                                 dim=Int[],
@@ -35,7 +35,7 @@ stats = Dict(name => DataFrame(label=String[],
                                 f_evals=Int[],
                                 g_evals=Int[],
                                 hvp_evals=Int[],
-                                run_time=Float64[],
+                                runtime=Float64[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
                                 r_seq=Vector{Float64}[],
@@ -69,7 +69,7 @@ for i in eachindex(problems)
 
         solver_stats = Stats(Float64)
 
-        solver_stats = solvers[key](copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit)
+        solver_stats = solvers[key](copy(x0), f, fg!, H, max_iter=max_iter, max_time=max_time)
 
         solver_min = solver_stats.f_seq[end]
 
@@ -108,7 +108,7 @@ stats = Dict(name => DataFrame(label=String[],
                                 f_evals=Int[],
                                 g_evals=Int[],
                                 hvp_evals=Int[],
-                                run_time=Float64[],
+                                runtime=Float64[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
                                 r_seq=Vector{Float64}[],
@@ -125,8 +125,8 @@ addprocs(64; exeflags=["--project", "--heap-size-hint=4G"])
 @everywhere include("solvers.jl")
 @everywhere function evalmodel(problem)
 
-    itmax = typemax(Int)-1
-    time_limit = 3600.0
+    max_iter = typemax(Int)-1
+    max_time = 3600.0
 
     nlp = CUTEstModel(problem; decode=false)
 
@@ -142,7 +142,7 @@ addprocs(64; exeflags=["--project", "--heap-size-hint=4G"])
     for key in cutest_solvers
         solver_stats = Stats(Float64)
         try
-            solver_stats = solvers[key](copy(x0), f, fg!, H; itmax=itmax, time_limit=time_limit, atol=1e-5, rtol=1e-6)
+            solver_stats = solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6)
         catch e
             push!(solver_stats.f_seq, f(x0))
             push!(solver_stats.g_seq, Inf)

@@ -92,17 +92,17 @@ itmax = typemax(Int)
 time_limit = 60.
 
 println("Running ARC...")
-arc_stats = arc!(copy(x0), f, fg!, H, itmax=0, time_limit=time_limit, atol=1e-5, rtol=1e-6)
+arc_stats = arc!(copy(x0), f, fg!, H, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6)
 show(arc_stats)
 
 println()
 
 println("Running RSFN...")
-rsfn_stats = rsfn!(copy(x0), f, fg!, H; itmax=itmax, time_limit=time_limit, η=1., adapt=false, M=NaN, depth=10, atol=1e-5, rtol=1e-6)
-# rsfn_stats = newton!(copy(x0), f, fg!, H; itmax=itmax, time_limit=time_limit,posdef=false,atol=1e-5, rtol=1e-6)
+rsfn_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., adapt=true, M=NaN, depth=10, atol=1e-5, rtol=1e-6)
+# rsfn_stats = newton!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time,posdef=false,atol=1e-5, rtol=1e-6)
 show(rsfn_stats)
 
-# gd_stats = gd!(copy(x0), f, fg!, H, itmax=itmax, time_limit=time_limit, linesearch=true, atol=1e-5, rtol=1e-6)
+# gd_stats = gd!(copy(x0), f, fg!, H, max_iter=max_iter, max_time=max_time, linesearch=true, atol=1e-5, rtol=1e-6)
 
 #########
 

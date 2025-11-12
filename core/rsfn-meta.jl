@@ -18,7 +18,7 @@ for size in ["small", "medium", "large", "full"]
                         f_evals=Int[],
                         g_evals=Int[],
                         hvp_evals=Int[],
-                        run_time=Float64[],
+                        runtime=Float64[],
                         f_seq=Vector{Float64}[],
                         g_seq=Vector{Float64}[],
                         r_seq=Vector{Float64}[],
@@ -35,9 +35,9 @@ for size in ["small", "medium", "large", "full"]
             for (j,solver) in enumerate(solvers)
                 row = data[solver][i,:]
 
-                if row[:converged] && row[:run_time] < min_time
+                if row[:converged] && row[:runtime] < min_time
                     best = j
-                    min_time = row[:run_time]
+                    min_time = row[:runtime]
                 elseif best == 0 && row[:relative_error] < min_error
                     best = j
                 end

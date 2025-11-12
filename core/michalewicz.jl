@@ -29,8 +29,8 @@ end
 problems = Dict("Michalewicz (10)"=>Michalewicz(10),
                 "Michalewicz (100)"=>Michalewicz(100))
 
-itmax = 250
-time_limit = Inf
+max_iter = 250
+max_time = Inf
 
 #=
 Benchmark
@@ -42,7 +42,7 @@ stats = Dict(name => DataFrame(label=String[],
                                     f_evals=Int[],
                                     g_evals=Int[],
                                     hvp_evals=Int[],
-                                    run_time=Float64[],
+                                    runtime=Float64[],
                                     f_seq=Vector{Float64}[],
                                     g_seq=Vector{Float64}[],
                                     r_seq=Vector{Float64}[],
@@ -63,7 +63,7 @@ for (name, problem) in problems
         println(labels[key])
         flush(stdout)
 
-        solver_stats = solvers[key](copy(x0), f, AutoEnzyme(), itmax=itmax, time_limit=time_limit)
+        solver_stats = solvers[key](copy(x0), f, AutoEnzyme(), max_iter=max_iter, max_time=max_time)
 
         update_stats!(stats[name], solver_stats, (:label, labels[key]))
     end
@@ -88,14 +88,14 @@ end
 #                             f_evals=Int[],
 #                             g_evals=Int[],
 #                             hvp_evals=Int[],
-#                             run_time=Float64[],
+#                             runtime=Float64[],
 #                             f_seq=Vector{Float64}[],
 #                             g_seq=Vector{Float64}[],
 #                             krylov_iterations=Vector{Float64}[],
 #                             status=String[])
 
 # for r in krylov_orders
-#     solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, krylov_order=r)
+#     solver_stats = solvers[:rsfn_ls](copy(x0), f, max_iter=max_iter, max_time=max_time, krylov_order=r)
 
 #     update_stats!(stats[name], solver_stats, (:label, "r=$r"))
 # end
@@ -119,14 +119,14 @@ end
 #                             f_evals=Int[],
 #                             g_evals=Int[],
 #                             hvp_evals=Int[],
-#                             run_time=Float64[],
+#                             runtime=Float64[],
 #                             f_seq=Vector{Float64}[],
 #                             g_seq=Vector{Float64}[],
 #                             krylov_iterations=Vector{Float64}[],
 #                             status=String[])
 
 # for N in quad_orders
-#     solver_stats = solvers[:rsfn_ls](copy(x0), f, itmax=itmax, time_limit=time_limit, quad_order=N)
+#     solver_stats = solvers[:rsfn_ls](copy(x0), f, max_iter=max_iter, max_time=max_time, quad_order=N)
 
 #     update_stats!(stats[name], solver_stats, (:label, "N=$N"))
 # end
