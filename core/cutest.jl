@@ -9,7 +9,7 @@ include("solvers.jl")
 CUTEst problems
 =#
 
-size = "medium" #small, medium, large, or full
+size = "full" #small, medium, large, or full
 
 problems = readlines("core/data/cutest_$size.dat")
 # problems = CUTEst.select(contype="unc", max_var=30000)
@@ -117,23 +117,28 @@ stats = Dict(name => DataFrame(label=String[],
                                 relative_error=Float64[],
                                 status=String[]) for name in cutest_solvers)
 
-broadcast(name -> finalize(CUTEstModel(name)), problems)
+# broadcast(name -> finalize(CUTEstModel(name)), problems)
 
-addprocs(64; exeflags=["--project", "--heap-size-hint=4G"])
+addprocs(128; exeflags=["--project", "--heap-size-hint=4G"])
+
+@everywhere begin
+    using LinearAlgebra
+    BLAS.set_num_threads(1)
+end
 
 @everywhere using CUTEst, NLPModels
 @everywhere include("solvers.jl")
 @everywhere function evalmodel(problem)
 
     max_iter = typemax(Int)-1
-    max_time = 3600.0
+    max_time = 600.0
 
     nlp = CUTEstModel(problem; decode=false)
 
     x0 = nlp.meta.x0
-    f(x) = obj(nlp, x)
-    fg!(g, x) = objgrad!(nlp, x, g)[1]
-    H(x) = hess_op(nlp, x)
+    f = x -> obj(nlp, x)
+    fg! = (g, x) -> objgrad!(nlp, x, g)[1]
+    H = x -> hess_op(nlp, x)
 
     d = Dict(name=>Stats(typeof(x0[1])) for name in cutest_solvers)
 
@@ -166,7 +171,7 @@ addprocs(64; exeflags=["--project", "--heap-size-hint=4G"])
         d[key] = solver_stats
     end
 
-    finalize(nlp)
+    # finalize(nlp)
 
     return d, problem, min, length(x0)
 end

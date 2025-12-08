@@ -103,7 +103,7 @@ end
 ###############################################################################
 #CUTEst
 
-include("rsfn-meta.jl") #generate meta results
+# include("rsfn-meta.jl") #generate meta results
 
 time_cost(df) = .!df.converged*Inf + df.runtime
 iteration_cost(df) = .!df.converged*Inf + df.iterations
@@ -112,7 +112,7 @@ solution_cost(df) = df.relative_error
 
 costs = Dict("time" => time_cost,
             "iterations" => iteration_cost,
-            "evals" => eval_cost,
+            "evaluations" => eval_cost,
             "solution" => solution_cost)
 
 for size in ["small", "medium", "large", "full"]
@@ -129,9 +129,9 @@ for size in ["small", "medium", "large", "full"]
             open("logs/tables/$(key)-$size.txt", "w") do io show(io, "text/plain", data[key]) end
         end
 
-        # data_ = Dict([Symbol(labels[key]) => data[key] for key in keys(data)])
+        data_ = Dict([Symbol(labels[key]) => data[key] for key in keys(data)])
         # data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_M_adaptive]])
-        data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_M_adaptive, :rsfn_meta]])
+        # data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_M_adaptive, :rsfn_meta]])
 
         for (name, cost_f) in costs
             println("Plotting $name performance profile...")
