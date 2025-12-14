@@ -131,7 +131,7 @@ end
 @everywhere function evalmodel(problem)
 
     max_iter = typemax(Int)-1
-    max_time = 600.0
+    max_time = 3600.0
 
     nlp = CUTEstModel(problem; decode=false)
 
