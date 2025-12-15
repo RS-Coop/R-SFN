@@ -45,7 +45,7 @@ stats = Dict(name => DataFrame(label=String[],
                                     g_seq=Vector{Float64}[],
                                     r_seq=Vector{Float64}[],
                                     λ_seq=Vector{Float64}[],
-                                    krylov_iterations=Vector{Float64}[],
+                                    k_seq=Vector{Int}[],
                                     status=String[]) for (name,_) in problems)
 
 #dimension
@@ -89,7 +89,7 @@ end
 #                             runtime=Float64[],
 #                             f_seq=Vector{Float64}[],
 #                             g_seq=Vector{Float64}[],
-#                             krylov_iterations=Vector{Float64}[],
+#                             k_seq=Vector{Int}[],
 #                             status=String[])
 
 # for r in krylov_orders
@@ -120,7 +120,7 @@ end
 #                             runtime=Float64[],
 #                             f_seq=Vector{Float64}[],
 #                             g_seq=Vector{Float64}[],
-#                             krylov_iterations=Vector{Float64}[])
+#                             k_seq=Vector{Int}[])
 
 # for N in quad_orders
 #     solver_stats = solvers[:rsfn_ls](copy(x0), f, max_iter=max_iter, max_time=max_time, quad_order=N)

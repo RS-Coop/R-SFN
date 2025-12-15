@@ -9,7 +9,7 @@ include("solvers.jl")
 CUTEst problems
 =#
 
-size = "full" #small, medium, large, or full
+size = "small" #small, medium, large, or full
 
 problems = readlines("core/data/cutest_$size.dat")
 # problems = CUTEst.select(contype="unc", max_var=30000)
@@ -40,7 +40,7 @@ stats = Dict(name => DataFrame(label=String[],
                                 g_seq=Vector{Float64}[],
                                 r_seq=Vector{Float64}[],
                                 λ_seq=Vector{Float64}[],
-                                krylov_iterations=Vector{Float64}[],
+                                k_seq=Vector{Int}[],
                                 relative_error=Float64[],
                                 status=String[]) for name in cutest_solvers)
 
@@ -61,15 +61,15 @@ for i in eachindex(problems)
     flush(stdout)
 
     min = Inf
-    stats_temp = Array{Stats}(undef, length(cutest_solvers))
+    stats_temp = Array{QuasiNewtonStats}(undef, length(cutest_solvers))
 
     for (k, key) in enumerate(cutest_solvers)
         println(labels[key])
         flush(stdout)
 
-        solver_stats = Stats(Float64)
+        solver_stats = QuasiNewtonStats{Float64}(true)
 
-        solver_stats = solvers[key](copy(x0), f, fg!, H, max_iter=max_iter, max_time=max_time)
+        solver_stats = solvers[key](copy(x0), f, fg!, H, max_iter=max_iter, max_time=max_time, history=true)
 
         solver_min = solver_stats.f_seq[end]
 
@@ -81,7 +81,7 @@ for i in eachindex(problems)
         solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
         solver_stats.r_seq = [maximum(solver_stats.r_seq; init=0.), mean(solver_stats.r_seq)]
-        solver_stats.krylov_iterations = [mean(solver_stats.krylov_iterations)]
+        solver_stats.k_seq = [Int(ceil(mean(solver_stats.k_seq)))]
 
         stats_temp[k] = solver_stats
     end
@@ -113,7 +113,7 @@ stats = Dict(name => DataFrame(label=String[],
                                 g_seq=Vector{Float64}[],
                                 r_seq=Vector{Float64}[],
                                 λ_seq=Vector{Float64}[],
-                                krylov_iterations=Vector{Float64}[],
+                                k_seq=Vector{Int}[],
                                 relative_error=Float64[],
                                 status=String[]) for name in cutest_solvers)
 
@@ -140,18 +140,18 @@ end
     fg! = (g, x) -> objgrad!(nlp, x, g)[1]
     H = x -> hess_op(nlp, x)
 
-    d = Dict(name=>Stats(typeof(x0[1])) for name in cutest_solvers)
+    d = Dict(name=>QuasiNewtonStats{typeof(x0[1])}(true) for name in cutest_solvers)
 
     min = Inf
 
     for key in cutest_solvers
-        solver_stats = Stats(Float64)
+        solver_stats = QuasiNewtonStats{Float64}
         try
-            solver_stats = solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6)
+            solver_stats = solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
         catch e
             push!(solver_stats.f_seq, f(x0))
             push!(solver_stats.g_seq, Inf)
-            push!(solver_stats.krylov_iterations, 0)
+            push!(solver_stats.k_seq, 0)
             solver_stats.status = sprint(showerror, e)
         end
 
@@ -166,7 +166,7 @@ end
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
         solver_stats.r_seq = [maximum(solver_stats.r_seq; init=0.), mean(solver_stats.r_seq)]
         solver_stats.λ_seq = [maximum(solver_stats.λ_seq; init=0.), mean(solver_stats.λ_seq)]
-        solver_stats.krylov_iterations = [maximum(solver_stats.krylov_iterations; init=0.), mean(solver_stats.krylov_iterations)]
+        solver_stats.k_seq = [maximum(solver_stats.k_seq; init=0), Int(ceil(mean(solver_stats.k_seq)))]
 
         d[key] = solver_stats
     end

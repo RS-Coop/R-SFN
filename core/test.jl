@@ -134,8 +134,8 @@ kplot = plot(xlabel="Iteration",
                 ylabel="Krylov Iterations",
                 legend=false)
 
-plot!(kplot, collect(0:length(arc_stats.krylov_iterations)-1), arc_stats.krylov_iterations, w=3, label="ARC")
-plot!(kplot, collect(0:length(rsfn_stats.krylov_iterations)-1), rsfn_stats.krylov_iterations, w=3, label="R-SFN")
+plot!(kplot, collect(0:length(arc_stats.k_seq)-1), arc_stats.k_seq, w=3, label="ARC")
+plot!(kplot, collect(0:length(rsfn_stats.k_seq)-1), rsfn_stats.k_seq, w=3, label="R-SFN")
 
 #
 rplot = plot(xlabel="Iteration",

@@ -2,10 +2,10 @@ using BenchmarkTools
 using Statistics
 using LinearAlgebra
 using DataFrames
-using QuasiNewton: newton!, arc!, rsfn!, Stats, update!, elapsed, backtrack!, LFASolver, BlockLFASolver, EigenSolver
+using QuasiNewton: newton!, arc!, rsfn!, QuasiNewtonStats, update!, elapsed, backtrack!, LFASolver, BlockLFASolver, EigenSolver
 
-function update_stats!(stats::DataFrame, s::Stats, extras::Tuple{Symbol, Union{String, Int64, Float64}}...)
-    d = Dict(key=>getfield(s, key) for key in fieldnames(typeof(s)))
+function update_stats!(stats::DataFrame, s::QuasiNewtonStats, extras::Tuple{Symbol, Union{String, Int64, Float64}}...)
+    d = Dict(key=>getfield(s, key) for key in fieldnames(typeof(s)) if key != :history)
     
     for extra in extras
         d[extra[1]] = extra[2]
@@ -40,25 +40,25 @@ labels = Dict(:newton => "Newton (Line-search)",
                 
                 :rsfn_meta => "R-SFN (Meta)",)
 
-solvers = Dict(#:newton => (args...;kwargs...) -> newton!(args...; posdef=false, kwargs...),
-                :arc => (args...;kwargs...) -> arc!(args...; kwargs...),
+solvers = Dict(#:newton => (args...; kwargs...) -> newton!(args...; posdef=false, kwargs...),
+                :arc => (args...; kwargs...) -> arc!(args...; kwargs...),
 
-                :sfn_fixed => (args...;kwargs...) -> rsfn!(args...; M=0., adapt=false, levels=1, kwargs...),
-                :sfn_adaptive => (args...;kwargs...) -> rsfn!(args...; M=0., adapt=true, levels=10, kwargs...),
+                :sfn_fixed => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=false, levels=1, kwargs...),
+                :sfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=true, levels=10, kwargs...),
 
-                :rsfn_fixed => (args...;kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, levels=1, kwargs...),
-                :rsfn_adaptive => (args...;kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, levels=10, kwargs...),
-                :rsfn_M_fixed => (args...;kwargs...) -> rsfn!(args...; M=NaN, adapt=false, levels=1, kwargs...),
-                :rsfn_M_adaptive => (args...;kwargs...) -> rsfn!(args...; M=NaN, adapt=true, levels=10, kwargs...),
+                :rsfn_fixed => (args...; kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, levels=1, kwargs...),
+                :rsfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, levels=10, kwargs...),
+                :rsfn_M_fixed => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=false, levels=1, kwargs...),
+                :rsfn_M_adaptive => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, levels=10, kwargs...),
 
-                :rsfn_fixed_backtrack => (args...;kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, levels=1, linesearch=backtrack!, kwargs...),
-                :rsfn_adaptive_backtrack => (args...;kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, levels=10, linesearch=backtrack!, kwargs...),
-                :rsfn_M_fixed_backtrack => (args...;kwargs...) -> rsfn!(args...; M=NaN, adapt=false, levels=1, linesearch=backtrack!, kwargs...),
-                :rsfn_M_adaptive_backtrack => (args...;kwargs...) -> rsfn!(args...; M=NaN, adapt=true, levels=10, linesearch=backtrack!, kwargs...),
+                :rsfn_fixed_backtrack => (args...; kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, levels=1, linesearch=backtrack!, kwargs...),
+                :rsfn_adaptive_backtrack => (args...; kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, levels=10, linesearch=backtrack!, kwargs...),
+                :rsfn_M_fixed_backtrack => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=false, levels=1, linesearch=backtrack!, kwargs...),
+                :rsfn_M_adaptive_backtrack => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, levels=10, linesearch=backtrack!, kwargs...),
                 
-                :rsfn_block1_lfa => (args...;kwargs...) -> rsfn!(args...; solver=BlockLFASolver, M=1e-8, block_size=1, kwargs...),
-                :rsfn_block2_lfa => (args...;kwargs...) -> rsfn!(args...; solver=BlockLFASolver, M=1e-8, block_size=2, kwargs...),
-                :rsfn_block5_lfa => (args...;kwargs...) -> rsfn!(args...; solver=BlockLFASolver, M=1e-8, block_size=5, kwargs...))
+                :rsfn_block1_lfa => (args...; kwargs...) -> rsfn!(args...; solver=BlockLFASolver, M=1e-8, block_size=1, kwargs...),
+                :rsfn_block2_lfa => (args...; kwargs...) -> rsfn!(args...; solver=BlockLFASolver, M=1e-8, block_size=2, kwargs...),
+                :rsfn_block5_lfa => (args...; kwargs...) -> rsfn!(args...; solver=BlockLFASolver, M=1e-8, block_size=5, kwargs...))
 
 rosenbrock_solvers = [:newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive, :rsfn_M_fixed, :rsfn_M_adaptive]
 michalewicz_solvers = [:newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive, :rsfn_M_fixed, :rsfn_M_adaptive]
