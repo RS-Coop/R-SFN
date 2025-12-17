@@ -34,7 +34,7 @@ include("solvers.jl")
 # prob = "INDEFM" #convergence issue
 # prob = "INDEF"
 # prob = "CURLY10" #convergence issue
-prob = "GENHUMPS"
+# prob = "GENHUMPS"
 # prob = "NONMSQRT"
 
 # prob = "SPMSRTLS" #Why does this work with 80, but not larger
@@ -50,7 +50,9 @@ prob = "GENHUMPS"
 # prob = "SPMSRTLS"
 # prob = "LIARWHD"
 
-# prob = "MUONSINELS"
+# prob = "DMN15333LS"
+
+prob = "ARGTRIGLS"
 
 #########
 
@@ -88,17 +90,18 @@ x = copy(x0)
 # x_rsfn_k = copy(x0)
 # x_gd = copy(x0)
 
-itmax = typemax(Int)
-time_limit = 60.
+# max_iter = typemax(Int)
+max_iter = 100
+max_time = 100.
 
 println("Running ARC...")
-arc_stats = arc!(copy(x0), f, fg!, H, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6)
+arc_stats = arc!(copy(x0), f, fg!, H, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 show(arc_stats)
 
 println()
 
 println("Running RSFN...")
-rsfn_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., adapt=true, M=NaN, depth=10, atol=1e-5, rtol=1e-6)
+rsfn_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., adapt=true, M=NaN, levels=1, atol=1e-5, rtol=1e-6, history=true)
 # rsfn_stats = newton!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time,posdef=false,atol=1e-5, rtol=1e-6)
 show(rsfn_stats)
 

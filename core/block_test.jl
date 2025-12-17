@@ -7,7 +7,7 @@ include("solvers.jl")
 """
 "Good" Problems
 """
-prob = "CYCLOOCFLS"
+# prob = "CYCLOOCFLS"
 # prob = "STRATEC"
 # prob = "LRCOVTYPE"
 # prob = "DIAMON2DLS"
@@ -21,7 +21,7 @@ Other problems
 # prob = "DIXMAANN"
 # prob = "FBRAIN3LS"
 
-# prob = "KOWOSB"
+prob = "DMN15333LS"
 
 #########
 
@@ -41,13 +41,13 @@ max_iter = 100
 max_time = 30.
 
 println("Running Block LFA 1...")
-block_lfa_1 = rsfn!(copy(x0), f, fg!, H; solver=BlockLFASolver, max_iter=max_iter, max_time=max_time, η=1., M=1e-8, depth=2*Int(ceil(log2(length(x0)))), block_size=1, atol=1e-5, rtol=1e-6)
+block_lfa_1 = rsfn!(copy(x0), f, fg!, H; solver=BlockLFASolver, max_iter=max_iter, max_time=max_time, η=1., M=1e-8, depth=100, block_size=1, atol=1e-5, rtol=1e-6, history=true)
 show(block_lfa_1)
 
 println()
 
 println("Running Block LFA 2...")
-block_lfa_2 = rsfn!(copy(x0), f, fg!, H; solver=BlockLFASolver, max_iter=max_iter, max_time=max_time, η=1., M=1e-8, depth=Int(ceil(log2(length(x0)))), block_size=2, atol=1e-5, rtol=1e-6)
+block_lfa_2 = rsfn!(copy(x0), f, fg!, H; solver=BlockLFASolver, max_iter=max_iter, max_time=max_time, η=1., M=1e-8, depth=100, block_size=2, atol=1e-5, rtol=1e-6, history=true)
 show(block_lfa_2)
 
 # println()
