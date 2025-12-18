@@ -75,9 +75,19 @@ cutest_solvers = [:arc,
                     :rsfn_fixed,
                     :rsfn_adaptive,
                     :rsfn_M_fixed,
-                    :rsfn_M_adaptive,
+                    :rsfn_M_adaptive]
 
-                    :rsfn_fixed_backtrack,
-                    :rsfn_adaptive_backtrack,
-                    :rsfn_M_fixed_backtrack,
-                    :rsfn_M_adaptive_backtrack]
+# cutest_solvers = [:arc,
+
+#                     :sfn_fixed,
+#                     :sfn_adaptive,
+
+#                     :rsfn_fixed,
+#                     :rsfn_adaptive,
+#                     :rsfn_M_fixed,
+#                     :rsfn_M_adaptive,
+
+#                     :rsfn_fixed_backtrack,
+#                     :rsfn_adaptive_backtrack,
+#                     :rsfn_M_fixed_backtrack,
+#                     :rsfn_M_adaptive_backtrack]
