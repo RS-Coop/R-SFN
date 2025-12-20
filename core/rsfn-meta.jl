@@ -1,7 +1,6 @@
 using DataFrames
 using SolverBenchmark: load_stats, save_stats
 
-# solvers = [:sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive, :rsfn_M_fixed, :rsfn_M_adaptive, :rsfn_fixed_backtrack, :rsfn_adaptive_backtrack, :rsfn_M_fixed_backtrack, :rsfn_M_adaptive_backtrack]
 include("solvers.jl")
 
 for size in ["small", "medium", "large", "full"]
@@ -34,13 +33,15 @@ for size in ["small", "medium", "large", "full"]
             min_error = Inf
 
             for (j,solver) in enumerate(cutest_solvers)
-                row = data[solver][i,:]
+                if solver != :arc
+                    row = data[solver][i,:]
 
-                if row[:converged] && row[:runtime] < min_time
-                    best = j
-                    min_time = row[:runtime]
-                elseif best == 0 && row[:relative_error] < min_error
-                    best = j
+                    if row[:converged] && row[:runtime] < min_time
+                        best = j
+                        min_time = row[:runtime]
+                    elseif best == 0 && row[:relative_error] < min_error
+                        best = j
+                    end
                 end
             end
 
