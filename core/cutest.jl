@@ -81,7 +81,7 @@ for i in eachindex(problems)
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
         solver_stats.r_seq = [maximum_or_missing(solver_stats.r_seq), mean_or_missing(solver_stats.r_seq)]
         solver_stats.λ_seq = [maximum_or_missing(solver_stats.λ_seq), mean_or_missing(solver_stats.λ_seq)]
-        solver_stats.k_seq = [maximum_or_missing(solver_stats.k_seq), mean_or_missing(solver_stats.k_seq)]
+        solver_stats.k_seq = [maximum_or_missing(solver_stats.k_seq), let v = mean_or_missing(solver_stats.k_seq); ismissing(v) ? missing : Int(ceil(v)) end]
 
         stats_temp[k] = solver_stats
     end
@@ -165,7 +165,7 @@ end
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
         solver_stats.r_seq = [maximum_or_missing(solver_stats.r_seq), mean_or_missing(solver_stats.r_seq)]
         solver_stats.λ_seq = [maximum_or_missing(solver_stats.λ_seq), mean_or_missing(solver_stats.λ_seq)]
-        solver_stats.k_seq = [maximum_or_missing(solver_stats.k_seq), mean_or_missing(solver_stats.k_seq)]
+        solver_stats.k_seq = [maximum_or_missing(solver_stats.k_seq), let v = mean_or_missing(solver_stats.k_seq); ismissing(v) ? missing : Int(ceil(v)) end]
 
         d[key] = solver_stats
     end
