@@ -81,7 +81,8 @@ for i in eachindex(problems)
         solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
         solver_stats.r_seq = [maximum(solver_stats.r_seq; init=0.), mean(solver_stats.r_seq)]
-        solver_stats.k_seq = [Int(ceil(mean(solver_stats.k_seq)))]
+        solver_stats.λ_seq = [maximum(solver_stats.λ_seq; init=0.), mean(solver_stats.λ_seq)]
+        solver_stats.k_seq = [maximum(solver_stats.k_seq; init=0), Int(ceil(mean(solver_stats.k_seq)))]
 
         stats_temp[k] = solver_stats
     end
@@ -151,6 +152,8 @@ end
         catch e
             push!(solver_stats.f_seq, f(x0))
             push!(solver_stats.g_seq, Inf)
+            push!(solver_stats.r_seq, 0.)
+            push!(solver_stats.λ_seq, 0.)
             push!(solver_stats.k_seq, 0)
             solver_stats.status = sprint(showerror, e)
         end
