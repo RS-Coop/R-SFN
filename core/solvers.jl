@@ -4,7 +4,7 @@ using LinearAlgebra
 using DataFrames
 using QuasiNewton: newton!, arc!, rsfn!, QuasiNewtonStats, update!, elapsed, backtrack!, LFASolver, BlockLFASolver, EigenSolver
 
-maximum_or_missing(itr) = isempty(itr) ? missing : mean(itr)
+maximum_or_missing(itr) = isempty(itr) ? missing : maximum(itr)
 mean_or_missing(itr) = isempty(itr) ? missing : mean(itr)
 
 function update_stats!(stats::DataFrame, s::QuasiNewtonStats, extras::Tuple{Symbol, Union{String, Int64, Float64}}...)
