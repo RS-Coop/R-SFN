@@ -17,6 +17,9 @@ problems = readlines("core/data/cutest_$size.dat")
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
 
+maximum_or_missing(itr) = isempty(itr) ? missing : mean(itr)
+mean_or_missing(itr) = isempty(itr) ? missing : mean(itr)
+
 #=
 Benchmark
 =#
@@ -38,9 +41,9 @@ stats = Dict(name => DataFrame(label=String[],
                                 runtime=Float64[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
-                                r_seq=Vector{Float64}[],
-                                λ_seq=Vector{Float64}[],
-                                k_seq=Vector{Int}[],
+                                r_seq = Vector{Union{Float64,Missing}}[],
+                                λ_seq = Vector{Union{Float64,Missing}}[],
+                                k_seq = Vector{Union{Int,Missing}}[],
                                 relative_error=Float64[],
                                 status=String[]) for name in cutest_solvers)
 
@@ -80,9 +83,9 @@ for i in eachindex(problems)
         #remove some info
         solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
-        solver_stats.r_seq = [maximum(solver_stats.r_seq; init=0.), mean(solver_stats.r_seq)]
-        solver_stats.λ_seq = [maximum(solver_stats.λ_seq; init=0.), mean(solver_stats.λ_seq)]
-        solver_stats.k_seq = [maximum(solver_stats.k_seq; init=0), Int(ceil(mean(solver_stats.k_seq)))]
+        solver_stats.r_seq = [maximum_or_missing(solver_stats.r_seq), mean_or_missing(solver_stats.r_seq)]
+        solver_stats.λ_seq = [maximum_or_missing(solver_stats.λ_seq), mean_or_missing(solver_stats.λ_seq)]
+        solver_stats.k_seq = [maximum_or_missing(solver_stats.k_seq), mean_or_missing(solver_stats.k_seq)]
 
         stats_temp[k] = solver_stats
     end
@@ -112,9 +115,9 @@ stats = Dict(name => DataFrame(label=String[],
                                 runtime=Float64[],
                                 f_seq=Vector{Float64}[],
                                 g_seq=Vector{Float64}[],
-                                r_seq=Vector{Float64}[],
-                                λ_seq=Vector{Float64}[],
-                                k_seq=Vector{Int}[],
+                                r_seq = Vector{Union{Float64,Missing}}[],
+                                λ_seq = Vector{Union{Float64,Missing}}[],
+                                k_seq = Vector{Union{Int,Missing}}[],
                                 relative_error=Float64[],
                                 status=String[]) for name in cutest_solvers)
 
@@ -152,9 +155,6 @@ end
         catch e
             push!(solver_stats.f_seq, f(x0))
             push!(solver_stats.g_seq, Inf)
-            push!(solver_stats.r_seq, 0.)
-            push!(solver_stats.λ_seq, 0.)
-            push!(solver_stats.k_seq, 0)
             solver_stats.status = sprint(showerror, e)
         end
 
@@ -167,9 +167,9 @@ end
         #remove some info
         solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
         solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
-        solver_stats.r_seq = [maximum(solver_stats.r_seq; init=0.), mean(solver_stats.r_seq)]
-        solver_stats.λ_seq = [maximum(solver_stats.λ_seq; init=0.), mean(solver_stats.λ_seq)]
-        solver_stats.k_seq = [maximum(solver_stats.k_seq; init=0), Int(ceil(mean(solver_stats.k_seq)))]
+        solver_stats.r_seq = [maximum_or_missing(solver_stats.r_seq), mean_or_missing(solver_stats.r_seq)]
+        solver_stats.λ_seq = [maximum_or_missing(solver_stats.λ_seq), mean_or_missing(solver_stats.λ_seq)]
+        solver_stats.k_seq = [maximum_or_missing(solver_stats.k_seq), mean_or_missing(solver_stats.k_seq)]
 
         d[key] = solver_stats
     end
