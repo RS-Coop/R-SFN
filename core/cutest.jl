@@ -1,7 +1,6 @@
 using CUTEst, NLPModels
 using SolverBenchmark: save_stats
 using Distributed
-using Statistics: mean
 
 include("solvers.jl")
 
@@ -16,9 +15,6 @@ problems = readlines("core/data/cutest_$size.dat")
 
 println("Running $(length(problems)) CUTEst problems...")
 flush(stdout)
-
-maximum_or_missing(itr) = isempty(itr) ? missing : mean(itr)
-mean_or_missing(itr) = isempty(itr) ? missing : mean(itr)
 
 #=
 Benchmark

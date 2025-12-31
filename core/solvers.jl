@@ -4,6 +4,9 @@ using LinearAlgebra
 using DataFrames
 using QuasiNewton: newton!, arc!, rsfn!, QuasiNewtonStats, update!, elapsed, backtrack!, LFASolver, BlockLFASolver, EigenSolver
 
+maximum_or_missing(itr) = isempty(itr) ? missing : mean(itr)
+mean_or_missing(itr) = isempty(itr) ? missing : mean(itr)
+
 function update_stats!(stats::DataFrame, s::QuasiNewtonStats, extras::Tuple{Symbol, Union{String, Int64, Float64}}...)
     d = Dict(key=>getfield(s, key) for key in fieldnames(typeof(s)) if key != :history)
     
