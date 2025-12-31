@@ -44,17 +44,17 @@ solvers = Dict(#:newton => (args...; kwargs...) -> newton!(args...; posdef=false
                 :arc => (args...; kwargs...) -> arc!(args...; kwargs...),
 
                 :sfn_fixed => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=false, levels=1, kwargs...),
-                :sfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=true, levels=10, kwargs...),
+                :sfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=true, levels=1, kwargs...),
 
                 :rsfn_fixed => (args...; kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, levels=1, kwargs...),
-                :rsfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, levels=10, kwargs...),
+                :rsfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, levels=1, kwargs...),
                 :rsfn_M_fixed => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=false, levels=1, kwargs...),
-                :rsfn_M_adaptive => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, levels=10, kwargs...),
+                :rsfn_M_adaptive => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, levels=1, kwargs...),
 
                 :rsfn_fixed_backtrack => (args...; kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, levels=1, linesearch=backtrack!, kwargs...),
-                :rsfn_adaptive_backtrack => (args...; kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, levels=10, linesearch=backtrack!, kwargs...),
+                :rsfn_adaptive_backtrack => (args...; kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, levels=1, linesearch=backtrack!, kwargs...),
                 :rsfn_M_fixed_backtrack => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=false, levels=1, linesearch=backtrack!, kwargs...),
-                :rsfn_M_adaptive_backtrack => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, levels=10, linesearch=backtrack!, kwargs...),
+                :rsfn_M_adaptive_backtrack => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, levels=1, linesearch=backtrack!, kwargs...),
                 
                 :rsfn_block1_lfa => (args...; kwargs...) -> rsfn!(args...; solver=BlockLFASolver, M=1e-8, block_size=1, kwargs...),
                 :rsfn_block2_lfa => (args...; kwargs...) -> rsfn!(args...; solver=BlockLFASolver, M=1e-8, block_size=2, kwargs...),

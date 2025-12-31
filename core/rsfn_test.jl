@@ -1,0 +1,88 @@
+using CUTEst, NLPModels, Plots
+
+include("solvers.jl")
+
+#########
+
+prob = "SCHMVETT"
+
+#########
+
+nlp = CUTEstModel(prob)
+
+x0 = nlp.meta.x0
+f(x) = obj(nlp, x)
+fg!(g, x) = objgrad!(nlp, x, g)[1]
+H(x) = hess_op(nlp, x)
+
+println("Dimension: ", length(x0))
+
+#########
+
+x = copy(x0)
+max_iter = 100
+max_time = 100.
+
+println("Running RSFN-Other...")
+rsfn_1_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=0.0, adapt=false, levels=1, atol=1e-5, rtol=1e-6, history=true)
+show(rsfn_1_stats)
+
+println()
+
+println("Running RSFN-M-Adaptive...")
+rsfn_2_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, levels=1, atol=1e-5, rtol=1e-6, history=true)
+show(rsfn_2_stats)
+
+#########
+
+finalize(nlp)
+
+#########
+
+fplot = plot(xlabel="Iteration",
+                ylabel="Function Value",
+                yaxis=:log,
+                legend=false)
+
+m = minimum([rsfn_1_stats.f_seq[end], rsfn_2_stats.f_seq[end]]) - 1e-8
+
+plot!(fplot, collect(0:length(rsfn_1_stats.f_seq)-1), rsfn_1_stats.f_seq.-m, w=3, label="RSFN-Other")
+plot!(fplot, collect(0:length(rsfn_2_stats.f_seq)-1), rsfn_2_stats.f_seq.-m, w=3, label="RSFN-M-Adaptive")
+
+#
+gplot= plot(xlabel="Iteration",
+                ylabel="Gradient Norm",
+                yaxis=:log,
+                legend=false)
+
+plot!(gplot, collect(0:length(rsfn_1_stats.g_seq)-1), rsfn_1_stats.g_seq, w=3, label="RSFN-Other")
+plot!(gplot, collect(0:length(rsfn_2_stats.g_seq)-1), rsfn_2_stats.g_seq, w=3, label="RSFN-M-Adaptive")
+
+#
+kplot = plot(xlabel="Iteration",
+                ylabel="Krylov Iterations",
+                legend=false)
+
+plot!(kplot, collect(0:length(rsfn_1_stats.k_seq)-1), rsfn_1_stats.k_seq, w=3, label="RSFN-Other")
+plot!(kplot, collect(0:length(rsfn_2_stats.k_seq)-1), rsfn_2_stats.k_seq, w=3, label="RSFN-M-Adaptive")
+
+#
+rplot = plot(xlabel="Iteration",
+                ylabel="Residual Norm",
+                yaxis=:log,
+                legend=false)
+
+plot!(rplot, collect(0:length(rsfn_1_stats.r_seq)-1), rsfn_1_stats.r_seq, w=3, label="RSFN-Other")
+plot!(rplot, collect(0:length(rsfn_2_stats.r_seq)-1), rsfn_2_stats.r_seq, w=3, label="RSFN-M-Adaptive")
+
+#
+lplot = plot(xlabel="Iteration",
+                ylabel="Regularization",
+                yaxis=:log,
+                legend=true)
+
+plot!(lplot, collect(0:length(rsfn_1_stats.λ_seq)-1), rsfn_1_stats.λ_seq, w=3, label="RSFN-Other")
+plot!(lplot, collect(0:length(rsfn_2_stats.λ_seq)-1), rsfn_2_stats.λ_seq, w=3, label="RSFN-M-Adaptive")
+
+plot(fplot, gplot, kplot, rplot, lplot)
+savefig("logs/figures/$(prob).pdf")

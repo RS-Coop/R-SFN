@@ -145,7 +145,7 @@ end
     min = Inf
 
     for key in cutest_solvers
-        solver_stats = QuasiNewtonStats{Float64}
+        solver_stats = QuasiNewtonStats{Float64}(true)
         try
             solver_stats = solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
         catch e
@@ -171,7 +171,7 @@ end
         d[key] = solver_stats
     end
 
-    # finalize(nlp)
+    finalize(nlp)
 
     return d, problem, min, length(x0)
 end
