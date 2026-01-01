@@ -4,7 +4,7 @@ using DataFrames
 using BenchmarkTools
 using Statistics
 
-using QuasiNewton: newton!, arc!, rsfn!, update!, elapsed, backtrack!
+using QuasiNewton: QuasiNewtonStats, newton!, arc!, rsfn!, update!, elapsed
 
 #=
 Solvers
@@ -18,7 +18,7 @@ labels = Dict(:newton => "Newton (Line-search)",
 
                 :rsfn_fixed => "R-SFN (Fixed Depth)",
                 :rsfn_adaptive => "R-SFN (Adaptive Depth)",
-                
+
                 :rsfn_M_fixed => "R-SFN M (Fixed Depth)",
                 :rsfn_M_adaptive => "R-SFN M (Adaptive Depth)",
             

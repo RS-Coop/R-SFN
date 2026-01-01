@@ -2,15 +2,13 @@ using Distributed
 using CUTEst, NLPModels
 using SolverBenchmark: save_stats
 
-using QuasiNewton: QuasiNewtonStats
-
 include("solvers.jl")
 
 #=
 CUTEst problems
 =#
 size = "full" #small, medium, large, or full
-mode = :serial #serial or parallel
+mode = :parallel #serial or parallel
 
 problems = readlines("core/data/cutest_$size.dat")
 
