@@ -4,38 +4,44 @@ include("solvers.jl")
 
 #########
 
+# prob = "VAREIGVL"
+# prob = "LIARWHD"
 prob = "SCHMVETT"
+# prob = "CERI651BLS"
 
 #########
 
-nlp = CUTEstModel(prob)
-
-x0 = nlp.meta.x0
-f(x) = obj(nlp, x)
-fg!(g, x) = objgrad!(nlp, x, g)[1]
-H(x) = hess_op(nlp, x)
-
-println("Dimension: ", length(x0))
+function make_model(prob)
+    nlp = CUTEstModel(prob)
+    x0 = nlp.meta.x0
+    f(x) = obj(nlp, x)
+    fg!(g, x) = objgrad!(nlp, x, g)[1]
+    H(x) = hess_op(nlp, x)
+    return nlp, x0, f, fg!, H
+end
 
 #########
 
-x = copy(x0)
 max_iter = 100
 max_time = 100.
 
 println("Running RSFN-Other...")
-rsfn_1_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=0.0, adapt=false, levels=1, atol=1e-5, rtol=1e-6, history=true)
+
+nlp, x0, f, fg!, H = make_model(prob)
+rsfn_1_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=0.0, adapt=true, levels=1, atol=1e-5, rtol=1e-6, history=true)
+finalize(nlp)
+
 show(rsfn_1_stats)
 
 println()
 
 println("Running RSFN-M-Adaptive...")
+
+nlp, x0, f, fg!, H = make_model(prob)
 rsfn_2_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, levels=1, atol=1e-5, rtol=1e-6, history=true)
-show(rsfn_2_stats)
-
-#########
-
 finalize(nlp)
+
+show(rsfn_2_stats)
 
 #########
 
@@ -81,8 +87,8 @@ lplot = plot(xlabel="Iteration",
                 yaxis=:log,
                 legend=true)
 
-plot!(lplot, collect(0:length(rsfn_1_stats.λ_seq)-1), rsfn_1_stats.λ_seq, w=3, label="RSFN-Other")
-plot!(lplot, collect(0:length(rsfn_2_stats.λ_seq)-1), rsfn_2_stats.λ_seq, w=3, label="RSFN-M-Adaptive")
+plot!(lplot, collect(0:length(rsfn_1_stats.λ_seq)-1), rsfn_1_stats.λ_seq .+ 1e-8, w=3, label="RSFN-Other")
+plot!(lplot, collect(0:length(rsfn_2_stats.λ_seq)-1), rsfn_2_stats.λ_seq .+ 1e-8, w=3, label="RSFN-M-Adaptive")
 
 plot(fplot, gplot, kplot, rplot, lplot)
 savefig("logs/figures/$(prob).pdf")

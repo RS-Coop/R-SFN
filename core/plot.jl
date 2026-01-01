@@ -1,3 +1,5 @@
+using Printf
+
 using Plots
 using JLD2: load
 using SolverBenchmark: load_stats, profile_solvers, performance_profile
@@ -87,12 +89,23 @@ for size in ["small", "medium", "large", "full"]
         for key in keys(data)
             println("$key: $(sum(data[key].converged))/$(length(data[key].converged)) total converged")
 
-            open("logs/tables/$(key)-$size.txt", "w") do io show(io, "text/plain", data[key]) end
+            df = deepcopy(data[key])
+
+            for col in names(df)
+                df[!, col] = [isa(x, AbstractVector) ?
+                    "Max: $(x[1] === missing ? "missing" : @sprintf("%.3e", x[1])), Avg: $(x[2] === missing ? "missing" : @sprintf("%.3e", x[2]))" : x
+                    for x in df[!, col]]
+            end
+
+            # Write to file
+            open("logs/tables/$(key)-$size.txt", "w") do io
+                show(io, "text/plain", df)
+            end
         end
 
         # data_ = Dict([Symbol(labels[key]) => data[key] for key in keys(data)])
-        # data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_M_adaptive]])
-        data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_M_adaptive, :rsfn_meta]])
+        # data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_, :rsfn_M_adaptive]])
+        data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_M_adaptive]])
 
         for (name, cost_f) in costs
             println("Plotting $name performance profile...")
