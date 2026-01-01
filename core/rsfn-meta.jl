@@ -11,21 +11,7 @@ for size in ["small", "medium", "large", "full"]
 
         data = load_stats(file)
 
-        df = DataFrame(label=String[],
-                        dim=Int[],
-                        converged=Bool[],
-                        iterations=Int[],
-                        f_evals=Int[],
-                        g_evals=Int[],
-                        hvp_evals=Int[],
-                        runtime=Float64[],
-                        f_seq=Vector{Float64}[],
-                        g_seq=Vector{Float64}[],
-                        r_seq=Vector{Float64}[],
-                        λ_seq=Vector{Float64}[],
-                        krylov_iterations=Vector{Float64}[],
-                        relative_error=Float64[],
-                        status=String[])
+        df = make_df()
 
         for i=1:nrow(data[cutest_solvers[1]])
             best = 0
@@ -49,8 +35,6 @@ for size in ["small", "medium", "large", "full"]
             df[i,:status] = String(cutest_solvers[best])
 
         end
-
-        # show(df)
 
         data[:rsfn_meta] = df
 

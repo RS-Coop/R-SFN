@@ -1,48 +1,9 @@
 using Plots
-# using BenchmarkProfiles: profile_solvers, PlotsBackend
 using JLD2: load
 using SolverBenchmark: load_stats, profile_solvers, performance_profile
 using DataFrames
 
 include("solvers.jl")
-
-###############################################################################
-#Logistic regression
-
-# try
-#     data = load("logs/data/efficiency_data.jld2")
-
-#     labels = data["labels"]
-#     features = data["features"]
-#     t_arr = data["time"]
-#     m_arr = data["memory"]
-
-#     ticks = [10^i for i=0:5]
-
-#     #Plot time
-#     plot(features, t_arr,
-#         xlabel="Problem Dimension",
-#         ylabel="Execution Time (ms)",
-#         w=3,
-#         label=reshape(labels, 1, size(labels,1)),
-#         legend=:bottomright,
-#         yaxis=:log,
-#         yticks=ticks)
-#     savefig("logs/figures/newton-variants-time.pdf")
-
-#     #Plot memory
-#     plot(features, m_arr,
-#         xlabel="Problem Dimension",
-#         ylabel="Memory Usage (MiB)",
-#         w=3,
-#         label=reshape(labels, 1, size(labels,1)),
-#         legend=:bottomright,
-#         yaxis=:log,
-#         yticks=ticks)
-#     savefig("logs/figures/newton-variants-memory.pdf")
-# catch e
-#     println("Skipping efficiency plot...")
-# end
 
 ###############################################################################
 #Rosenbrock
@@ -68,8 +29,8 @@ if isfile("logs/data/rosenbrock.jld2")
 
     end
 
-else  println("Skipping Rosenbrock plots...")
-
+else
+    println("Skipping Rosenbrock plots...")
 end
 
 ###############################################################################
@@ -96,8 +57,8 @@ if isfile("logs/data/michalewicz.jld2")
 
     end
 
-else  println("Skipping Michalewicz plots...")
-
+else
+    println("Skipping Michalewicz plots...")
 end
 
 ###############################################################################
