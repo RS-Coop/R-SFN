@@ -1,14 +1,19 @@
 using Distributed
-using CUTEst, NLPModels
 using SolverBenchmark: save_stats
 
-include("solvers.jl")
+@everywhere begin
+    using CUTEst, NLPModels
+    using LinearAlgebra
+    BLAS.set_num_threads(1)
 
-#=
-CUTEst problems
-=#
+    include("solvers.jl")
+
+    const max_iter = typemax(Int) - 1
+    const max_time = 3600
+end
+
+# CUTEst problems
 size = "full" #small, medium, large, or full
-mode = :parallel #serial or parallel
 
 problems = readlines("core/data/cutest_$size.dat")
 
@@ -18,134 +23,65 @@ flush(stdout)
 
 stats = Dict(name => make_df() for name in cutest_solvers)
 
-max_iter = typemax(Int)-1
-max_time = 3600
+# Parallel evaluation
+@everywhere function evalmodel(problem)
 
-#=
-Serial
-=#
-if mode == :serial
-    for i in eachindex(problems)
-        println("Starting on problem $i: $(problems[i])...")
+    nlp = CUTEstModel(problem; decode=false)
 
-        nlp = CUTEstModel(problems[i])
+    x0 = nlp.meta.x0
+    f = x -> obj(nlp, x)
+    fg! = (g, x) -> objgrad!(nlp, x, g)[1]
+    H = x -> hess_op(nlp, x)
 
-        x0 = nlp.meta.x0
-        f(x) = obj(nlp, x)
-        fg!(g, x) = objgrad!(nlp, x, g)[1]
-        H(x) = hess_op(nlp, x)
+    d = Dict{Symbol, QuasiNewtonStats{typeof(x0[1])}}()
 
-        dim = length(x0)
+    min_val = Inf
 
-        println("Problem dimension: $dim")
+    for key in cutest_solvers
+        solver_stats = QuasiNewtonStats{typeof(x0[1])}(true)
 
-        flush(stdout)
-
-        min_val = Inf
-        stats_temp = Array{QuasiNewtonStats{Float64}}(undef, length(cutest_solvers))
-
-        for (k, key) in enumerate(cutest_solvers)
-            println(labels[key])
-            flush(stdout)
-
-            solver_stats = solvers[key](copy(x0), f, fg!, H, max_iter=max_iter, max_time=max_time, history=true)
-
-            solver_min = solver_stats.f_seq[end]
-
-            if solver_min < min_val
-                min_val = solver_min
-            end
-
-            #remove some info
-            solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
-            solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
-            solver_stats.r_seq = [maximum_or_missing(solver_stats.r_seq), mean_or_missing(solver_stats.r_seq)]
-            solver_stats.λ_seq = [maximum_or_missing(solver_stats.λ_seq), mean_or_missing(solver_stats.λ_seq)]
-            solver_stats.k_seq = [maximum_or_missing(solver_stats.k_seq), let v = mean_or_missing(solver_stats.k_seq); ismissing(v) ? missing : ceil(Int, v) end]
-
-            stats_temp[k] = solver_stats
+        try
+            solver_stats = solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+        catch e
+            push!(solver_stats.f_seq, f(x0))
+            push!(solver_stats.g_seq, Inf)
+            solver_stats.status = sprint(showerror, e)
         end
 
-        for (k, key) in enumerate(cutest_solvers)
-            solver_min = stats_temp[k].f_seq[end]
+        solver_min = solver_stats.f_seq[end]
 
-            re = abs(solver_min-min_val)/min_val
+        min_val = min(min_val, solver_min)
 
-            update_stats!(stats[key], stats_temp[k], (:label, problems[i]), (:relative_error, re), (:dim, dim))
-        end
+        #remove some info
+        solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
+        solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
+        solver_stats.r_seq = [maximum_or_missing(solver_stats.r_seq), mean_or_missing(solver_stats.r_seq)]
+        solver_stats.λ_seq = [maximum_or_missing(solver_stats.λ_seq), mean_or_missing(solver_stats.λ_seq)]
+        solver_stats.k_seq = [maximum_or_missing(solver_stats.k_seq), let v = mean_or_missing(solver_stats.k_seq); ismissing(v) ? missing : ceil(Int, v) end]
 
-        finalize(nlp)
-    end
-#=
-Parallel
-=#
-elseif mode == :parallel
-
-    @everywhere begin
-        using LinearAlgebra
-        BLAS.set_num_threads(1)
+        d[key] = solver_stats
     end
 
-    @everywhere using CUTEst, NLPModels
-    @everywhere include("solvers.jl")
-    @everywhere function evalmodel(problem)
+    finalize(nlp)
 
-        nlp = CUTEstModel(problem; decode=false)
+    return d, problem, min_val, length(x0)
+end
 
-        x0 = nlp.meta.x0
-        f = x -> obj(nlp, x)
-        fg! = (g, x) -> objgrad!(nlp, x, g)[1]
-        H = x -> hess_op(nlp, x)
+# Execute in parallel
+prob_stats = pmap(evalmodel, problems; batch_size=1)
 
-        d = Dict{Symbol, QuasiNewtonStats{typeof(x0[1])}}()
+# Update stats
+for (d, name, min_val, dim) in prob_stats
 
-        min_val = Inf
+    for (solver, solver_stats) in d
 
-        for key in cutest_solvers
-            solver_stats = QuasiNewtonStats{typeof(x0[1])}(true)
+        solver_min = solver_stats.f_seq[end]
+        re = abs(solver_min-min_val)/min_val
 
-            try
-                solver_stats = solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
-            catch e
-                push!(solver_stats.f_seq, f(x0))
-                push!(solver_stats.g_seq, Inf)
-                solver_stats.status = sprint(showerror, e)
-            end
+        update_stats!(stats[solver], solver_stats, (:label, name), (:relative_error, re), (:dim, dim))
 
-            solver_min = solver_stats.f_seq[end]
-
-            if solver_min < min_val
-                min_val = solver_min
-            end
-
-            #remove some info
-            solver_stats.f_seq = [solver_stats.f_seq[1], solver_min]
-            solver_stats.g_seq = [solver_stats.g_seq[1], solver_stats.g_seq[end]]
-            solver_stats.r_seq = [maximum_or_missing(solver_stats.r_seq), mean_or_missing(solver_stats.r_seq)]
-            solver_stats.λ_seq = [maximum_or_missing(solver_stats.λ_seq), mean_or_missing(solver_stats.λ_seq)]
-            solver_stats.k_seq = [maximum_or_missing(solver_stats.k_seq), let v = mean_or_missing(solver_stats.k_seq); ismissing(v) ? missing : ceil(Int, v) end]
-
-            d[key] = solver_stats
-        end
-
-        finalize(nlp)
-
-        return d, problem, min_val, length(x0)
-    end
-
-    prob_stats = pmap(evalmodel, problems; batch_size=1)
-
-    for (d, name, min_val, dim) in prob_stats
-
-        for (solver, solver_stats) in d
-
-            solver_min = solver_stats.f_seq[end]
-            re = abs(solver_min-min_val)/min_val
-
-            update_stats!(stats[solver], solver_stats, (:label, name), (:relative_error, re), (:dim, dim))
-
-        end
     end
 end
 
+# Save stats
 save_stats(stats, "logs/data/cutest_$size", force=true)
