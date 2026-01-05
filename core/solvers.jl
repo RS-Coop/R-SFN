@@ -4,7 +4,7 @@ using DataFrames
 using BenchmarkTools
 using Statistics
 
-using QuasiNewton: QuasiNewtonStats, newton!, arc!, rsfn!, update!, elapsed
+using QuasiNewton: QuasiNewtonStats, newton!, arc!, rsfn!, update!, elapsed, backtrack!, search_M!, search_η!
 
 #=
 Solvers
@@ -32,7 +32,7 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
                 :sfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=true, levels=1, kwargs...),
 
                 :rsfn_fixed => (args...; kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, levels=1, kwargs...),
-                :rsfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=1e-8,  adapt=true, levels=1, kwargs...),
+                :rsfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=1e-8, adapt=true, levels=1, kwargs...),
 
                 :rsfn_M_fixed => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=false, levels=1, kwargs...),
                 :rsfn_M_adaptive => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, levels=1, kwargs...))

@@ -66,7 +66,8 @@ end
 ###############################################################################
 #CUTEst
 
-include("rsfn-meta.jl") #generate meta results
+include("make_cutoffs.jl") #generate other cutest files based on problem dimensions
+include("make_meta.jl") #generate meta results
 
 time_cost(df) = .!df.converged*Inf + df.runtime
 iteration_cost(df) = .!df.converged*Inf + df.iterations
@@ -93,7 +94,7 @@ for size in ["small", "medium", "large", "full"]
 
             for col in names(df)
                 df[!, col] = [isa(x, AbstractVector) ?
-                    "Max: $(x[1] === missing ? "missing" : @sprintf("%.3e", x[1])), Avg: $(x[2] === missing ? "missing" : @sprintf("%.3e", x[2]))" : x
+                    "$(x[1] === missing ? "missing" : @sprintf("%.3e", x[1])), $(x[2] === missing ? "missing" : @sprintf("%.3e", x[2]))" : x
                     for x in df[!, col]]
             end
 
@@ -104,8 +105,8 @@ for size in ["small", "medium", "large", "full"]
         end
 
         # data_ = Dict([Symbol(labels[key]) => data[key] for key in keys(data)])
-        # data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_, :rsfn_M_adaptive]])
-        data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_M_adaptive]])
+        data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_meta, :rsfn_M_adaptive]])
+        # data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_M_adaptive]])
 
         for (name, cost_f) in costs
             println("Plotting $name performance profile...")
