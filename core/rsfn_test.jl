@@ -10,7 +10,7 @@ include("solvers.jl")
 
 # prob = "GENHUMPS"
 
-prob = "DIXMAANJ"
+prob = "NCB20B"
 
 #########
 

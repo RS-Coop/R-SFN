@@ -16,5 +16,6 @@ function rsfn_compare(solver1=:rsfn_M_adaptive, solver2=:rsfn_meta)
                     status = data[solver2].status
         )
 
-    return df #df[df[:,:Δ_time] .>= 1.0 .&& df[:,:solver2] .== true, :]
+    #return df
+    return df[df[:,:Δ_time] .>= 1.0 .&& df[:,:solver2] .== true, :]
 end
