@@ -10,7 +10,7 @@ include("solvers.jl")
 
 # prob = "GENHUMPS"
 
-prob = "NCB20B"
+prob = "GAUSS2LS"
 
 #########
 
@@ -25,13 +25,13 @@ end
 
 #########
 
-max_iter = 100
+max_iter = 1000
 max_time = 30.
 
 println("Running RSFN-Other...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-rsfn_1_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=1, adapt=true, levels=1, atol=1e-5, rtol=1e-6, history=true)
+rsfn_1_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=1.0, adapt=true, levels=1, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 
 show(rsfn_1_stats)
@@ -41,7 +41,7 @@ println()
 println("Running RSFN-M-Adaptive...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-rsfn_2_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, levels=1, atol=1e-5, rtol=1e-6, history=true)
+rsfn_2_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=1e-8, adapt=true, levels=1, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 
 show(rsfn_2_stats)
