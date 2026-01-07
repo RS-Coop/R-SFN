@@ -106,7 +106,7 @@ for size in ["small", "medium", "large", "full"]
 
         # data_ = Dict([Symbol(labels[key]) => data[key] for key in keys(data)])
         # data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_meta, :rsfn_M_adaptive, :rsfn_adaptive]])
-        data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_meta]])
+        data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_meta, :rsfn_M_adaptive, :rsfn_adaptive]])
 
         for (name, cost_f) in costs
             println("Plotting $name performance profile...")
