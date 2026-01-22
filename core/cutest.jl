@@ -4,12 +4,12 @@ using SolverBenchmark: save_stats
 @everywhere begin
     using CUTEst, NLPModels
     using LinearAlgebra
-    BLAS.set_num_threads(1)
+    BLAS.set_num_threads(16)
 
     include("solvers.jl")
 
     const max_iter = typemax(Int) - 1
-    const max_time = 3600
+    const max_time = 600 #3600
 end
 
 # CUTEst problems

@@ -66,7 +66,7 @@ end
 ###############################################################################
 #CUTEst
 
-include("make_cutoffs.jl") #generate other cutest files based on problem dimensions
+# include("make_cutoffs.jl") #generate other cutest files based on problem dimensions
 include("make_meta.jl") #generate meta results
 
 time_cost(df) = .!df.converged*Inf + df.runtime

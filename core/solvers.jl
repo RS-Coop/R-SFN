@@ -4,7 +4,7 @@ using DataFrames
 using BenchmarkTools
 using Statistics
 
-using QuasiNewton: QuasiNewtonStats, newton!, arc!, rsfn!, update!, elapsed, backtrack!, search_M!, search_η!
+using QuasiNewton: QuasiNewtonStats, newton!, arc!, rsfn!, update!, elapsed
 
 #=
 Solvers
@@ -31,16 +31,16 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
                 :sfn_fixed => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=false, levels=1, kwargs...),
                 :sfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=true, levels=1, kwargs...),
 
-                :rsfn_fixed => (args...; kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, levels=1, kwargs...),
-                :rsfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=1e-8, adapt=true, levels=1, kwargs...),
+                :rsfn_fixed => (args...; kwargs...) -> rsfn!(args...; M=1e-8, adapt=false, α=0.25, levels=1, kwargs...),
+                :rsfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=1e-8, adapt=true, α=0.25, levels=1, kwargs...),
 
-                :rsfn_M_fixed => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=false, levels=1, kwargs...),
-                :rsfn_M_adaptive => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, levels=1, kwargs...))
+                :rsfn_M_fixed => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=false, α=0.25, levels=1, kwargs...),
+                :rsfn_M_adaptive => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, α=0.25, levels=1, kwargs...))
 
 rosenbrock_solvers = [:newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive, :rsfn_M_fixed, :rsfn_M_adaptive]
 michalewicz_solvers = [:newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive, :rsfn_M_fixed, :rsfn_M_adaptive]
 
-cutest_solvers = [:arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive, :rsfn_M_fixed, :rsfn_M_adaptive]
+cutest_solvers = [:arc, :rsfn_adaptive, :rsfn_M_adaptive]
 
 #=
 Stats
