@@ -4,7 +4,7 @@ using SolverBenchmark: save_stats
 @everywhere begin
     using CUTEst, NLPModels
     using LinearAlgebra
-    BLAS.set_num_threads(16)
+    BLAS.set_num_threads(1)
 
     include("solvers.jl")
 
@@ -25,7 +25,6 @@ stats = Dict(name => make_df() for name in cutest_solvers)
 
 # Parallel evaluation
 @everywhere function evalmodel(problem)
-
     nlp = CUTEstModel(problem; decode=false)
 
     x0 = nlp.meta.x0
@@ -37,10 +36,11 @@ stats = Dict(name => make_df() for name in cutest_solvers)
 
     min_val = Inf
 
-    for key in cutest_solvers
+    for key in shuffle!(cutest_solvers)
         solver_stats = QuasiNewtonStats{typeof(x0[1])}(true)
 
         try
+            solvers[key](copy(x0), f, fg!, H; max_iter=2, max_time=1e-3, atol=1e-5, rtol=1e-6, history=true)
             solver_stats = solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
         catch e
             push!(solver_stats.f_seq, f(x0))
@@ -68,7 +68,7 @@ stats = Dict(name => make_df() for name in cutest_solvers)
 end
 
 # Execute in parallel
-prob_stats = pmap(evalmodel, problems; batch_size=1)
+prob_stats = pmap(evalmodel, problems; batch_size=8)
 
 # Update stats
 for (d, name, min_val, dim) in prob_stats

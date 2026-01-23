@@ -52,7 +52,7 @@ include("solvers.jl")
 
 # prob = "DMN15333LS"
 
-prob = "ARGTRIGLS"
+prob = "BDQRTIC"
 
 #########
 
@@ -101,7 +101,7 @@ show(arc_stats)
 println()
 
 println("Running RSFN...")
-rsfn_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., adapt=true, M=NaN, levels=1, atol=1e-5, rtol=1e-6, history=true)
+rsfn_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., adapt=true, M=NaN, α=0.25, levels=1, atol=1e-5, rtol=1e-6, history=true)
 # rsfn_stats = newton!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time,posdef=false,atol=1e-5, rtol=1e-6)
 show(rsfn_stats)
 
