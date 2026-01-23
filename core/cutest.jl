@@ -4,6 +4,7 @@ using SolverBenchmark: save_stats
 @everywhere begin
     using CUTEst, NLPModels
     using LinearAlgebra
+    using Random
     BLAS.set_num_threads(1)
 
     include("solvers.jl")
