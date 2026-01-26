@@ -41,7 +41,7 @@ stats = Dict(name => make_df() for name in cutest_solvers)
         solver_stats = QuasiNewtonStats{typeof(x0[1])}(true)
 
         try
-            solvers[key](copy(x0), f, fg!, H; max_iter=2, max_time=1e-3, atol=1e-5, rtol=1e-6, history=true)
+            solvers[key](copy(x0), f, fg!, H; max_iter=5, max_time=1e1, atol=1e-5, rtol=1e-6, history=true)
             solver_stats = solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
         catch e
             push!(solver_stats.f_seq, f(x0))
