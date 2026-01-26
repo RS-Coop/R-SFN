@@ -1,0 +1,65 @@
+ BASELINE 
+ Row │ problem     dim     solver1  solver2  Δ_time     Δ_iterations  Δ_evaluations  Δ_krylov_max  Δ_krylov_avg 
+     │ String      Int64   Bool     Bool     Float64    Int64         Int64          Int64?        Int64?       
+─────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────
+   1 │ ARGLINC        200     true     true    1.80869             0              8             7             7
+   2 │ FLETCBV2      5000     true     true    2.16107             0              2       missing       missing 
+   3 │ DIXMAAND      3000     true     true    1.35017             0             11             9             2
+   4 │ TOINTGSS      5000     true     true    1.00333             3             45             8             3
+   5 │ VESUVIALS        8     true     true    2.93661            26            227            -3             1
+   6 │ LSC2LS           3     true     true    3.67145           116            629             0             0
+   7 │ POWELLBSLS       2     true     true    1.51505            15             77             0             0
+   8 │ CURLY20      10000    false     true    3.58323           356         240798        -19000         -3622
+   9 │ CURLY30      10000    false     true    1.99404           294         153564        -19000         -4630
+  10 │ YATP2CLS    123200    false     true  267.764             112          18126           998           140
+  11 │ FLETBV3M      5000     true     true   21.9982             -7          15255           992           132
+  12 │ CERI651CLS       7     true     true   20.3465            557           2769            -1             0
+  13 │ INDEFM      100000     true     true    6.92245            12           1896           392            40
+  14 │ ARGLINA        200     true     true    1.6245              3             25             7             3
+  15 │ DIXON3DQ     10000     true     true   12.4615            253         218708         -8568         -2354
+  16 │ CURLY10      10000     true     true    4.59701           433         311566        -19000         -3714
+  17 │ AKIVA            2     true     true   19.1554              1              3             0             0
+  18 │ ARGLINB        200     true     true    2.11363             0              8             7             7
+  19 │ MOREBV        5000     true     true    2.26275             0              2       missing       missing 
+  20 │ HYDC20LS        99     true     true    5.69495           795          73587           -99           -90
+  21 │ MSQRTBLS      1024     true     true    1.0925              5           1826          -408            31
+  22 │ BROWNAL        200     true     true    1.36608             0             10             7             5
+  23 │ YATP2LS          8     true     true    2.89472           350           2653             2             3
+  24 │ NCB20B        5000     true     true    6.20206             8           1002           320            53
+  25 │ METHANB8LS      31     true     true    1.02509            22            595           -31           -11
+  26 │ LOGHAIRY         2     true     true   16.5711           2756          14813             0             0
+
+ADAPTIVE TOL CHANGE 0.01 -> 0.1
+ Row │ problem     dim     solver1  solver2  Δ_time    Δ_iterations  Δ_evaluations  Δ_krylov_max  Δ_krylov_avg 
+     │ String      Int64   Bool     Bool     Float64   Int64         Int64          Int64?        Int64?       
+─────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────
+   1 │ LIARWHD       5000     true     true   1.89472             2             19            11             2
+   2 │ ARGLINC        200     true     true   1.84796             0              8             7             7
+   3 │ DIXMAANC      3000     true     true   4.34485             0             12            10             3
+   4 │ BOXBODLS         2     true     true   1.46755            19             99             0             0
+   5 │ CERI651ELS       7     true     true   4.65032            72            361            -1             0
+   6 │ FLETCBV2      5000     true     true   1.86624             0              2       missing       missing 
+   7 │ SPARSINE      5000     true     true   1.08809            17            805          -136           -91
+   8 │ VESUVIALS        8     true     true   2.70222            23            202            -3             1
+   9 │ CHNRSNBM        50     true     true   2.96791            16           -427            -9            -3
+  10 │ LSC2LS           3     true     true   3.87813           118            635             0             0
+  11 │ CURLY20      10000    false     true   3.0326            339         223628        -19000         -3625
+  12 │ CURLY30      10000    false     true   1.9277            298         156478        -19000         -4633
+  13 │ YATP2CLS    123200     true     true   3.54331            31            321            16             5
+  14 │ CERI651CLS       7     true     true  20.3978            557           2769            -1             0
+  15 │ INDEFM      100000     true     true   4.28762            38           1157           127            13
+  16 │ ARGLINA        200     true     true   1.46738             3             25             7             3
+  17 │ DIXON3DQ     10000     true     true  14.6154            253         218708         -8568         -2354
+  18 │ CURLY10      10000    false     true   4.6116            432         308571        -19000         -3719
+  19 │ DIXMAANI1     3000     true     true   2.20333             7            133          -179           -18
+  20 │ ARGLINB        200     true     true   2.11809             0              8             7             7
+  21 │ MOREBV        5000     true     true   2.66079             0              2       missing       missing 
+  22 │ HYDC20LS        99     true     true   4.44353           664          60060           -99           -90
+  23 │ BROWNAL        200     true     true   1.40078             0             10             7             5
+  24 │ YATP2LS          8     true     true   2.73272           341           2474             2             2
+  25 │ NCB20B        5000     true     true  20.3275             16           3138           665           117
+  26 │ METHANB8LS      31     true     true   1.3602             30            789           -31           -12
+  27 │ LOGHAIRY         2     true     true  21.6915           3968          21392             0             0
+  28 │ CERI651BLS       7     true     true  30.8633           1312           6474            -7            -1
+
+TOL ACCEPTANCE CHANGE tol -> 1e1*tol
