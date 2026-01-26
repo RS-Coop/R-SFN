@@ -10,7 +10,7 @@ include("solvers.jl")
 
 # prob = "GENHUMPS"
 
-prob = "BDQRTIC"
+prob = "FLETBV3M"
 
 #########
 
@@ -25,7 +25,7 @@ end
 
 #########
 
-max_iter = 100
+max_iter = 200
 max_time = 30.
 
 println("Running RSFN-Other...")

@@ -4,112 +4,47 @@ include("solvers.jl")
 
 #########
 
-# prob = "DMN37142LS"
-# prob = "DMN37143LS"
-# prob = "DMN15332LS"
-# prob = "DMN15102LS"
-# prob = "DIAMON2DLS"
-# prob = "BOX"
-# prob = "SCHMVETT"
-# prob = "HAHN1LS"
-# prob = "OSCIPATH"
-# prob = "FBRAIN3LS"
-# prob = "GAUSS2LS"
-# prob = "ARGLINB"
-# prob = "PENALTY3"
-# prob = "TRIGON1"
-# prob = "KIRBY2LS"
-# prob = "VIBRBEAM"
-# prob = "BENNETT5LS"
-# prob = "YATP1LS"
-# prob = "HYDC20LS"
-# prob = "NELSONLS"
-
-# prob = "SPARSINE"
-# prob = "SPIN2LS"
-# prob = "DIXON3DQ"
-# prob = "CURLY20"
-# prob = "EIGENCLS"
-# prob = "EIGENALS"
-# prob = "INDEFM" #convergence issue
-# prob = "INDEF"
-# prob = "CURLY10" #convergence issue
-# prob = "GENHUMPS"
-# prob = "NONMSQRT"
-
-# prob = "SPMSRTLS" #Why does this work with 80, but not larger
-# prob = "SSCOSINE" #Eventually it needs way more accuracy, i.e Krylov iterations
-# prob = "CURLY30"
-# prob = "SCURLY10" 
-# prob = "SCURLY20"
-# prob = "SCURLY30"
-# prob = "EG2"
-
-# prob = "GENROSE"
-# prob = "NCB20B"
-# prob = "SPMSRTLS"
+# prob = "VAREIGVL"
 # prob = "LIARWHD"
+# prob = "CERI651BLS"
 
-# prob = "DMN15333LS"
+# prob = "GENHUMPS"
 
-prob = "BDQRTIC"
-
-#########
-
-nlp = CUTEstModel(prob)
-
-x0 = nlp.meta.x0
-f(x) = obj(nlp, x)
-fg!(g, x) = objgrad!(nlp, x, g)[1]
-H(x) = hess_op(nlp, x)
-
-println("Dimension: ", length(x0))
-# println()
-
-# Hv = H(x0)
-# pert = 0.1*randn(length(x0))
-
-# println("M ≈ ", norm(Hv*pert)/norm(pert))
-
-# g1 = similar(x0)
-# g2 = similar(x0)
-# fg!(g1, x0)
-# fg!(g2, x0+pert)
-# println("M ≈ ", 2*norm(g2-g1-(Hv*pert))/norm(pert)^2)
-
-# println(norm(g2), norm(g1), norm(Hv*pert))
-# println(2*norm(g2-g1-(Hv*pert)), norm(pert)^2)
-# println(g2)
-
-# exit()
+prob = "VESUVIALS"
 
 #########
 
-x = copy(x0)
-# x_rsfn = copy(x0)
-# x_rsfn_k = copy(x0)
-# x_gd = copy(x0)
+function make_model(prob)
+    nlp = CUTEstModel(prob)
+    x0 = nlp.meta.x0
+    f(x) = obj(nlp, x)
+    fg!(g, x) = objgrad!(nlp, x, g)[1]
+    H(x) = hess_op(nlp, x)
+    return nlp, x0, f, fg!, H
+end
 
-# max_iter = typemax(Int)
-max_iter = 100
-max_time = 100.
+#########
+
+max_iter = 200
+max_time = 30.
 
 println("Running ARC...")
+
+nlp, x0, f, fg!, H = make_model(prob)
 arc_stats = arc!(copy(x0), f, fg!, H, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+finalize(nlp)
+
 show(arc_stats)
 
 println()
 
 println("Running RSFN...")
-rsfn_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., adapt=true, M=NaN, α=0.25, levels=1, atol=1e-5, rtol=1e-6, history=true)
-# rsfn_stats = newton!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time,posdef=false,atol=1e-5, rtol=1e-6)
-show(rsfn_stats)
 
-# gd_stats = gd!(copy(x0), f, fg!, H, max_iter=max_iter, max_time=max_time, linesearch=true, atol=1e-5, rtol=1e-6)
-
-#########
-
+nlp, x0, f, fg!, H = make_model(prob)
+rsfn_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, α=0.25, levels=1, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
+
+show(rsfn_stats)
 
 #########
 

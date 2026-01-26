@@ -1,6 +1,15 @@
 using DataFrames
 using SolverBenchmark: load_stats
 
+function parse_(s)
+    t = Float64[]
+    for p in split(s, ",")
+        push!(t, lowercase(strip(p)))
+        push!(t, p == "missing" ? 0. : parse(Float64, p))
+    end
+    return t
+end
+
 function rsfn_compare(solver1=:rsfn_M_adaptive, solver2=:rsfn_meta)
 
     data = load_stats("logs/data/cutest_full")
@@ -13,7 +22,8 @@ function rsfn_compare(solver1=:rsfn_M_adaptive, solver2=:rsfn_meta)
                     Δ_iterations = data[solver1].iterations .- data[solver2].iterations,
                     Δ_evaluations = (data[solver1].f_evals .+ data[solver1].g_evals .+ data[solver1].hvp_evals) 
                                     .- (data[solver2].f_evals .+ data[solver2].g_evals .+ data[solver2].hvp_evals),
-                    status = data[solver2].status
+                    Δ_krylov_max = [(data[solver1].k_seq .- data[solver2].k_seq)[i][1] for i=1:287],
+                    Δ_krylov_avg = [(data[solver1].k_seq .- data[solver2].k_seq)[i][2] for i=1:287]
         )
 
     #return df
