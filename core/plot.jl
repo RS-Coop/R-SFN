@@ -66,7 +66,6 @@ end
 ###############################################################################
 #CUTEst
 
-# include("make_cutoffs.jl") #generate other cutest files based on problem dimensions
 include("make_meta.jl") #generate meta results
 
 time_cost(df) = .!df.converged*Inf + df.runtime
@@ -79,44 +78,63 @@ costs = Dict("time" => time_cost,
             "evaluations" => eval_cost,
             "solution" => solution_cost)
 
-for size in ["small", "medium", "large", "full"]
 
-    file = "logs/data/cutest_" * size
 
-    if isfile(file)
-        
-        data = load_stats(file)
+file = "logs/data/cutest_full"
 
-        for key in keys(data)
-            println("$key: $(sum(data[key].converged))/$(length(data[key].converged)) total converged")
+data = load_stats(file)
 
-            df = deepcopy(data[key])
+# Dimension thresholds
+small_max  = 99
+medium_max = 9999
 
-            for col in names(df)
-                df[!, col] = [isa(x, AbstractVector) ?
-                    "$(x[1] === missing ? "missing" : @sprintf("%.3e", x[1])), $(x[2] === missing ? "missing" : @sprintf("%.3e", x[2]))" : x
-                    for x in df[!, col]]
-            end
+dims = data[first(keys(data))][:,:dim]
 
-            # Write to file
-            open("logs/tables/$(key)-$size.txt", "w") do io
-                show(io, "text/plain", df)
-            end
-        end
+# Build index sets
+small_idx  = findall(dims .<= small_max)
+medium_idx = findall((dims .> small_max) .& (dims .<= medium_max))
+large_idx  = findall(dims .> medium_max)
 
-        # data_ = Dict([Symbol(labels[key]) => data[key] for key in keys(data)])
-        # data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_meta, :rsfn_M_adaptive, :rsfn_adaptive]])
-        data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_meta, :rsfn_M_adaptive, :rsfn_adaptive]])
+# Helper to subset all solvers consistently
+function subset_data(data, idx)
+    out = Dict{Symbol,DataFrame}()
+    for (solver, df) in data
+        out[solver] = df[idx, :]
+    end
+    return out
+end
 
-        for (name, cost_f) in costs
-            println("Plotting $name performance profile...")
+for key in keys(data)
+    println("$key: $(sum(data[key].converged))/$(length(data[key].converged)) total converged")
 
-            p = performance_profile(data_, cost_f, lw=3, title="Performance Profile ($(titlecase(name)))")
-            Plots.pdf(p, "logs/figures/Performance-Profiles-$(titlecase(name))-$(titlecase(size))")
-        end
+    df = deepcopy(data[key])
 
-    else 
-        println("Skipping CUTEst plot...")
+    for col in names(df)
+        df[!, col] = [isa(x, AbstractVector) ?
+            "$(x[1] === missing ? "missing" : @sprintf("%.3e", x[1])), $(x[2] === missing ? "missing" : @sprintf("%.3e", x[2]))" : x
+            for x in df[!, col]]
     end
 
+    # Write to file
+    open("logs/tables/$(key).txt", "w") do io
+        show(io, "text/plain", df)
+    end
+end
+
+# data_ = Dict([Symbol(labels[key]) => data[key] for key in keys(data)])
+# data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_meta, :rsfn_M_adaptive, :rsfn_adaptive]])
+data_full = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_meta, :rsfn_M_adaptive, :rsfn_adaptive]])
+
+# Split datasets
+data_small  = subset_data(data_full, small_idx)
+data_medium = subset_data(data_full, medium_idx)
+data_large  = subset_data(data_full, large_idx)
+
+for (d, size) in zip([data_small, data_medium, data_large, data_full], ["small", "medium", "large", "full"])
+    for (name, cost_f) in costs
+        println("Plotting $name performance profile...")
+
+        p = performance_profile(d, cost_f, lw=3, title="Performance Profile ($(titlecase(name)))")
+        Plots.pdf(p, "logs/figures/Performance-Profiles-$(titlecase(name))-$(titlecase(size))")
+    end
 end

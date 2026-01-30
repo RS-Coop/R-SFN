@@ -10,7 +10,7 @@ include("solvers.jl")
 
 # prob = "GENHUMPS"
 
-prob = "VESUVIALS"
+prob = "CURLY10"
 
 #########
 
@@ -25,13 +25,13 @@ end
 
 #########
 
-max_iter = 200
-max_time = 30.
+max_iter = 100
+max_time = 120.
 
 println("Running ARC...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-arc_stats = arc!(copy(x0), f, fg!, H, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+arc_stats = arc!(copy(x0), f, fg!, H, max_iter=0, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 
 show(arc_stats)

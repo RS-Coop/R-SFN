@@ -6,9 +6,9 @@ using CUTEst
 
 #Sizes
 p = CUTEst.select_sif_problems(contype="unc")
-p_small = CUTEst.select_sif_problems(contype="unc", max_var=100)
-p_medium = CUTEst.select_sif_problems(contype="unc", min_var=101, max_var=10000)
-p_large = CUTEst.select_sif_problems(contype="unc", min_var=10001)
+p_small = CUTEst.select_sif_problems(contype="unc", max_var=99)
+p_medium = CUTEst.select_sif_problems(contype="unc", min_var=100, max_var=9999)
+p_large = CUTEst.select_sif_problems(contype="unc", min_var=10000)
 
 problems = Dict("full"=>p, "small"=>p_small, "medium"=>p_medium, "large"=>p_large)
 
