@@ -31,7 +31,7 @@ max_time = 30.
 println("Running RSFN-Other...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-rsfn_1_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=1e-8, adapt=true, α=0.25, levels=1, atol=1e-5, rtol=1e-6, history=true)
+rsfn_1_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, α=0.25, min_depth=1, levels=1, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 
 show(rsfn_1_stats)
@@ -41,7 +41,7 @@ println()
 println("Running RSFN-M-Adaptive...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-rsfn_2_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, α=0.25, levels=1, atol=1e-5, rtol=1e-6, history=true)
+rsfn_2_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, α=0.25, min_depth=2, levels=1, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 
 show(rsfn_2_stats)
