@@ -69,7 +69,7 @@ stats = Dict(name => make_df() for name in cutest_solvers)
 end
 
 # Execute in parallel
-prob_stats = pmap(evalmodel, problems; batch_size=1)
+prob_stats = pmap(evalmodel, problems; batch_size=8)
 
 # Update stats
 for (d, name, min_val, dim) in prob_stats
