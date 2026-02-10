@@ -1,24 +1,18 @@
 #!/bin/bash
-#SBATCH --time=06:00:00
-#SBATCH --job-name=rsfn
+#SBATCH --job-name=rsfn-cutest
+#SBATCH --account=amath
+#SBATCH --partition=cpu-g2
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=16G
-#SBATCH --no-requeue
-#SBATCH --partition=blanca-appm
-#SBATCH --account=blanca-appm
-#SBATCH --qos=blanca-appm-student
+#SBATCH --time=02:00:00
 
-ROOT=/projects/cosi1728/R-SFN
+#Memory should be total memory for all cpus
 
 module purge
-module load julia
+module load gcc
 
-echo "Running rosenbrock.jl"
-julia --project=$ROOT -- $ROOT/core/rosenbrock.jl
+echo "Running Rosenbrock and Michalewicz..."
+julia --project -- core/rosenwicz.jl
 echo "Finished"
-
-# echo "Running michalewicz.jl"
-# julia --project=$ROOT -- $ROOT/core/michalewicz.jl
-# echo "Finished"

@@ -1,15 +1,6 @@
 using DataFrames
 using SolverBenchmark: load_stats
 
-function parse_(s)
-    t = Float64[]
-    for p in split(s, ",")
-        push!(t, lowercase(strip(p)))
-        push!(t, p == "missing" ? 0. : parse(Float64, p))
-    end
-    return t
-end
-
 function ind_conv(converged)
     return converged ? 1.0 : Inf
 end
@@ -31,6 +22,5 @@ function rsfn_compare(solver1=:rsfn_M_adaptive, solver2=:rsfn_meta)
                     stats = data[solver2].status
         )
 
-    #return df
     return df[df[:,:Δ_time] .> 1.0 .&& df[:,:solver2] .== true, :]
 end
