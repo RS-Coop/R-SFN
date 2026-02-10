@@ -22,7 +22,7 @@ labels = Dict(:newton => "Newton (Line-search)",
                 :rsfn_M_fixed => "R-SFN M (Fixed Depth)",
                 :rsfn_M_adaptive => "R-SFN M (Adaptive Depth)",
             
-                :rsfn_meta => "R-SFN (Meta)",)
+                :rsfn_meta => "R-SFN (Meta)")
 
 solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false, kwargs...),
 
@@ -37,9 +37,7 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
                 :rsfn_M_fixed => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=false, α=0.25, levels=1, kwargs...),
                 :rsfn_M_adaptive => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, α=0.25, levels=1, kwargs...))
 
-rosenbrock_solvers = [:newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive, :rsfn_M_fixed, :rsfn_M_adaptive]
-michalewicz_solvers = [:newton, :arc, :sfn_fixed, :sfn_adaptive, :rsfn_fixed, :rsfn_adaptive, :rsfn_M_fixed, :rsfn_M_adaptive]
-
+rosenwicz_solvers = [:newton, :arc, :sfn_adaptive, :rsfn_adaptive, :rsfn_M_adaptive]
 cutest_solvers = [:arc, :rsfn_adaptive, :rsfn_M_adaptive]
 
 #=
@@ -61,19 +59,19 @@ end
 
 function make_df()
 
-    return DataFrame(label=String[],
-                        dim=Int[],
-                        converged=Bool[],
-                        iterations=Int[],
-                        runtime=Float64[],
-                        f_evals=Int[],
-                        g_evals=Int[],
-                        hvp_evals=Int[],
-                        f_seq=Vector{Float64}[],
-                        g_seq=Vector{Float64}[],
+    return DataFrame(label = String[],
+                        dim = Int[],
+                        converged = Bool[],
+                        iterations = Int[],
+                        runtime = Float64[],
+                        f_evals = Int[],
+                        g_evals = Int[],
+                        hvp_evals = Int[],
+                        f_seq = Vector{Float64}[],
+                        g_seq = Vector{Float64}[],
                         r_seq = Vector{Union{Float64,Missing}}[],
                         λ_seq = Vector{Union{Float64,Missing}}[],
                         k_seq = Vector{Union{Int,Missing}}[],
-                        relative_error=Float64[],
-                        status=String[])
+                        relative_error = Float64[],
+                        status = String[])
 end
