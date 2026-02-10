@@ -43,12 +43,10 @@ include("make_meta.jl") #generate meta results
 time_cost(df) = .!df.converged*Inf + df.runtime
 iteration_cost(df) = .!df.converged*Inf + df.iterations
 eval_cost(df) = .!df.converged*Inf + df.f_evals + df.g_evals + df.hvp_evals
-solution_cost(df) = df.relative_error
 
 costs = Dict("time" => time_cost,
             "iterations" => iteration_cost,
-            "evaluations" => eval_cost,
-            "solution" => solution_cost)
+            "evaluations" => eval_cost)
 
 file = "logs/data/cutest_full"
 
