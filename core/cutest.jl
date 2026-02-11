@@ -1,10 +1,15 @@
 using Distributed
 using SolverBenchmark: save_stats
 
+const GLOBAL_SEED = 71757
+
 @everywhere begin
     using CUTEst, NLPModels
     using LinearAlgebra
     using Random
+
+    Random.seed!(GLOBAL_SEED)
+
     BLAS.set_num_threads(1)
 
     include("solvers.jl")
@@ -37,7 +42,9 @@ stats = Dict(name => make_df() for name in cutest_solvers)
 
     min_val = Inf
 
-    for key in shuffle!(cutest_solvers)
+    rng = Random.TaskLocalRNG(hash(problem, GLOBAL_SEED))
+
+    for key in shuffle(rng, cutest_solvers)
         solver_stats = QuasiNewtonStats{typeof(x0[1])}(true)
 
         try
