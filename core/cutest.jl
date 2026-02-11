@@ -42,7 +42,7 @@ stats = Dict(name => make_df() for name in cutest_solvers)
 
     min_val = Inf
 
-    rng = Random.TaskLocalRNG(hash(problem, GLOBAL_SEED))
+    rng = Random.TaskLocalRNG(hash(problem))
 
     for key in shuffle(rng, cutest_solvers)
         solver_stats = QuasiNewtonStats{typeof(x0[1])}(true)
