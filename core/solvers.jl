@@ -4,41 +4,36 @@ using DataFrames
 using BenchmarkTools
 using Statistics
 
-using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed
+using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, backtrack!
 
 #=
 Solvers
 =#
-labels = Dict(:newton => "Newton (Line-search)",
+labels = Dict(:newton => "Newton (Backtracking LS)",
 
                 :arc => "ARC",
 
-                :sfn_fixed => "SFN (Fixed Depth)",
-                :sfn_adaptive => "SFN (Adaptive Depth)",
-
-                :rsfn_fixed => "R-SFN (Fixed Depth)",
-                :rsfn_adaptive => "R-SFN (Adaptive Depth)",
-
-                :rsfn_M_fixed => "R-SFN M (Fixed Depth)",
-                :rsfn_M_adaptive => "R-SFN M (Adaptive Depth)",
-            
-                :rsfn_meta => "R-SFN (Meta)")
+                :sfn => "SFN",
+                :rsfn => "R-SFN",
+                :rsfn_0 => "R-SFN (Small M₀)",
+                :rsfn_meta => "R-SFN (Meta)",
+                
+                :sfn_backtrack => "SFN (Backtracking LS)",
+                :rsfn_backtrack => "R-SFN (Backtracking LS)")
 
 solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false, kwargs...),
 
                 :arc => (args...; kwargs...) -> arc!(args...; kwargs...),
 
-                :sfn_fixed => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=false, levels=1, kwargs...),
-                :sfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=true, levels=1, kwargs...),
+                :sfn => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=true, levels=1, kwargs...),
+                :rsfn => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, α=0.25, levels=1, kwargs...),
+                :rsfn_0 => (args...; kwargs...) -> rsfn!(args...; M=1e-6, adapt=true, α=0.25, levels=1, kwargs...),
+                
+                :sfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=0., adapt=true, levels=1, kwargs...),
+                :rsfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=NaN, adapt=true, levels=1, kwargs...))
 
-                :rsfn_fixed => (args...; kwargs...) -> rsfn!(args...; M=1e-6, adapt=false, α=0.25, levels=1, kwargs...),
-                :rsfn_adaptive => (args...; kwargs...) -> rsfn!(args...; M=1e-6, adapt=true, α=0.25, levels=1, kwargs...),
-
-                :rsfn_M_fixed => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=false, α=0.25, levels=1, kwargs...),
-                :rsfn_M_adaptive => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, α=0.25, levels=1, kwargs...))
-
-rosenwicz_solvers = [:newton, :arc, :sfn_adaptive, :rsfn_adaptive, :rsfn_M_adaptive]
-cutest_solvers = [:arc, :rsfn_adaptive, :rsfn_M_adaptive]
+rosenwicz_solvers = [:arc, :rsfn_backtrack, :sfn_backtrack, :newton]
+cutest_solvers = [:arc, :rsfn, :rsfn_M]
 
 #=
 Stats

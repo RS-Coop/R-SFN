@@ -4,6 +4,7 @@ using Plots
 using JLD2: load
 using SolverBenchmark: load_stats, profile_solvers, performance_profile
 using DataFrames
+using OrderedCollections: OrderedDict
 
 include("solvers.jl")
 
@@ -17,12 +18,11 @@ if isfile("logs/data/rosenwicz.jld2")
 
         plot(xlabel="Iteration",
                 ylabel="Function Value",
-                yaxis=:log,
-                legend=:bottomleft)
+                legend=:topright)
 
         for solver_stats in eachrow(stats)
             label = solver_stats[:label]
-            vals = solver_stats[:g_seq]
+            vals = solver_stats[:f_seq]
             plot!(collect(1:size(vals,1)), vals, w=3, label=label)
             title!(problem)
         end
@@ -65,7 +65,7 @@ large_idx  = findall(dims .> medium_max)
 
 # Helper to subset all solvers consistently
 function subset_data(data, idx)
-    out = Dict{Symbol,DataFrame}()
+    out = OrderedDict{Symbol,DataFrame}()
     for (solver, df) in data
         out[solver] = df[idx, :]
     end
@@ -90,7 +90,7 @@ for key in keys(data)
 end
 
 for pair in [(:arc, :rsfn_meta), (:arc, :rsfn_M_adaptive), (:arc, :rsfn_adaptive)]
-    data_full = Dict([Symbol(labels[key]) => data[key] for key in pair])
+    data_full = OrderedDict([Symbol(labels[key]) => data[key] for key in pair])
 
     # Split datasets
     data_small  = subset_data(data_full, small_idx)

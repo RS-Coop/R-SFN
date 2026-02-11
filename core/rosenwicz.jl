@@ -51,10 +51,10 @@ end
 Problems
 =#
 
-problems = Dict("Rosenbrock (100)"=>Rosenbrock(100),
-                "Michalewicz (100)"=>Michalewicz(100))
+problems = Dict("Rosenbrock (100)" => Rosenbrock(100),
+                "Michalewicz (100)" => Michalewicz(100))
 
-max_iter = 250
+max_iter = 200
 max_time = Inf
 
 stats = Dict(name => make_df() for (name,_) in problems)
