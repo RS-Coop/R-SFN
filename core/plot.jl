@@ -22,7 +22,7 @@ if isfile("logs/data/rosenwicz.jld2")
 
         for solver_stats in eachrow(stats)
             label = solver_stats[:label]
-            vals = solver_stats[:f_seq]
+            vals = solver_stats[:g_seq]
             plot!(collect(1:size(vals,1)), vals, w=3, label=label)
             title!(problem)
         end

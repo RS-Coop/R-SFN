@@ -57,19 +57,7 @@ problems = Dict("Rosenbrock (100)"=>Rosenbrock(100),
 max_iter = 250
 max_time = Inf
 
-stats = Dict(name => DataFrame(label=String[],
-                                    converged=Bool[],
-                                    iterations=Int[],
-                                    f_evals=Int[],
-                                    g_evals=Int[],
-                                    hvp_evals=Int[],
-                                    runtime=Float64[],
-                                    f_seq=Vector{Float64}[],
-                                    g_seq=Vector{Float64}[],
-                                    r_seq=Vector{Float64}[],
-                                    λ_seq=Vector{Float64}[],
-                                    k_seq=Vector{Int}[],
-                                    status=String[]) for (name,_) in problems)
+stats = Dict(name => make_df() for (name,_) in problems)
 
 #=
 Benchmark
@@ -87,9 +75,9 @@ for (name, problem) in problems
         println(labels[key])
         flush(stdout)
 
-        solver_stats = solvers[key](copy(x0), f, AutoEnzyme(), max_iter=max_iter, max_time=max_time)
+        solver_stats = solvers[key](copy(x0), f, AutoEnzyme(), max_iter=max_iter, max_time=max_time, history=true)
 
-        update_stats!(stats[name], solver_stats, (:label, labels[key]))
+        update_stats!(stats[name], solver_stats, (:dim, length(x0)), (:label, labels[key]), (:relative_error, 0.))
     end
 end
 

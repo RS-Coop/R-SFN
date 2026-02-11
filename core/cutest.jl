@@ -1,12 +1,12 @@
 using Distributed
 using SolverBenchmark: save_stats
 
-const GLOBAL_SEED = 71757
-
 @everywhere begin
     using CUTEst, NLPModels
     using LinearAlgebra
     using Random
+
+    const GLOBAL_SEED = 71757
 
     Random.seed!(GLOBAL_SEED)
 
