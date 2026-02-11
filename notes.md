@@ -1,9 +1,0 @@
-Was looking into this a bit more and I have the following to say moving forward:
-- Analytically, the R-SFN approach seems to work well, as evidenced by the small scale tests using the full eigendecomposition, where we are competitive with ARC
-- As mentioned before, estimating the Hessian Lipschitz constant $M$ can be overly pessimistic, so switching to a much smaller default value helps R-SFN significantly. It is a bit unclear what the best overall approach here is.
-- Still some weird convergence behavior observed, mostly with the GLK approach I think, where the function value is basically minimized but convergence isn't yet declared. This might have something to do with the quadrature when the solution gets close to the minima.
-- Using the matrix $H+\sqrt{\lambda}I$ works well, and I think this is because that regularization is larger than the implicit cubic regularization from ARC. This has me wondering if there is an improved tactic out there for computing the right ARC regularization. This is a little bit off topic, i.e. I don't think we should consider this too much yet, but it may be worth looking into.
-
-I think we can say that if we are somehow able to numerically implement R-SFN effectively, and solve a few of those minor issues, the results would be pretty good, as in comparable with ARC. The issue comes in the implementation. Eigendecomposition works for small  problems, Krylov sometimes works for bigger problems but is slow and inconsistent, and the Krylov quadrature doesn't work very well at all.
-
-On this last point, I am not convinced that conditioning is the primary issue. Even with a perfect preconditioner, GLK doesn't always work (see CUTEst SPIN2LS). 

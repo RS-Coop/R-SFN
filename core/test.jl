@@ -4,13 +4,7 @@ include("solvers.jl")
 
 #########
 
-# prob = "VAREIGVL"
-# prob = "LIARWHD"
-# prob = "CERI651BLS"
-
-# prob = "GENHUMPS"
-
-prob = "INDEFM"
+prob = "FLETBV3M"
 
 #########
 
@@ -25,38 +19,30 @@ end
 
 #########
 
-max_iter = 100
-max_time = 20.
+solver1 = :arc
+solver2 = :rsfn
 
-println("Running ARC...")
+max_iter = 200
+max_time = 30.
+
+println("Running $(string(solver1))...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-arc_stats = arc!(copy(x0), f, fg!, H, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+stats_1 = minimize!(copy(x0), f, fg!, H, Val(:solver1); max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+# stats_1 = minimize!(copy(x0), f, fg!, H, Val(:solver1); max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, α=0.25, min_depth=1, levels=1, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
-
-show(arc_stats)
+show(stats_1)
 
 println()
 
-println("Running RSFN...")
+println("Running $(string(solver2))...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-rsfn_stats = rsfn!(copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, α=0.25, levels=1, atol=1e-5, rtol=1e-6, history=true)
+stats_2 = minimize!(copy(x0), f, fg!, H, Val(:solver2); max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, α=0.25, min_depth=2, levels=1, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
-
-show(rsfn_stats)
+show(stats_2)
 
 #########
-
-fplot = plot(xlabel="Iteration",
-                ylabel="Function Value",
-                yaxis=:log,
-                legend=false)
-
-m = minimum([arc_stats.f_seq[end], rsfn_stats.f_seq[end]]) - 1e-8
-
-plot!(fplot, collect(0:length(arc_stats.f_seq)-1), arc_stats.f_seq.-m, w=3, label="ARC")
-plot!(fplot, collect(0:length(rsfn_stats.f_seq)-1), rsfn_stats.f_seq.-m, w=3, label="R-SFN")
 
 #
 gplot= plot(xlabel="Iteration",
@@ -64,16 +50,17 @@ gplot= plot(xlabel="Iteration",
                 yaxis=:log,
                 legend=false)
 
-plot!(gplot, collect(0:length(arc_stats.g_seq)-1), arc_stats.g_seq, w=3, label="ARC")
-plot!(gplot, collect(0:length(rsfn_stats.g_seq)-1), rsfn_stats.g_seq, w=3, label="R-SFN")
+plot!(gplot, collect(0:length(stats_1.g_seq)-1), stats_1.g_seq, w=3, label=string(solver1))
+plot!(gplot, collect(0:length(stats_2.g_seq)-1), stats_2.g_seq, w=3, label=string(solver2))
 
 #
 kplot = plot(xlabel="Iteration",
                 ylabel="Krylov Iterations",
+                yaxis=:log,
                 legend=false)
 
-plot!(kplot, collect(0:length(arc_stats.k_seq)-1), arc_stats.k_seq, w=3, label="ARC")
-plot!(kplot, collect(0:length(rsfn_stats.k_seq)-1), rsfn_stats.k_seq, w=3, label="R-SFN")
+plot!(kplot, collect(0:length(stats_1.k_seq)-1), stats_1.k_seq, w=3, label=string(solver1))
+plot!(kplot, collect(0:length(stats_2.k_seq)-1), stats_2.k_seq, w=3, label=string(solver2))
 
 #
 rplot = plot(xlabel="Iteration",
@@ -81,8 +68,8 @@ rplot = plot(xlabel="Iteration",
                 yaxis=:log,
                 legend=false)
 
-plot!(rplot, collect(0:length(arc_stats.r_seq)-1), arc_stats.r_seq, w=3, label="ARC")
-plot!(rplot, collect(0:length(rsfn_stats.r_seq)-1), rsfn_stats.r_seq, w=3, label="R-SFN")
+plot!(rplot, collect(0:length(stats_1.r_seq)-1), stats_1.r_seq .+ 1e-8, w=3, label=string(solver1))
+plot!(rplot, collect(0:length(stats_2.r_seq)-1), stats_2.r_seq .+ 1e-8, w=3, label=string(solver2))
 
 #
 lplot = plot(xlabel="Iteration",
@@ -90,8 +77,8 @@ lplot = plot(xlabel="Iteration",
                 yaxis=:log,
                 legend=true)
 
-plot!(lplot, collect(0:length(arc_stats.λ_seq)-1), arc_stats.λ_seq, w=3, label="ARC")
-plot!(lplot, collect(0:length(rsfn_stats.λ_seq)-1), rsfn_stats.λ_seq, w=3, label="R-SFN")
+plot!(lplot, collect(0:length(stats_1.λ_seq)-1), stats_1.λ_seq .+ 1e-8, w=3, label=string(solver1))
+plot!(lplot, collect(0:length(stats_2.λ_seq)-1), stats_2.λ_seq .+ 1e-8, w=3, label=string(solver2))
 
-plot(fplot, gplot, kplot, rplot, lplot)
+plot(gplot, kplot, rplot, lplot)
 savefig("logs/figures/$(prob).pdf")

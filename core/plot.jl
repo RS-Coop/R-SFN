@@ -8,11 +8,11 @@ using DataFrames
 include("solvers.jl")
 
 ###############################################################################
-#Rosenbrock
+#Rosenbrock and Michalewicz
 
-if isfile("logs/data/rosenbrock.jld2")
+if isfile("logs/data/rosenwicz.jld2")
 
-    for (problem, stats) in load("logs/data/rosenbrock.jld2")
+    for (problem, stats) in load("logs/data/rosenwicz.jld2")
         println("Plotting $problem...")
 
         plot(xlabel="Iteration",
@@ -32,35 +32,7 @@ if isfile("logs/data/rosenbrock.jld2")
     end
 
 else
-    println("Skipping Rosenbrock plots...")
-end
-
-###############################################################################
-#Michalewicz
-
-if isfile("logs/data/michalewicz.jld2")
-
-  for (problem, stats) in load("logs/data/michalewicz.jld2")
-        println("Plotting $problem...")
-
-        plot(xlabel="Iteration",
-                ylabel="Function Value",
-                # yaxis=:log,
-                legend=:topright)
-
-        for (i,solver_stats) in enumerate(eachrow(stats))
-            label = solver_stats[:label]
-            vals = solver_stats[:f_seq]
-            plot!(collect(1:size(vals,1)), vals, w=3, label=label)
-            title!(problem)
-        end
-
-        savefig("logs/figures/$problem.pdf")
-
-    end
-
-else
-    println("Skipping Michalewicz plots...")
+    println("Skipping Rosenbrock and Michalewicz plots...")
 end
 
 ###############################################################################
@@ -71,14 +43,10 @@ include("make_meta.jl") #generate meta results
 time_cost(df) = .!df.converged*Inf + df.runtime
 iteration_cost(df) = .!df.converged*Inf + df.iterations
 eval_cost(df) = .!df.converged*Inf + df.f_evals + df.g_evals + df.hvp_evals
-solution_cost(df) = df.relative_error
 
 costs = Dict("time" => time_cost,
             "iterations" => iteration_cost,
-            "evaluations" => eval_cost,
-            "solution" => solution_cost)
-
-
+            "evaluations" => eval_cost)
 
 file = "logs/data/cutest_full"
 
@@ -121,20 +89,20 @@ for key in keys(data)
     end
 end
 
-# data_ = Dict([Symbol(labels[key]) => data[key] for key in keys(data)])
-# data_ = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_meta, :rsfn_M_adaptive, :rsfn_adaptive]])
-data_full = Dict([Symbol(labels[key]) => data[key] for key in [:arc, :rsfn_meta, :rsfn_M_adaptive, :rsfn_adaptive]])
+for pair in [(:arc, :rsfn_meta), (:arc, :rsfn_M_adaptive), (:arc, :rsfn_adaptive)]
+    data_full = Dict([Symbol(labels[key]) => data[key] for key in pair])
 
-# Split datasets
-data_small  = subset_data(data_full, small_idx)
-data_medium = subset_data(data_full, medium_idx)
-data_large  = subset_data(data_full, large_idx)
+    # Split datasets
+    data_small  = subset_data(data_full, small_idx)
+    data_medium = subset_data(data_full, medium_idx)
+    data_large  = subset_data(data_full, large_idx)
 
-for (d, size) in zip([data_small, data_medium, data_large, data_full], ["small", "medium", "large", "full"])
-    for (name, cost_f) in costs
-        println("Plotting $name performance profile...")
+    for (d, size) in zip([data_small, data_medium, data_large, data_full], ["small", "medium", "large", "full"])
+        for (name, cost_f) in costs
+            println("Plotting $name performance profile...")
 
-        p = performance_profile(d, cost_f, lw=3, title="Performance Profile ($(titlecase(name)))")
-        Plots.pdf(p, "logs/figures/Performance-Profiles-$(titlecase(name))-$(titlecase(size))")
+            p = performance_profile(d, cost_f, lw=3, title="Performance Profile ($(titlecase(name)))")
+            Plots.pdf(p, "logs/figures/Performance-Profiles-$(titlecase(name))-$(titlecase(size))-$(string(pair[2]))")
+        end
     end
 end
