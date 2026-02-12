@@ -5,7 +5,7 @@ function ind_conv(converged)
     return converged ? 1.0 : Inf
 end
 
-function rsfn_compare(solver1=:rsfn_M_adaptive, solver2=:rsfn_meta)
+function rsfn_compare(solver1=:rsfn, solver2=:rsfn_meta)
 
     data = load_stats("logs/data/cutest_full")
 

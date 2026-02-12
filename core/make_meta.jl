@@ -3,7 +3,7 @@ using SolverBenchmark: load_stats, save_stats
 
 include("solvers.jl")
 
-meta_solvers = [:rsfn_adaptive, :rsfn_M_adaptive]
+meta_solvers = [:rsfn, :rsfn_0]
 
 for size in ["small", "medium", "large", "full"]
 

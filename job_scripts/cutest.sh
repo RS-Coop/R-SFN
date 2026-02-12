@@ -6,7 +6,7 @@
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=128G
-#SBATCH --time=12:00:00
+#SBATCH --time=03:00:00
 
 #Memory should be total memory for all cpus
 

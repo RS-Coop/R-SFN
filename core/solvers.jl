@@ -33,7 +33,7 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
                 :rsfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=NaN, adapt=true, levels=1, kwargs...))
 
 rosenwicz_solvers = [:arc, :rsfn_backtrack, :sfn_backtrack, :newton]
-cutest_solvers = [:arc, :rsfn, :rsfn_M]
+cutest_solvers = [:arc, :rsfn, :rsfn_0]
 
 #=
 Stats
