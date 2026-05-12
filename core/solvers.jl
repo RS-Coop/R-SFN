@@ -4,7 +4,7 @@ using DataFrames
 using BenchmarkTools
 using Statistics
 
-using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, backtrack!
+using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, backtrack!, BlockLFASolver
 
 #=
 Solvers
