@@ -4,7 +4,8 @@ include("solvers.jl")
 
 #########
 
-prob = "CYCLOOCFLS"
+# prob = "CYCLOOCFLS"
+prob = "SPIN2LS"
 
 #########
 
@@ -28,8 +29,9 @@ max_time = 30.
 println("Running $(string(solver1))...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-stats_1 = minimize!(copy(x0), f, fg!, H, Val(solver1); solver=BlockLFASolver, enrichment_flag=true, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
-# stats_1 = minimize!(copy(x0), f, fg!, H, Val(solver1); max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, α=0.1, min_depth=1, levels=1, atol=1e-5, rtol=1e-6, history=true)
+# stats_1 = minimize!(copy(x0), f, fg!, H, Val(solver1); max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+stats_1 = minimize!(copy(x0), f, fg!, H, Val(solver1); solver=BlockLFASolver, enrichment_flag=false, M=NaN, α=0.1, block_size=2, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+# stats_1 = minimize!(copy(x0), f, fg!, H, Val(solver1); max_iter=max_iter, max_time=max_time, η=1., M=1e5, adapt=false, α=0.1, min_depth=1, levels=1, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 show(stats_1)
 
@@ -38,7 +40,8 @@ println()
 println("Running $(string(solver2))...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-stats_2 = minimize!(copy(x0), f, fg!, H, Val(solver2); solver=BlockLFASolver, enrichment_flag=false, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+# stats_2 = minimize!(copy(x0), f, fg!, H, Val(solver2); solver=BlockARCSolver, linesearch=search_bARC!, enrichment_flag=true, depth=2, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+stats_2 = minimize!(copy(x0), f, fg!, H, Val(solver2); solver=BlockLFASolver, enrichment_flag=true, M=NaN, α=0.1, block_size=2, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 # stats_2 = minimize!(copy(x0), f, fg!, H, Val(solver2); max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, α=0.25, min_depth=1, levels=1, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 show(stats_2)
