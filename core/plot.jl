@@ -38,7 +38,7 @@ end
 ###############################################################################
 #CUTEst
 
-include("make_meta.jl") #generate meta results
+# include("make_meta.jl") #generate meta results
 
 time_cost(df) = .!df.converged*Inf + df.runtime
 iteration_cost(df) = .!df.converged*Inf + df.iterations
@@ -48,7 +48,7 @@ costs = Dict("time" => time_cost,
             "iterations" => iteration_cost,
             "evaluations" => eval_cost)
 
-file = "logs/data/cutest_full"
+file = "logs/data/cutest_full_block"
 
 data = load_stats(file)
 
@@ -89,7 +89,8 @@ for key in keys(data)
     end
 end
 
-for pair in [(:arc, :rsfn), (:arc, :rsfn_meta)]
+# for pair in [(:arc, :rsfn), (:arc, :rsfn_meta)]
+for pair in [(:rsfn_block_one, :rsfn_block_random, :rsfn_block_prev)]
     data_full = OrderedDict([Symbol(labels[key]) => data[key] for key in pair])
 
     # Split datasets
