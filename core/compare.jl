@@ -7,7 +7,7 @@ end
 
 function rsfn_compare(solver1=:rsfn, solver2=:rsfn_meta)
 
-    data = load_stats("logs/data/cutest_full")
+    data = load_stats("logs/data/cutest_full_block")
 
     df = DataFrame(problem = data[solver1].label,
                     dim = data[solver1].dim,

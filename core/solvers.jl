@@ -19,7 +19,12 @@ labels = Dict(:newton => "Newton (Backtracking LS)",
                 :rsfn_meta => "R-SFN (Meta)",
                 
                 :sfn_backtrack => "SFN (Backtracking LS)",
-                :rsfn_backtrack => "R-SFN (Backtracking LS)")
+                :rsfn_backtrack => "R-SFN (Backtracking LS)",
+                
+                :rsfn_single => "R-SFN (b=1, d)",
+                :rsfn_double => "R-SFN (b=1, 2d)",
+                :rsfn_block_random => "R-SFN (b=2, random)",
+                :rsfn_block_prev => "R-SFN (b=2, prior)")
 
 solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false, kwargs...),
 
@@ -32,13 +37,14 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
                 :sfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=0., adapt=true, levels=1, kwargs...),
                 :rsfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=NaN, adapt=true, levels=1, kwargs...),
                 
-                :rsfn_block_one => (x0, args...; kwargs...) -> rsfn!(x0, args...; solver=BlockLFASolver, M=NaN, enrichment_flag=false, α=0.25, block_size=1, depth=2*ceil(Int, log2(length(x0))), kwargs...),
+                :rsfn_single => (x0, args...; kwargs...) -> rsfn!(x0, args...; solver=BlockLFASolver, M=NaN, enrichment_flag=false, α=0.25, block_size=1, depth=ceil(Int, log2(length(x0))), kwargs...),
+                :rsfn_double => (x0, args...; kwargs...) -> rsfn!(x0, args...; solver=BlockLFASolver, M=NaN, enrichment_flag=false, α=0.25, block_size=1, depth=2*ceil(Int, log2(length(x0))), kwargs...),
                 :rsfn_block_random => (x0, args...; kwargs...) -> rsfn!(x0, args...; solver=BlockLFASolver, M=NaN, enrichment_flag=false, α=0.25, block_size=2, depth=ceil(Int, log2(length(x0))), kwargs...),
                 :rsfn_block_prev => (x0, args...; kwargs...) -> rsfn!(x0, args...; solver=BlockLFASolver, M=NaN, enrichment_flag=true, α=0.25, block_size=2, depth=ceil(Int, log2(length(x0))), kwargs...))
 
 rosenwicz_solvers = [:arc, :rsfn_backtrack, :sfn_backtrack, :newton]
 # cutest_solvers = [:arc, :rsfn, :rsfn_0]
-cutest_solvers = [:rsfn_block_one, :rsfn_block_random, :rsfn_block_prev]
+cutest_solvers = [:rsfn_single, :rsfn_double, :rsfn_block_random, :rsfn_block_prev]
 
 #=
 Stats
