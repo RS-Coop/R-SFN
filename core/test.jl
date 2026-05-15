@@ -4,7 +4,7 @@ include("solvers.jl")
 
 #########
 
-# prob = "CYCLOOCFLS"
+prob = "CYCLOOCFLS"
 # prob = "VESUVIALS"
 # prob = "CHAINWOO"
 
