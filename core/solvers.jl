@@ -4,7 +4,7 @@ using DataFrames
 using BenchmarkTools
 using Statistics
 
-using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, backtrack!
+using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, backtrack!, EigenSolver
 
 #=
 Solvers
@@ -30,10 +30,13 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
                 :rsfn_0 => (args...; kwargs...) -> rsfn!(args...; M=1e-6, adapt=true, α=0.25, levels=1, kwargs...),
                 
                 :sfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=0., adapt=true, levels=1, kwargs...),
-                :rsfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=NaN, adapt=true, levels=1, kwargs...))
+                :rsfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=NaN, adapt=true, levels=1, kwargs...),
+                
+                :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, perturbation_flag=false, M=NaN, α=0.25, kwargs...),
+                :rsfn_eigen_pert => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, perturbation_flag=true, M=NaN, α=0.25, kwargs...),)
 
 rosenwicz_solvers = [:arc, :rsfn_backtrack, :sfn_backtrack, :newton]
-cutest_solvers = [:arc, :rsfn, :rsfn_0]
+cutest_solvers = [:arc, :rsfn_eigen, :rsfn_eigen_pert]
 
 #=
 Stats

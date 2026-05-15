@@ -4,7 +4,7 @@ include("solvers.jl")
 
 #########
 
-prob = "CHAINWOO"
+prob = "STRATEC"
 
 #########
 
@@ -28,8 +28,7 @@ max_time = 30.
 println("Running $(string(solver1))...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-# stats_1 = minimize!(copy(x0), f, fg!, H, Val(solver1); max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
-stats_1 = minimize!(copy(x0), f, fg!, H, Val(solver1); max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, α=0.1, min_depth=1, levels=1, atol=1e-5, rtol=1e-6, history=true)
+stats_1 = minimize!(copy(x0), f, fg!, H, Val(solver1); solver=EigenSolver, perturbation_flag=false, max_iter=max_iter, max_time=max_time, η=1., M=NaN, α=0.25, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 show(stats_1)
 
@@ -38,7 +37,7 @@ println()
 println("Running $(string(solver2))...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-stats_2 = minimize!(copy(x0), f, fg!, H, Val(solver2); max_iter=max_iter, max_time=max_time, η=1., M=NaN, adapt=true, α=0.25, min_depth=1, levels=1, atol=1e-5, rtol=1e-6, history=true)
+stats_2 = minimize!(copy(x0), f, fg!, H, Val(solver2); solver=EigenSolver, perturbation_flag=true, max_iter=max_iter, max_time=max_time, η=1., M=NaN, α=0.25, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 show(stats_2)
 

@@ -19,7 +19,7 @@ using SolverBenchmark: save_stats
 end
 
 # CUTEst problems
-size = "full" #small, medium, large, or full
+size = "small" #small, medium, large, or full
 
 problems = readlines("core/data/cutest_$size.dat")
 
