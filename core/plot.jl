@@ -99,7 +99,8 @@ for pair in [(:rsfn_block_random, :rsfn_single), (:rsfn_block_random, :rsfn_doub
     data_medium = subset_data(data_full, medium_idx)
     data_large  = subset_data(data_full, large_idx)
 
-    for (d, size) in zip([data_small, data_medium, data_large, data_full], ["small", "medium", "large", "full"])
+    # for (d, size) in zip([data_small, data_medium, data_large, data_full], ["small", "medium", "large", "full"])
+    for (d, size) in zip([data_full], ["full"])
         for (name, cost_f) in costs
             println("Plotting $name performance profile...")
 
