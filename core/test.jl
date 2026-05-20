@@ -4,7 +4,7 @@ include("solvers.jl")
 
 #########
 
-prob = "STRATEC"
+prob = "EIGENALS"
 
 #########
 
@@ -28,7 +28,7 @@ max_time = 30.
 println("Running $(string(solver1))...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-stats_1 = minimize!(copy(x0), f, fg!, H, Val(solver1); solver=EigenSolver, perturbation_flag=false, max_iter=max_iter, max_time=max_time, η=1., M=NaN, α=0.25, atol=1e-5, rtol=1e-6, history=true)
+stats_1 = minimize!(copy(x0), f, fg!, H, Val(solver1); perturbation_flag=false, max_iter=max_iter, max_time=max_time, η=1., M=0.0, adapt=true, α=0.25, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 show(stats_1)
 
@@ -37,7 +37,7 @@ println()
 println("Running $(string(solver2))...")
 
 nlp, x0, f, fg!, H = make_model(prob)
-stats_2 = minimize!(copy(x0), f, fg!, H, Val(solver2); solver=EigenSolver, perturbation_flag=true, max_iter=max_iter, max_time=max_time, η=1., M=NaN, α=0.25, atol=1e-5, rtol=1e-6, history=true)
+stats_2 = minimize!(copy(x0), f, fg!, H, Val(solver2); perturbation_flag=true, max_iter=max_iter, max_time=max_time, η=1., M=0.0, adapt=true, α=0.25, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 show(stats_2)
 

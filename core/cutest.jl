@@ -19,7 +19,7 @@ using SolverBenchmark: save_stats
 end
 
 # CUTEst problems
-size = "small" #small, medium, large, or full
+size = "full" #small, medium, large, or full
 
 problems = readlines("core/data/cutest_$size.dat")
 
@@ -90,4 +90,4 @@ for (d, name, min_val, dim) in prob_stats
 end
 
 # Save stats
-save_stats(stats, "logs/data/cutest_$size", force=true)
+save_stats(stats, "logs/data/cutest_$(size)_perturbed", force=true)

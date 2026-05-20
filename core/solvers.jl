@@ -22,7 +22,9 @@ labels = Dict(:newton => "Newton (Backtracking LS)",
                 :rsfn_backtrack => "R-SFN (Backtracking LS)",
                 
                 :rsfn_eigen => "R-SFN (Eigendecomp)",
-                :rsfn_eigen_pert => "R-SFN (Eigendecomp + Perturbed)")
+                :rsfn_eigen_pert => "R-SFN (Eigendecomp + Perturbed)",
+                
+                :rsfn_pert => "R-SFN (Perturbed)")
 
 solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false, kwargs...),
 
@@ -36,10 +38,12 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
                 :rsfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=NaN, adapt=true, levels=1, kwargs...),
                 
                 :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, perturbation_flag=false, M=NaN, α=0.25, kwargs...),
-                :rsfn_eigen_pert => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, perturbation_flag=true, M=NaN, α=0.25, kwargs...),)
+                :rsfn_eigen_pert => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, perturbation_flag=true, M=NaN, α=0.25, kwargs...),
+                
+                :rsfn_pert => (args...; kwargs...) -> rsfn!(args...; perturbation_flag=true, M=NaN, adapt=true, α=0.25, levels=1, kwargs...))
 
 rosenwicz_solvers = [:arc, :rsfn_backtrack, :sfn_backtrack, :newton]
-cutest_solvers = [:arc, :rsfn_eigen, :rsfn_eigen_pert]
+cutest_solvers = [:arc, :rsfn, :rsfn_pert]
 
 #=
 Stats
