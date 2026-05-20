@@ -89,7 +89,8 @@ for key in keys(data)
     end
 end
 
-for pair in [(:arc, :rsfn, :rsfn_pert)]
+# for pair in [(:arc, :rsfn, :rsfn_pert)]
+for pair in [(:arc, :rsfn)]
     data_full = OrderedDict([Symbol(labels[key]) => data[key] for key in pair])
 
     # Split datasets
@@ -97,7 +98,8 @@ for pair in [(:arc, :rsfn, :rsfn_pert)]
     data_medium = subset_data(data_full, medium_idx)
     data_large  = subset_data(data_full, large_idx)
 
-    for (d, size) in zip([data_small, data_medium, data_large, data_full], ["small", "medium", "large", "full"])
+    # for (d, size) in zip([data_small, data_medium, data_large, data_full], ["small", "medium", "large", "full"])
+    for (d, size) in zip([data_full], ["full"])
         for (name, cost_f) in costs
             println("Plotting $name performance profile...")
 
