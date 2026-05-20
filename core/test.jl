@@ -49,43 +49,41 @@ show(stats_2)
 
 #########
 
-println(norm(x1-x2))
-
 #
 gplot= plot(xlabel="Iteration",
                 ylabel="Gradient Norm",
                 yaxis=:log,
-                legend=false)
+                legend=:bottomright)
 
-plot!(gplot, collect(0:length(stats_1.g_seq)-1), stats_1.g_seq, w=3, label=string(solver1))
-plot!(gplot, collect(0:length(stats_2.g_seq)-1), stats_2.g_seq, w=3, label=string(solver2))
+plot!(gplot, collect(0:length(stats_1.g_seq)-1), stats_1.g_seq, w=3, label="R-SFN (b=1)")
+plot!(gplot, collect(0:length(stats_2.g_seq)-1), stats_2.g_seq, w=3, label="R-SFN (b=2)")
 
-#
-kplot = plot(xlabel="Iteration",
-                ylabel="Krylov Iterations",
-                yaxis=:log,
-                legend=false)
+# #
+# kplot = plot(xlabel="Iteration",
+#                 ylabel="Krylov Iterations",
+#                 yaxis=:log,
+#                 legend=false)
 
-plot!(kplot, collect(0:length(stats_1.k_seq)-1), stats_1.k_seq, w=3, label=string(solver1))
-plot!(kplot, collect(0:length(stats_2.k_seq)-1), stats_2.k_seq, w=3, label=string(solver2))
+# plot!(kplot, collect(0:length(stats_1.k_seq)-1), stats_1.k_seq, w=3, label=string(solver1))
+# plot!(kplot, collect(0:length(stats_2.k_seq)-1), stats_2.k_seq, w=3, label=string(solver2))
 
-#
-rplot = plot(xlabel="Iteration",
-                ylabel="Residual Norm",
-                yaxis=:log,
-                legend=false)
+# #
+# rplot = plot(xlabel="Iteration",
+#                 ylabel="Residual Norm",
+#                 yaxis=:log,
+#                 legend=false)
 
-plot!(rplot, collect(0:length(stats_1.r_seq)-1), stats_1.r_seq .+ 1e-8, w=3, label=string(solver1))
-plot!(rplot, collect(0:length(stats_2.r_seq)-1), stats_2.r_seq .+ 1e-8, w=3, label=string(solver2))
+# plot!(rplot, collect(0:length(stats_1.r_seq)-1), stats_1.r_seq .+ 1e-8, w=3, label=string(solver1))
+# plot!(rplot, collect(0:length(stats_2.r_seq)-1), stats_2.r_seq .+ 1e-8, w=3, label=string(solver2))
 
-#
-lplot = plot(xlabel="Iteration",
-                ylabel="Regularization",
-                yaxis=:log,
-                legend=true)
+# #
+# lplot = plot(xlabel="Iteration",
+#                 ylabel="Regularization",
+#                 yaxis=:log,
+#                 legend=true)
 
-plot!(lplot, collect(0:length(stats_1.λ_seq)-1), stats_1.λ_seq .+ 1e-8, w=3, label=string(solver1))
-plot!(lplot, collect(0:length(stats_2.λ_seq)-1), stats_2.λ_seq .+ 1e-8, w=3, label=string(solver2))
+# plot!(lplot, collect(0:length(stats_1.λ_seq)-1), stats_1.λ_seq .+ 1e-8, w=3, label=string(solver1))
+# plot!(lplot, collect(0:length(stats_2.λ_seq)-1), stats_2.λ_seq .+ 1e-8, w=3, label=string(solver2))
 
-plot(gplot, kplot, rplot, lplot)
+plot(gplot)
 savefig("logs/figures/$(prob).pdf")

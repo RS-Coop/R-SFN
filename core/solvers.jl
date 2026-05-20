@@ -21,10 +21,10 @@ labels = Dict(:newton => "Newton (Backtracking LS)",
                 :sfn_backtrack => "SFN (Backtracking LS)",
                 :rsfn_backtrack => "R-SFN (Backtracking LS)",
                 
-                :rsfn_single => "R-SFN (b=1, d)",
-                :rsfn_double => "R-SFN (b=1, 2d)",
+                :rsfn_single => "R-SFN (b=1)",
+                :rsfn_double => "R-SFN (b=1, 2m)",
                 :rsfn_block_random => "R-SFN (b=2, random)",
-                :rsfn_block_prev => "R-SFN (b=2, prior)")
+                :rsfn_block_prev => "R-SFN (b=2)")
 
 solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false, kwargs...),
 
