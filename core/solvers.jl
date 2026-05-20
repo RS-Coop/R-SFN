@@ -19,7 +19,10 @@ labels = Dict(:newton => "Newton (Backtracking LS)",
                 :rsfn_meta => "R-SFN (Meta)",
                 
                 :sfn_backtrack => "SFN (Backtracking LS)",
-                :rsfn_backtrack => "R-SFN (Backtracking LS)")
+                :rsfn_backtrack => "R-SFN (Backtracking LS)",
+                
+                :rsfn_eigen => "R-SFN (Eigendecomp)",
+                :rsfn_eigen_pert => "R-SFN (Eigendecomp + Perturbed)")
 
 solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false, kwargs...),
 
