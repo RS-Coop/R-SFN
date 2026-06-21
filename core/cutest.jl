@@ -21,9 +21,9 @@ end
 # CUTEst problems
 size = "full" #small, medium, large, or full
 
-if size == "full"
-    cutest_solvers = cutest_full_solvers
-elseif size == "small"
+cutest_solvers = cutest_full_solvers
+
+if size == "small"
     cutest_solvers = cutest_small_solvers
 end
 
