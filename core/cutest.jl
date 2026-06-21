@@ -2,14 +2,15 @@ using Distributed
 using SolverBenchmark: save_stats
 
 # CUTEst problems
-size = "full" #small, medium, large, or full
 
 @everywhere begin
     using CUTEst, NLPModels
     using LinearAlgebra
     using Random
 
-    const GLOBAL_SEED = 71757
+    const SIZE = "full" #small, medium, large, or full
+
+    const GLOBAL_SEED = UInt(71757)
 
     Random.seed!(GLOBAL_SEED)
 
@@ -20,14 +21,14 @@ size = "full" #small, medium, large, or full
     const max_iter = typemax(Int) - 1
     const max_time = 600 #3600
 
-    if size == "small"
+    if SIZE == "small"
         const cutest_solvers = cutest_small_solvers
     else
         const cutest_solvers = cutest_full_solvers
     end
 end
 
-problems = readlines("core/data/cutest_$size.dat")
+problems = readlines("core/data/cutest_$SIZE.dat")
 
 println("Running $(length(problems)) CUTEst problems...")
 println("Using $(cutest_solvers)")
@@ -48,7 +49,9 @@ stats = Dict(name => make_df() for name in cutest_solvers)
 
     min_val = Inf
 
-    for key in shuffle(cutest_solvers)
+    rng = Random.Xoshiro(hash(problem, GLOBAL_SEED))
+
+    for key in shuffle(rng, cutest_solvers)
         solver_stats = QuasiNewtonStats{typeof(x0[1])}(true)
 
         try
@@ -96,4 +99,4 @@ for (d, name, min_val, dim) in prob_stats
 end
 
 # Save stats
-save_stats(stats, "logs/data/cutest_$(size)", force=true)
+save_stats(stats, "logs/data/cutest_$(SIZE)", force=true)
