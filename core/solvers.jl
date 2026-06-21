@@ -4,7 +4,7 @@ using DataFrames
 using BenchmarkTools
 using Statistics
 
-using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, backtrack!, BlockLFASolver
+using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, backtrack!, BlockLFASolver, EigenSolver
 
 #=
 Solvers
@@ -37,13 +37,18 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
                 :sfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=0., adapt=true, levels=1, kwargs...),
                 :rsfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=NaN, adapt=true, levels=1, kwargs...),
                 
+                :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, perturbation_flag=false, M=NaN, α=0.25, kwargs...),
+                :rsfn_eigen_pert => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, perturbation_flag=true, M=NaN, α=0.25, kwargs...),
+                
+                :rsfn_pert => (args...; kwargs...) -> rsfn!(args...; perturbation_flag=true, M=NaN, adapt=true, α=0.25, levels=1, kwargs...),
+                
                 :rsfn_single => (x0, args...; kwargs...) -> rsfn!(x0, args...; solver=BlockLFASolver, M=NaN, enrichment_flag=false, α=0.25, block_size=1, depth=ceil(Int, log2(length(x0))), kwargs...),
                 :rsfn_double => (x0, args...; kwargs...) -> rsfn!(x0, args...; solver=BlockLFASolver, M=NaN, enrichment_flag=false, α=0.25, block_size=1, depth=2*ceil(Int, log2(length(x0))), kwargs...),
                 :rsfn_block_random => (x0, args...; kwargs...) -> rsfn!(x0, args...; solver=BlockLFASolver, M=NaN, enrichment_flag=false, α=0.25, block_size=2, depth=ceil(Int, log2(length(x0))), kwargs...),
                 :rsfn_block_prev => (x0, args...; kwargs...) -> rsfn!(x0, args...; solver=BlockLFASolver, M=NaN, enrichment_flag=true, α=0.25, block_size=2, depth=ceil(Int, log2(length(x0))), kwargs...))
 
 rosenwicz_solvers = [:arc, :rsfn_backtrack, :sfn_backtrack, :newton]
-# cutest_solvers = [:arc, :rsfn, :rsfn_0]
+# cutest_solvers = [:arc, :rsfn, :rsfn_pert]
 cutest_solvers = [:rsfn_single, :rsfn_double, :rsfn_block_random, :rsfn_block_prev]
 
 #=

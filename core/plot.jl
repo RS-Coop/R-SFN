@@ -48,7 +48,7 @@ costs = Dict("time" => time_cost,
             "iterations" => iteration_cost,
             "evaluations" => eval_cost)
 
-file = "logs/data/cutest_full_block"
+file = "logs/data/cutest_full_perturbed"
 
 data = load_stats(file)
 
@@ -89,9 +89,8 @@ for key in keys(data)
     end
 end
 
-# for pair in [(:arc, :rsfn), (:arc, :rsfn_meta)]
-# for pair in [(:rsfn_single, :rsfn_double, :rsfn_block_random, :rsfn_block_prev)]
-for pair in [(:rsfn_block_prev, :rsfn_single), (:rsfn_block_prev, :rsfn_double)]
+# for pair in [(:arc, :rsfn, :rsfn_pert)]
+for pair in [(:arc, :rsfn)]
     data_full = OrderedDict([Symbol(labels[key]) => data[key] for key in pair])
 
     # Split datasets

@@ -90,4 +90,4 @@ for (d, name, min_val, dim) in prob_stats
 end
 
 # Save stats
-save_stats(stats, "logs/data/cutest_$size", force=true)
+save_stats(stats, "logs/data/cutest_$(size)_perturbed", force=true)

@@ -4,6 +4,7 @@ include("solvers.jl")
 
 #########
 
+prob = "EIGENALS"
 prob = "CYCLOOCFLS"
 # prob = "VESUVIALS"
 # prob = "CHAINWOO"
