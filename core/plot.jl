@@ -38,7 +38,7 @@ end
 ###############################################################################
 #CUTEst
 
-# include("make_meta.jl") #generate meta results
+include("make_meta.jl") #generate meta results
 
 time_cost(df) = .!df.converged*Inf + df.runtime
 iteration_cost(df) = .!df.converged*Inf + df.iterations
@@ -48,7 +48,7 @@ costs = Dict("time" => time_cost,
             "iterations" => iteration_cost,
             "evaluations" => eval_cost)
 
-file = "logs/data/cutest_full_perturbed"
+file = "logs/data/cutest_full"
 
 data = load_stats(file)
 
@@ -89,8 +89,7 @@ for key in keys(data)
     end
 end
 
-# for pair in [(:arc, :rsfn, :rsfn_pert)]
-for pair in [(:arc, :rsfn)]
+for pair in [(:arc, :rsfn), (:arc, :rsfn_meta), (:rsfn, :rsfn_lfa_perturbed)]
     data_full = OrderedDict([Symbol(labels[key]) => data[key] for key in pair])
 
     # Split datasets
@@ -98,8 +97,7 @@ for pair in [(:arc, :rsfn)]
     data_medium = subset_data(data_full, medium_idx)
     data_large  = subset_data(data_full, large_idx)
 
-    # for (d, size) in zip([data_small, data_medium, data_large, data_full], ["small", "medium", "large", "full"])
-    for (d, size) in zip([data_full], ["full"])
+    for (d, size) in zip([data_medium, data_full], ["medium", "full"])
         for (name, cost_f) in costs
             println("Plotting $name performance profile...")
 
@@ -107,4 +105,32 @@ for pair in [(:arc, :rsfn)]
             Plots.pdf(p, "logs/figures/Performance-Profiles-$(titlecase(name))-$(titlecase(size))-$(string(pair[2]))")
         end
     end
+end
+
+# Do cutest small with eigen results separately
+
+data = load_stats("logs/data/cutest_small")
+
+for key in keys(data)
+    println("$key: $(sum(data[key].converged))/$(length(data[key].converged)) total converged")
+
+    df = deepcopy(data[key])
+
+    for col in names(df)
+        df[!, col] = [isa(x, AbstractVector) ?
+            "$(x[1] === missing ? "missing" : @sprintf("%.3e", x[1])), $(x[2] === missing ? "missing" : @sprintf("%.3e", x[2]))" : x
+            for x in df[!, col]]
+    end
+
+    # Write to file
+    open("logs/tables/$(key).txt", "w") do io
+        show(io, "text/plain", df)
+    end
+end
+
+for (name, cost_f) in costs
+    println("Plotting $name performance profile...")
+
+    p = performance_profile(data, cost_f, lw=3, title="Performance Profile ($(titlecase(name)))")
+    Plots.pdf(p, "logs/figures/Performance-Profiles-$(titlecase(name))-small-$(string(pair[2]))")
 end

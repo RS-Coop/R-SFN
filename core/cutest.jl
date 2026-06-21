@@ -21,6 +21,12 @@ end
 # CUTEst problems
 size = "full" #small, medium, large, or full
 
+if size == "full"
+    cutest_solvers = cutest_full_solvers
+elseif size == "small"
+    cutest_solvers = cutest_small_solvers
+end
+
 problems = readlines("core/data/cutest_$size.dat")
 
 println("Running $(length(problems)) CUTEst problems...")
@@ -90,4 +96,4 @@ for (d, name, min_val, dim) in prob_stats
 end
 
 # Save stats
-save_stats(stats, "logs/data/cutest_$(size)_perturbed", force=true)
+save_stats(stats, "logs/data/cutest_$(size)", force=true)

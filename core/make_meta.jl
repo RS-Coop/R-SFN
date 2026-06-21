@@ -5,40 +5,37 @@ include("solvers.jl")
 
 meta_solvers = [:rsfn, :rsfn_0]
 
-for size in ["small", "medium", "large", "full"]
+file = "logs/data/cutest_full"
 
-    file = "logs/data/cutest_" * size
+if isfile(file)
 
-    if isfile(file)
+    data = load_stats(file)
 
-        data = load_stats(file)
+    df = make_df()
 
-        df = make_df()
+    for i=1:nrow(data[meta_solvers[1]])
+        best = 0
+        min_time = Inf
+        min_error = Inf
 
-        for i=1:nrow(data[meta_solvers[1]])
-            best = 0
-            min_time = Inf
-            min_error = Inf
+        for (j, solver) in enumerate(meta_solvers)
+            row = data[solver][i,:]
 
-            for (j, solver) in enumerate(meta_solvers)
-                row = data[solver][i,:]
-
-                if row[:converged] && row[:runtime] < min_time
-                    best = j
-                    min_time = row[:runtime]
-                elseif best == 0 && row[:relative_error] < min_error
-                    best = j
-                end
+            if row[:converged] && row[:runtime] < min_time
+                best = j
+                min_time = row[:runtime]
+            elseif best == 0 && row[:relative_error] < min_error
+                best = j
             end
-
-            push!(df, data[meta_solvers[best]][i,:])
-            df[i,:status] = String(meta_solvers[best])
-
         end
 
-        data[:rsfn_meta] = df
+        push!(df, data[meta_solvers[best]][i,:])
+        df[i,:status] = String(meta_solvers[best])
 
-        save_stats(data, file, force=true)
-        
     end
+
+    data[:rsfn_meta] = df
+
+    save_stats(data, file, force=true)
+    
 end
