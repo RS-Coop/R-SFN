@@ -1,6 +1,9 @@
 using Distributed
 using SolverBenchmark: save_stats
 
+# CUTEst problems
+size = "full" #small, medium, large, or full
+
 @everywhere begin
     using CUTEst, NLPModels
     using LinearAlgebra
@@ -16,18 +19,13 @@ using SolverBenchmark: save_stats
 
     const max_iter = typemax(Int) - 1
     const max_time = 600 #3600
+
+    if size == "small"
+        const cutest_solvers = cutest_small_solvers
+    else
+        const cutest_solvers = cutest_full_solvers
+    end
 end
-
-# CUTEst problems
-size = "full" #small, medium, large, or full
-
-cutest_solvers = cutest_full_solvers
-
-if size == "small"
-    cutest_solvers = cutest_small_solvers
-end
-
-@everywhere const cutest_solvers = $cutest_solvers
 
 problems = readlines("core/data/cutest_$size.dat")
 
