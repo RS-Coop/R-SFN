@@ -27,6 +27,8 @@ if size == "small"
     cutest_solvers = cutest_small_solvers
 end
 
+@everywhere const cutest_solvers = $cutest_solvers
+
 problems = readlines("core/data/cutest_$size.dat")
 
 println("Running $(length(problems)) CUTEst problems...")
