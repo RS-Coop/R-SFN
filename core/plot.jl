@@ -89,7 +89,7 @@ for key in keys(data)
     end
 end
 
-for pair in [(:arc, :rsfn), (:arc, :rsfn_meta), (:rsfn, :rsfn_lfa_perturbed)]
+for pair in [(:arc, :rsfn), (:arc, :rsfn_meta), (:rsfn, :rsfn_lfa_perturbed), (:arc, :rsfn_backtrack)]
     data_full = OrderedDict([Symbol(labels[key]) => data[key] for key in pair])
 
     # Split datasets
@@ -128,9 +128,11 @@ for key in keys(data)
     end
 end
 
+data_eigen = OrderedDict([Symbol(labels[key]) => data[key] for key in keys(data)])
+
 for (name, cost_f) in costs
     println("Plotting $name performance profile...")
 
-    p = performance_profile(data, cost_f, lw=3, title="Performance Profile ($(titlecase(name)))")
-    Plots.pdf(p, "logs/figures/Performance-Profiles-$(titlecase(name))-small-$(string(pair[2]))")
+    p = performance_profile(data_eigen, cost_f, lw=3, title="Performance Profile ($(titlecase(name)))")
+    Plots.pdf(p, "logs/figures/Performance-Profiles-$(titlecase(name))-small-eigen")
 end
