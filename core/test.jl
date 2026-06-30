@@ -8,7 +8,7 @@ include("solvers.jl")
 # prob = "CYCLOOCFLS"
 # prob = "VESUVIALS"
 # prob = "CHAINWOO"
-prob = "EIGENBLS"
+prob = "VESUVIALS"
 
 #########
 
@@ -32,8 +32,8 @@ max_time = 30.
 println("Running $(string(solver1))...")
 
 nlp, x1, f, fg!, H = make_model(prob)
-stats_1 = minimize!(x1, f, fg!, H, Val(solver1); perturbation=false, M=NaN, α=0.5, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
-# stats_1 = minimize!(x1, f, fg!, H, Val(solver1); solver=BlockLFASolver, enrichment_flag=false, M=NaN, α=0.25, block_size=1, depth=2*ceil(Int, log2(length(x1))), max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+# stats_1 = minimize!(x1, f, fg!, H, Val(solver1); perturbation=true, M=1e-6, depth=5, α=0.25, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+stats_1 = minimize!(x1, f, fg!, H, Val(solver1); solver=EigenSolver, M=NaN, α=0.25, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 # stats_1 = minimize!(copy(x0), f, fg!, H, Val(solver1); max_iter=max_iter, max_time=max_time, η=1., M=1e5, adapt=false, α=0.1, min_depth=1, levels=1, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 show(stats_1)
