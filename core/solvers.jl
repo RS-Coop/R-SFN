@@ -4,7 +4,7 @@ using DataFrames
 using BenchmarkTools
 using Statistics
 
-using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, backtrack!, EigenSolver, BlockLFASolver
+using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, EigenSolver, BlockLFASolver
 
 #=
 Solvers
@@ -17,7 +17,7 @@ labels = Dict(:newton => "Newton (Backtracking LS)",
                 :rsfn => "R-SFN (LFA)",
                 :rsfn_0 => "R-SFN (Small M₀)",
                 :rsfn_eigen => "R-SFN (Eigen)",
-                :rsfn_eigen_perturbed => "R-SFN (Eigen, Perturbed)",
+                :rsfn_eigen_nostep => "R-SFN (Eigen, Simple)",
                 
                 :rsfn_meta => "R-SFN (Meta)",
                 
@@ -34,13 +34,10 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
                 :arc => (args...; kwargs...) -> arc!(args...; kwargs...),
 
                 :sfn => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=true, levels=1, kwargs...),
-                :rsfn => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, perturbation=true, levels=1, kwargs...),
-                :rsfn_0 => (args...; kwargs...) -> rsfn!(args...; M=1e-6, adapt=true, perturbation=true, levels=1, kwargs...),
-                :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, perturbation=false, M=NaN, kwargs...),
-                :rsfn_eigen_perturbed => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, perturbation=true, M=NaN, kwargs...),
-                
-                :sfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=0., adapt=true, levels=1, kwargs...),
-                :rsfn_backtrack => (args...; kwargs...) -> rsfn!(args...; linesearch=backtrack!, M=NaN, adapt=true, levels=1, kwargs...),
+                :rsfn => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, eigenstep=true, levels=1, kwargs...),
+                :rsfn_0 => (args...; kwargs...) -> rsfn!(args...; M=1e-6, adapt=true, eigenstep=true, levels=1, kwargs...),
+                :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, eigenstep=true, M=NaN, kwargs...),
+                :rsfn_eigen_nostep => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, eigenstep=false, M=NaN, kwargs...),
                 
                 :rsfn_single => (x0, args...; kwargs...) -> rsfn!(x0, args...; solver=BlockLFASolver, M=NaN, enrichment=false, block_size=1, depth=ceil(Int, log2(length(x0))), kwargs...),
                 :rsfn_double => (x0, args...; kwargs...) -> rsfn!(x0, args...; solver=BlockLFASolver, M=NaN, enrichment=false, block_size=1, depth=2*ceil(Int, log2(length(x0))), kwargs...),
@@ -49,7 +46,7 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
 
 rosenwicz_solvers = [:newton, :arc, :rsfn, :sfn]
 cutest_full_solvers = [:arc, :rsfn, :rsfn_0]
-cutest_small_solvers = [:rsfn_eigen, :rsfn_eigen_perturbed]
+cutest_small_solvers = [:rsfn_eigen, :rsfn_eigen_nostep]
 cutest_block_solvers = [:rsfn_single, :rsfn_double, :rsfn_block_random, :rsfn_block_prev]
 
 #=
