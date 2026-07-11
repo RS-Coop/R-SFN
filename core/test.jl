@@ -8,8 +8,8 @@ include("solvers.jl")
 # prob = "CYCLOOCFLS"
 # prob = "VESUVIALS"
 # prob = "CHAINWOO"
-# prob = "JUDGE"
-prob = "YATP1LS"
+prob = "JUDGE"
+# prob = "YATP1LS"
 
 #########
 
@@ -33,7 +33,8 @@ max_time = 30.
 println("Running $(string(solver1))...")
 
 nlp, x1, f, fg!, H = make_model(prob)
-stats_1 = minimize!(x1, f, fg!, H, Val(solver1); eigenstep=true, M=NaN, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+# stats_1 = minimize!(x1, f, fg!, H, Val(solver1); eigenstep=true, M=NaN, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+stats_1 = solvers[:rsfn_0](x1, f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 # stats_1 = minimize!(x1, f, fg!, H, Val(solver1); solver=EigenSolver, eigenstep=true, M=NaN, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 show(stats_1)
