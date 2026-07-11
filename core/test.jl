@@ -6,9 +6,10 @@ include("solvers.jl")
 
 # prob = "EIGENALS"
 # prob = "CYCLOOCFLS"
-prob = "VESUVIALS"
+# prob = "VESUVIALS"
 # prob = "CHAINWOO"
 # prob = "JUDGE"
+prob = "YATP1LS"
 
 #########
 
@@ -26,7 +27,7 @@ end
 solver1 = :rsfn
 solver2 = :arc
 
-max_iter = 10
+max_iter = 20
 max_time = 30.
 
 println("Running $(string(solver1))...")
