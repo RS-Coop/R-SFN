@@ -89,7 +89,7 @@ for key in keys(data)
     end
 end
 
-for pair in [(:arc, :rsfn), (:arc, :rsfn_meta)]#, (:rsfn, :rsfn_lfa_perturbed)]
+for pair in [(:arc, :rsfn), (:arc, :rsfn_0), (:arc, :rsfn_meta), (:arc, :rsfn_M)]
     data_full = OrderedDict([Symbol(labels[key]) => data[key] for key in pair])
 
     # Split datasets
