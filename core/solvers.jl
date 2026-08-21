@@ -34,14 +34,13 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
 
                 :rsfn => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, eigenstep=true, kwargs...),
                 :rsfn_0 => (args...; kwargs...) -> rsfn!(args...; M=1e0, adapt=true, eigenstep=true, kwargs...),
-                :rsfn_M => (args...; kwargs...) -> rsfn!(args...; M=1e0, adapt=true, eigenstep=true, linesearch=search_M!, kwargs...),
-                :rsfn_armijo => (args...; kwargs...) -> rsfn!(args...; M=NaN, adapt=true, eigenstep=true, linesearch=armijo!, kwargs...),
+                :rsfn_M => (args...; kwargs...) -> rsfn!(args...;  linesearch=search_M!, M=1e0, M₊=1e1, M₋=1e-1, adapt=true, eigenstep=true, kwargs...),
 
-                :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, eigenstep=true, M=1e0, kwargs...),
-                :rsfn_eigen_nostep => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, eigenstep=false, M=1e0, kwargs...),
+                :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=1e0, eigenstep=true, kwargs...),
+                :rsfn_eigen_nostep => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=1e0, eigenstep=false, kwargs...),
 
-                :rsfn_M_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=1e0, adapt=true, eigenstep=true, linesearch=search_M!, kwargs...),
-                :rsfn_M_eigen_nostep => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=1e0, adapt=true, eigenstep=false, linesearch=search_M!, kwargs...))
+                :rsfn_M_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, linesearch=search_M!, M=1e0, eigenstep=true, kwargs...),
+                :rsfn_M_eigen_nostep => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, linesearch=search_M!, M=1e0, eigenstep=false, kwargs...))
 
 rosenwicz_solvers = [:newton, :arc, :rsfn, :sfn]
 cutest_full_solvers = [:arc, :rsfn, :rsfn_0, :rsfn_M]
@@ -77,7 +76,7 @@ function make_df()
                         f_seq = Vector{Union{Float64,Missing}}[],
                         g_seq = Vector{Union{Float64,Missing}}[],
                         r_seq = Vector{Union{Float64,Missing}}[],
-                        λ_seq = Vector{Union{Float64,Missing}}[],
+                        M_seq = Vector{Union{Float64,Missing}}[],
                         k_seq = Vector{Union{Int,Missing}}[],
                         relative_error = Float64[],
                         status = String[])
