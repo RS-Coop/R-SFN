@@ -89,7 +89,7 @@ for key in keys(data)
     end
 end
 
-for pair in [(:arc, :rsfn), (:arc, :rsfn_0), (:arc, :rsfn_meta), (:arc, :rsfn_M)]
+for pair in [(:arc, :rsfn), (:arc, :rsfn_0), (:arc, :rsfn_meta), (:arc, :rsfn_M), (:arc, :rsfn_M0), (:arc, :rsfn_M_meta)]
     data_full = OrderedDict([Symbol(labels[key]) => data[key] for key in pair])
 
     # Split datasets
@@ -123,8 +123,10 @@ for key in keys(data)
     end
 
     # Write to file
-    open("logs/tables/$(key).txt", "w") do io
-        show(io, "text/plain", df)
+    if key != :arc
+        open("logs/tables/$(key).txt", "w") do io
+            show(io, "text/plain", df)
+        end
     end
 end
 
