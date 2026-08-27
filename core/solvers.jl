@@ -34,7 +34,8 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
 
                 :rsfn => (args...; kwargs...) -> rsfn!(args...; linesearch=search_η!, M=NaN, M₊=2.0, M₋=0.25, adapt=true, eigenstep=true, kwargs...),
                 :rsfn_0 => (args...; kwargs...) -> rsfn!(args...; linesearch=search_η!, M=1e0, M₊=2.0, M₋=0.25, adapt=true, eigenstep=true, kwargs...),
-                :rsfn_M => (args...; kwargs...) -> rsfn!(args...;  linesearch=search_M!, M=1e0, M₊=2.0, M₋=0.25, adapt=true, eigenstep=true, kwargs...),
+                :rsfn_M => (args...; kwargs...) -> rsfn!(args...;  linesearch=search_M!, M=NaN, M₊=2.0, M₋=0.25, adapt=true, eigenstep=true, kwargs...),
+                :rsfn_M0 => (args...; kwargs...) -> rsfn!(args...;  linesearch=search_M!, M=1e0, M₊=2.0, M₋=0.25, adapt=true, eigenstep=true, kwargs...),
 
                 :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=1e0, eigenstep=true, kwargs...),
                 :rsfn_eigen_nostep => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=1e0, eigenstep=false, kwargs...),
@@ -43,7 +44,7 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
                 :rsfn_M_eigen_nostep => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, linesearch=search_M!, M=1e0, eigenstep=false, kwargs...))
 
 rosenwicz_solvers = [:newton, :arc, :rsfn, :sfn]
-cutest_full_solvers = [:arc, :rsfn, :rsfn_0, :rsfn_M]
+cutest_full_solvers = [:arc, :rsfn, :rsfn_0, :rsfn_M, :rsfn_M0]
 cutest_small_solvers = [:rsfn_eigen, :rsfn_eigen_nostep, :rsfn_M_eigen, :rsfn_M_eigen_nostep]
 
 #=
