@@ -8,7 +8,7 @@ using SolverBenchmark: save_stats
     using LinearAlgebra
     using Random
 
-    const SIZE = "full" #small, medium, large, or full
+    const SIZE = "small" #small, medium, large, or full
 
     const GLOBAL_SEED = UInt(71757)
 
@@ -56,7 +56,7 @@ stats = Dict(name => make_df() for name in cutest_solvers)
     for key in cutest_solvers
         nlp, x0, f, fg!, H = make_model(problem)
         try
-            solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+            solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=10.0, atol=1e-5, rtol=1e-6, history=true)
         finally
             finalize(nlp)
         end
