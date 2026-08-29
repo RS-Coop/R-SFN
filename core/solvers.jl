@@ -38,7 +38,7 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
 
 rosenwicz_solvers = [:newton, :arc, :rsfn, :sfn]
 cutest_full_solvers = [:arc, :rsfn, :rsfn_0]
-cutest_small_solvers = [:arc, :rsfn_eigen, :rsfn_0_eigen]
+cutest_small_solvers = [:rsfn_eigen, :rsfn_0_eigen]
 
 #=
 Stats
