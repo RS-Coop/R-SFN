@@ -55,8 +55,9 @@ stats = Dict(name => make_df() for name in cutest_solvers)
     # Warmup
     for key in cutest_solvers
         nlp, x0, f, fg!, H = make_model(problem)
+        dim = length(x0)
         try
-            solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=10.0, atol=1e-5, rtol=1e-6, history=true)
+            solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=10, atol=1e-5, rtol=1e-6, history=true)
         finally
             finalize(nlp)
         end
@@ -103,9 +104,9 @@ for (d, name, min_val, dim) in prob_stats
     for (solver, solver_stats) in d
 
         solver_min = solver_stats.f_seq[end]
-        re = abs(solver_min-min_val)/min_val
+        error = abs(solver_min-min_val)
 
-        update_stats!(stats[solver], solver_stats, (:label, name), (:relative_error, re), (:dim, dim))
+        update_stats!(stats[solver], solver_stats, (:label, name), (:absolute_error, error), (:dim, dim))
 
     end
 end

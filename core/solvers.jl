@@ -4,7 +4,7 @@ using DataFrames
 using BenchmarkTools
 using Statistics
 
-using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, EigenSolver, BlockLFASolver, search_M!, search_η!, armijo!
+using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, EigenSolver, search_M!, search_η!
 
 #=
 Solvers
@@ -81,6 +81,6 @@ function make_df()
                         r_seq = Vector{Union{Float64,Missing}}[],
                         M_seq = Vector{Union{Float64,Missing}}[],
                         k_seq = Vector{Union{Int,Missing}}[],
-                        relative_error = Float64[],
+                        absolute_error = Float64[],
                         status = String[])
 end
