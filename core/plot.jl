@@ -73,7 +73,11 @@ function subset_data(data, idx)
 end
 
 for key in keys(data)
+    println("$key: $(sum(data[key][small_idx,:converged]))/$(length(small_idx)) small converged")
+    println("$key: $(sum(data[key][medium_idx,:converged]))/$(length(medium_idx)) medium converged")
+    println("$key: $(sum(data[key][large_idx,:converged]))/$(length(large_idx)) large converged")
     println("$key: $(sum(data[key].converged))/$(length(data[key].converged)) total converged")
+    println()
 
     df = deepcopy(data[key])
 
@@ -89,7 +93,7 @@ for key in keys(data)
     end
 end
 
-for pair in [(:arc, :rsfn), (:arc, :rsfn_0), (:arc, :rsfn_meta), (:arc, :rsfn_M), (:arc, :rsfn_M0), (:arc, :rsfn_M_meta)]
+for pair in [(:arc, :rsfn), (:arc, :rsfn_0), (:arc, :rsfn_meta)]
     data_full = OrderedDict([Symbol(labels[key]) => data[key] for key in pair])
 
     # Split datasets
@@ -112,7 +116,7 @@ end
 data = load_stats("logs/data/cutest_small")
 
 for key in keys(data)
-    println("$key: $(sum(data[key].converged))/$(length(data[key].converged)) total converged")
+    println("$key: $(sum(data[key].converged))/$(length(data[key].converged)) small converged")
 
     df = deepcopy(data[key])
 
