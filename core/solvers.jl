@@ -32,13 +32,15 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
 
                 :rsfn => (args...; kwargs...) -> rsfn!(args...; M=NaN, M₊=1e1, M₋=0.5, adapt=true, eigenstep=true, kwargs...),
                 :rsfn_0 => (args...; kwargs...) -> rsfn!(args...; M=1e0, M₊=1e1, M₋=0.5, adapt=true, eigenstep=true, kwargs...),
+                :rsfn_nopert => (args...; kwargs...) -> rsfn!(args...; M=NaN, M₊=1e1, M₋=0.5, adapt=true, eigenstep=false, kwargs...),
 
                 :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=NaN, M₊=1e1, M₋=0.5, eigenstep=true, kwargs...),
-                :rsfn_0_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=1e0, M₊=1e1, M₋=0.5, eigenstep=true, kwargs...))
+                :rsfn_0_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=1e0, M₊=1e1, M₋=0.5, eigenstep=true, kwargs...),
+                :rsfn_eigen_nopert => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=NaN, M₊=1e1, M₋=0.5, eigenstep=false, kwargs...),)
 
 rosenwicz_solvers = [:newton, :arc, :rsfn, :sfn]
-cutest_full_solvers = [:arc, :rsfn, :rsfn_0]
-cutest_small_solvers = [:rsfn_eigen, :rsfn_0_eigen]
+cutest_full_solvers = [:arc, :rsfn, :rsfn_0, :rsfn_nopert]
+cutest_small_solvers = [:rsfn_eigen, :rsfn_0_eigen, :rsfn_eigen_nopert]
 
 #=
 Stats
