@@ -72,6 +72,6 @@ function make_df()
                         r_seq = Vector{Union{Float64,Missing}}[],
                         M_seq = Vector{Union{Float64,Missing}}[],
                         k_seq = Vector{Union{Int,Missing}}[],
-                        absolute_error = Float64[],
+                        error = Float64[],
                         status = String[])
 end

@@ -24,7 +24,7 @@ if isfile(file)
             if row[:converged] && row[:runtime] < min_time
                 best = j
                 min_time = row[:runtime]
-            elseif best == 0 && row[:relative_error] < min_error
+            elseif best == 0 && row[:error] < min_error
                 best = j
             end
         end

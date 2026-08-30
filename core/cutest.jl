@@ -106,7 +106,7 @@ for (d, name, min_val, dim) in prob_stats
         solver_min = solver_stats.f_seq[end]
         error = abs(solver_min-min_val)
 
-        update_stats!(stats[solver], solver_stats, (:label, name), (:absolute_error, error), (:dim, dim))
+        update_stats!(stats[solver], solver_stats, (:label, name), (:error, error), (:dim, dim))
 
     end
 end

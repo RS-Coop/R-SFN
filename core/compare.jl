@@ -19,6 +19,7 @@ function rsfn_compare(solver1=:rsfn, solver2=:rsfn_meta)
                                     .- (data[solver2].f_evals .+ data[solver2].g_evals .+ data[solver2].hvp_evals),
                     Δ_krylov_max = [(data[solver1].k_seq .- data[solver2].k_seq)[i][1] for i=1:287],
                     Δ_krylov_avg = [(data[solver1].k_seq .- data[solver2].k_seq)[i][2] for i=1:287],
+                    Δ_f = [abs((data[solver1].f_seq .- data[solver2].f_seq)[i][2]) for i=1:287],
                     stats = data[solver2].status
         )
 
