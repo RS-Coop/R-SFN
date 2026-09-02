@@ -18,9 +18,11 @@ labels = Dict(:newton => "Newton (Backtracking LS)",
 
                 :rsfn => "R-SFN-LFA (Est. M)",
                 :rsfn_0 => "R-SFN-LFA (Fixed M)",
+                :rsfn_nopert => "R-SFN-LFA (No Eigenstep)",
 
                 :rsfn_eigen => "R-SFN-Eigen (Est. M)",
                 :rsfn_0_eigen => "R-SFN-Eigen (Fixed M)",
+                :rsfn_eigen_nopert => "R-SFN-Eigen (No Eigenstep)",
                 
                 :rsfn_meta => "R-SFN (Meta)")
 
