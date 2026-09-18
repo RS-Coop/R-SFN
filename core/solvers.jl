@@ -2,7 +2,7 @@ using LinearAlgebra
 
 using DataFrames
 using BenchmarkTools
-using Statistics
+using StatsBase
 
 using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, EigenSolver, backtrack_armijo
 
