@@ -4,23 +4,23 @@ using DataFrames
 using BenchmarkTools
 using Statistics
 
-using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, EigenSolver
+using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, EigenSolver, backtrack_armijo
 
 #=
 Solvers
 =#
 
-labels = Dict(:newton => "Newton (Backtracking LS)",
+labels = Dict(:newton => "Newton",
 
                 :arc => "ARC",
 
                 :sfn => "SFN",
 
-                :rsfn => "R-SFN-LFA (Est. M)",
+                :rsfn => "R-SFN-LFA",
                 :rsfn_0 => "R-SFN-LFA (Fixed M)",
                 :rsfn_nopert => "R-SFN-LFA (No Eigenstep)",
 
-                :rsfn_eigen => "R-SFN-Eigen (Est. M)",
+                :rsfn_eigen => "R-SFN-Eigen",
                 :rsfn_0_eigen => "R-SFN-Eigen (Fixed M)",
                 :rsfn_eigen_nopert => "R-SFN-Eigen (No Eigenstep)",
                 
@@ -30,7 +30,7 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
 
                 :arc => (args...; kwargs...) -> arc!(args...; kwargs...),
 
-                :sfn => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=true, kwargs...),
+                :sfn => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=true, linesearch=backtrack_armijo, kwargs...),
 
                 :rsfn => (args...; kwargs...) -> rsfn!(args...; M=NaN, M₊=1e1, M₋=0.25, adapt=true, eigenstep=true, kwargs...),
                 :rsfn_0 => (args...; kwargs...) -> rsfn!(args...; M=1e0, M₊=1e1, M₋=0.25, adapt=true, eigenstep=true, kwargs...),
@@ -40,7 +40,7 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
                 :rsfn_0_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=1e0, M₊=1e1, M₋=0.25, eigenstep=true, kwargs...),
                 :rsfn_eigen_nopert => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=NaN, M₊=1e1, M₋=0.25, eigenstep=false, kwargs...),)
 
-rosenwicz_solvers = [:newton, :arc, :rsfn, :sfn]
+rosenwicz_solvers = [:arc, :rsfn, :sfn, :newton]
 cutest_full_solvers = [:arc, :rsfn, :rsfn_0, :rsfn_nopert]
 cutest_small_solvers = [:rsfn_eigen, :rsfn_0_eigen, :rsfn_eigen_nopert]
 

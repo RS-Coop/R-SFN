@@ -1,44 +1,13 @@
 using Printf
-
 using Plots
-using JLD2: load
 using SolverBenchmark: load_stats, profile_solvers, performance_profile
 using DataFrames
 using OrderedCollections: OrderedDict
 
 include("solvers.jl")
-
-###############################################################################
-#Rosenbrock and Michalewicz
-
-if isfile("logs/data/rosenwicz.jld2")
-
-    for (problem, stats) in load("logs/data/rosenwicz.jld2")
-        println("Plotting $problem...")
-
-        plot(xlabel="Iteration",
-                ylabel="Function Value",
-                legend=:topright)
-
-        for solver_stats in eachrow(stats)
-            label = solver_stats[:label]
-            vals = solver_stats[:f_seq]
-            plot!(collect(1:size(vals,1)), vals, w=3, label=label)
-            title!(problem)
-        end
-
-        savefig("logs/figures/$problem.pdf")
-
-    end
-
-else
-    println("Skipping Rosenbrock and Michalewicz plots...")
-end
-
-###############################################################################
-#CUTEst
-
 include("make_meta.jl") #generate meta results
+
+###############################################################################
 
 time_cost(df) = .!df.converged*Inf + df.runtime
 iteration_cost(df) = .!df.converged*Inf + df.iterations
