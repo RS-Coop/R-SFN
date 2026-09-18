@@ -1,7 +1,6 @@
 using LinearAlgebra
 
 using DataFrames
-using BenchmarkTools
 using StatsBase
 
 using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, EigenSolver, backtrack_armijo
@@ -42,7 +41,7 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
 
 rosenwicz_solvers = [:arc, :rsfn, :sfn, :newton]
 cutest_full_solvers = [:arc, :rsfn, :rsfn_0, :rsfn_nopert]
-cutest_small_solvers = [:rsfn_eigen, :rsfn_0_eigen, :rsfn_eigen_nopert]
+cutest_small_solvers = [:arc, :rsfn_eigen, :rsfn_0_eigen, :rsfn_eigen_nopert]
 
 #=
 Stats

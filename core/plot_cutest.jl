@@ -103,7 +103,7 @@ for key in keys(data)
     end
 end
 
-data_eigen = OrderedDict([Symbol(labels[key]) => data[key] for key in keys(data)])
+data_eigen = OrderedDict([Symbol(labels[key]) => data[key] for key in (:arc, :rsfn_eigen)])
 
 for (name, cost_f) in costs
     println("Plotting $name performance profile...")

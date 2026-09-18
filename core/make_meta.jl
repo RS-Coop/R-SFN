@@ -1,8 +1,6 @@
 using DataFrames
 using SolverBenchmark: load_stats, save_stats
 
-include("solvers.jl")
-
 meta_solvers = [:rsfn, :rsfn_0]
 
 file = "logs/data/cutest_full"
