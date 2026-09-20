@@ -74,7 +74,10 @@ for pair in [(:arc, :rsfn), (:arc, :rsfn_0), (:arc, :rsfn_meta)]
         for (name, cost_f) in costs
             println("Plotting $name performance profile...")
 
-            p = performance_profile(d, cost_f, lw=3, title="Performance Profile ($(titlecase(name)))")
+            p = performance_profile(d, cost_f, lw=3,
+                                    title="Performance Profile ($(titlecase(name)))",
+                                    xlabel="Within this factor of the best",
+                                    ylabel="Proportion of problems")
             Plots.pdf(p, "logs/figures/Performance-Profiles-$(titlecase(name))-$(titlecase(size))-$(string(pair[2]))")
         end
     end
@@ -108,6 +111,9 @@ data_eigen = OrderedDict([Symbol(labels[key]) => data[key] for key in (:arc, :rs
 for (name, cost_f) in costs
     println("Plotting $name performance profile...")
 
-    p = performance_profile(data_eigen, cost_f, lw=3, title="Performance Profile ($(titlecase(name)))")
+    p = performance_profile(data_eigen, cost_f, lw=3,
+                            title="Performance Profile ($(titlecase(name)))",
+                            xlabel="Within this factor of the best",
+                            ylabel="Proportion of problems")
     Plots.pdf(p, "logs/figures/Performance-Profiles-$(titlecase(name))-Small-rsfn_eigen")
 end

@@ -86,7 +86,7 @@ x0 = problem.x0
 plt = plot(title="Michalewicz (100)",
             xlabel="Iteration",
             ylabel="Function Value",
-            legend=:topright)
+            legend=false)
 
 for key in rosenwicz_solvers
     println(labels[key])

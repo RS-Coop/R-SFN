@@ -65,6 +65,8 @@ stats = Dict(name => make_df() for name in cutest_solvers)
 
     # Benchmark
     for key in cutest_solvers
+        println("Running $key on $problem...")
+        
         solver_stats = QuasiNewtonStats{Float64}(true)
         nlp, x0, f, fg!, H = make_model(problem)
         try
@@ -76,6 +78,8 @@ stats = Dict(name => make_df() for name in cutest_solvers)
         finally
             finalize(nlp)
         end
+
+        println("Finished $key on $problem")
 
         solver_min = solver_stats.f_seq[end]
         if !ismissing(solver_min)
