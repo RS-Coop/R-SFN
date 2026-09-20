@@ -14,5 +14,5 @@ module purge
 module load gcc
 
 echo "Running CUTEst..."
-julia --project --compile=all --optimize=3 -p 32 --heap-size-hint=4G -- core/cutest.jl
+julia --project --optimize=3 -p 32 --heap-size-hint=4G -- core/cutest.jl
 echo "Finished"

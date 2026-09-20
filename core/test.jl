@@ -14,7 +14,7 @@ include("solvers.jl")
 # prob = "STREG"
 # prob = "DMN37142LS"
 # prob = "CHWIRUT2LS"
-prob = "EG2"
+prob = "DIXMAANL"
 
 #########
 
