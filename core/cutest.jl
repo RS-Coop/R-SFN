@@ -8,7 +8,7 @@ using SolverBenchmark: save_stats
     using LinearAlgebra
     using Random
 
-    const SIZE = "small" #small, medium, large, or full
+    const SIZE = "full" #small, medium, large, or full
 
     const GLOBAL_SEED = UInt(71757)
 
@@ -53,6 +53,8 @@ stats = Dict(name => make_df() for name in cutest_solvers)
     dim = 0
 
     # Warmup
+    # println("Warming up for $problem...")
+    @info "Warming up" worker=myid() problem=problem
     for key in cutest_solvers
         nlp, x0, f, fg!, H = make_model(problem)
         dim = length(x0)
@@ -65,7 +67,8 @@ stats = Dict(name => make_df() for name in cutest_solvers)
 
     # Benchmark
     for key in cutest_solvers
-        println("Running $key on $problem...")
+        # println("Running $key on $problem...")
+        @info "Starting solver" worker=myid() solver=key problem=problem
 
         solver_stats = QuasiNewtonStats{Float64}(true)
         nlp, x0, f, fg!, H = make_model(problem)
@@ -79,7 +82,8 @@ stats = Dict(name => make_df() for name in cutest_solvers)
             finalize(nlp)
         end
 
-        println("Finished $key on $problem")
+        # println("Finished $key on $problem")
+        @info "Finished solver" worker=myid() solver=key problem=problem
 
         solver_min = solver_stats.f_seq[end]
         if !ismissing(solver_min)
