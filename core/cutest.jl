@@ -14,7 +14,7 @@ using SolverBenchmark: save_stats
 
     Random.seed!(GLOBAL_SEED)
 
-    BLAS.set_num_threads(1)
+    BLAS.set_num_threads(4)
 
     include("solvers.jl")
 
