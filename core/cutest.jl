@@ -14,7 +14,7 @@ using SolverBenchmark: save_stats
 
     Random.seed!(GLOBAL_SEED)
 
-    BLAS.set_num_threads(4)
+    BLAS.set_num_threads(1)
 
     include("solvers.jl")
 
@@ -53,7 +53,6 @@ stats = Dict(name => make_df() for name in cutest_solvers)
     dim = 0
 
     # Warmup
-    # println("Warming up for $problem...")
     @info "Warming up" worker=myid() problem=problem
     for key in cutest_solvers
         nlp, x0, f, fg!, H = make_model(problem)
@@ -67,7 +66,6 @@ stats = Dict(name => make_df() for name in cutest_solvers)
 
     # Benchmark
     for key in cutest_solvers
-        # println("Running $key on $problem...")
         @info "Starting solver" worker=myid() solver=key problem=problem
 
         solver_stats = QuasiNewtonStats{Float64}(true)
@@ -82,11 +80,10 @@ stats = Dict(name => make_df() for name in cutest_solvers)
             finalize(nlp)
         end
 
-        # println("Finished $key on $problem")
         @info "Finished solver" worker=myid() solver=key problem=problem
 
         solver_min = solver_stats.f_seq[end]
-        if !ismissing(solver_min)
+        if !ismissing(solver_min) && !isnan(solver_min)
             min_val = min(min_val, solver_min)
         end
 
@@ -112,7 +109,7 @@ for (d, name, min_val, dim) in prob_stats
     for (solver, solver_stats) in d
 
         solver_min = solver_stats.f_seq[end]
-        error = abs(solver_min-min_val)
+        error = abs(solver_min - min_val) / min_val
 
         update_stats!(stats[solver], solver_stats, (:label, name), (:error, error), (:dim, dim))
 

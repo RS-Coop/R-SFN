@@ -14,7 +14,7 @@ include("solvers.jl")
 # prob = "STREG"
 # prob = "DMN37142LS"
 # prob = "CHWIRUT2LS"
-prob = "CURLY10"
+prob = "SSBRYBND"
 
 #########
 
@@ -32,13 +32,13 @@ end
 solver1 = :rsfn
 solver2 = :arc
 
-max_iter = 30
-max_time = 300.
+max_iter = 20
+max_time = 60.
 
 println("Running $(string(solver1))...")
 
 nlp, x1, f, fg!, H = make_model(prob)
-stats_1 = minimize!(x1, f, fg!, H, Val(solver1); eigenstep=true, M=NaN, M₊=1e1, M₋=0.5, adapt=true, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+stats_1 = minimize!(x1, f, fg!, H, Val(solver1); max_depth=1000, eigenstep=true, M=NaN, M₊=1e1, M₋=0.25, adapt=true, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 # stats_1 = minimize!(x1, f, fg!, H, Val(solver1); solver=EigenSolver, eigenstep=true, M=NaN, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 show(stats_1)
@@ -50,7 +50,7 @@ println("Running $(string(solver2))...")
 nlp, x2, f, fg!, H = make_model(prob)
 stats_2 = minimize!(x2, f, fg!, H, Val(solver2); max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 # stats_2 = minimize!(x2, f, fg!, H, Val(solver2); solver=EigenSolver, eigenstep=true, M=NaN, M₊=1e1, M₋=0.5, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
-# stats_2 = minimize!(x2, f, fg!, H, Val(solver2);eigenstep=true, M=1e0, M₊=1e1, M₋=0.5, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+# stats_2 = minimize!(x2, f, fg!, H, Val(solver2);eigenstep=true, M=1e0, M₊=1e1, M₋=0.25, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 show(stats_2)
 
