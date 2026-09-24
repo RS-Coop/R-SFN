@@ -5,8 +5,6 @@ using NNlib: logsigmoid, sigmoid
 using MLJ: make_regression
 using Statistics
 
-include("methods.jl")
-
 ###############################################################################
 
 function logistic_loss(x, y)

@@ -1,7 +1,7 @@
 using ProfileView
 using LinearOperators: opEye, Matrix
 
-include("solvers/solvers.jl")
+include("../solvers.jl")
 
 # mutable struct Rosenbrock{S<:AbstractVector{<:AbstractFloat}, F}
 #     x0::S

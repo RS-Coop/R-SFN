@@ -8,7 +8,7 @@
 #SBATCH --mem=128G
 #SBATCH --time=12:00:00
 #SBATCH --mail-user=rscooper@uw.edu
-#SBATCH --mail-type=END,FAIL
+#SBATCH --mail-type=START,END,FAIL
 
 #Memory should be total memory for all cpus
 
