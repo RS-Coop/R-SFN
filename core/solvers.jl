@@ -36,7 +36,7 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false,
                 :rsfn => (args...; kwargs...) -> rsfn!(args...; M=NaN, M₊=1e1, M₋=0.25, adapt=true, eigenstep=true, kwargs...),
                 :rsfn_0 => (args...; kwargs...) -> rsfn!(args...; M=1e0, M₊=1e1, M₋=0.25, adapt=true, eigenstep=true, kwargs...),
                 :rsfn_nopert => (args...; kwargs...) -> rsfn!(args...; M=NaN, M₊=1e1, M₋=0.25, adapt=true, eigenstep=false, kwargs...),
-                :rsfn_ceil => (x, args...; kwargs...) -> rsfn!(args...; M=NaN, M₊=1e1, M₋=0.25, adapt=true, eigenstep=true, max_depth=min(length(x), 1000), kwargs...),
+                :rsfn_ceil => (x, args...; kwargs...) -> rsfn!(x, args...; M=NaN, M₊=1e1, M₋=0.25, adapt=true, eigenstep=true, max_depth=min(length(x), 1000), kwargs...),
                 :rsfn_noadapt => (x, args...; kwargs...) -> rsfn!(x, args...; M=NaN, M₊=1e1, M₋=0.25, adapt=false, eigenstep=true, depth=ceil(Int, sqrt(length(x))), kwargs...),
 
                 :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=NaN, M₊=1e1, M₋=0.25, eigenstep=true, kwargs...),
