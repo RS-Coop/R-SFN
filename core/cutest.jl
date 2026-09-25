@@ -58,7 +58,7 @@ stats = Dict(name => make_df() for name in cutest_solvers)
         nlp, x0, f, fg!, H = make_model(problem)
         dim = length(x0)
         try
-            solvers[key](copy(x0), f, fg!, H; max_iter=5, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+            solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=10, atol=1e-5, rtol=1e-6, history=true)
         finally
             finalize(nlp)
         end

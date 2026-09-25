@@ -4,9 +4,9 @@
 #SBATCH --partition=cpu-g2
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=36
-#SBATCH --mem=128G
-#SBATCH --time=12:00:00
+#SBATCH --cpus-per-task=33
+#SBATCH --mem=132G
+#SBATCH --time=24:00:00
 #SBATCH --mail-user=rscooper@uw.edu
 #SBATCH --mail-type=START,END,FAIL
 
