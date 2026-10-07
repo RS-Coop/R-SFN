@@ -12,3 +12,6 @@ QuasiNewton = "0c568c97-1dfb-438d-a4b2-d21d63173d9f"
 Revise = "295af30f-e4ad-537b-8983-00126c2a3abe"
 SolverBenchmark = "581a75fa-a23a-52d0-a590-d6201de2218a"
 StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
+
+[sources]
+QuasiNewton = {path = "../QuasiNewton.jl"}

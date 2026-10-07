@@ -29,11 +29,11 @@ using SolverBenchmark: save_stats
 
     function make_model(prob)
         nlp = CUTEstModel(prob; decode=false)
-        x0 = nlp.meta.x0
+        x = nlp.meta.x
         f(x) = obj(nlp, x)
         fg!(g, x) = objgrad!(nlp, x, g)[1]
         H(x) = hess_op(nlp, x)
-        return nlp, x0, f, fg!, H
+        return nlp, x, f, fg!, H
     end
 end
 
@@ -55,10 +55,10 @@ stats = Dict(name => make_df() for name in cutest_solvers)
     # Warmup
     @info "Warming up" worker=myid() problem=problem
     for key in cutest_solvers
-        nlp, x0, f, fg!, H = make_model(problem)
-        dim = length(x0)
+        nlp, x, f, fg!, H = make_model(problem)
+        dim = length(x)
         try
-            solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=10, atol=1e-5, rtol=1e-6, history=true)
+            solvers[key](copy(x), f, fg!, H; max_iter=max_iter, max_time=10, atol=1e-5, rtol=1e-6, history=true)
         finally
             finalize(nlp)
         end
@@ -69,9 +69,9 @@ stats = Dict(name => make_df() for name in cutest_solvers)
         @info "Starting solver" worker=myid() solver=key problem=problem
 
         solver_stats = QuasiNewtonStats{Float64}(true)
-        nlp, x0, f, fg!, H = make_model(problem)
+        nlp, x, f, fg!, H = make_model(problem)
         try
-            solver_stats = solvers[key](copy(x0), f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+            solver_stats = solvers[key](copy(x), f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
         catch e
             push!(solver_stats.f_seq, missing)
             push!(solver_stats.g_seq, missing)

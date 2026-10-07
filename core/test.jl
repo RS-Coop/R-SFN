@@ -2,7 +2,7 @@ using CUTEst, NLPModels, Plots
 
 include("solvers.jl")
 
-#########
+###############################################################################
 
 # prob = "EIGENALS"
 # prob = "CYCLOOCFLS"
@@ -16,7 +16,7 @@ include("solvers.jl")
 # prob = "CHWIRUT2LS"
 prob = "CURLY10"
 
-#########
+###############################################################################
 
 function make_model(prob)
     nlp = CUTEstModel(prob)
@@ -27,7 +27,7 @@ function make_model(prob)
     return nlp, x0, f, fg!, H
 end
 
-#########
+###############################################################################
 
 solver1 = :rsfn
 solver2 = :arc
@@ -37,9 +37,9 @@ max_time = 60.
 
 println("Running $(string(solver1))...")
 
-nlp, x1, f, fg!, H = make_model(prob)
-stats_1 = minimize!(x1, f, fg!, H, Val(solver1); eigenstep=true, M=NaN, M₊=1e1, M₋=0.25, adapt=true, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
-# stats_1 = minimize!(x1, f, fg!, H, Val(solver1); solver=EigenSolver, eigenstep=true, M=NaN, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+nlp, x, f, fg!, H = make_model(prob)
+stats_1 = minimize!(x, f, fg!, H, Val(solver1); eigenstep=true, M=NaN, M₊=1e1, M₋=0.25, adapt=true, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+# stats_1 = minimize!(x, f, fg!, H, Val(solver1); solver=EigenSolver, eigenstep=true, M=NaN, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 show(stats_1)
 
@@ -54,9 +54,9 @@ stats_2 = minimize!(x2, f, fg!, H, Val(solver2); max_iter=max_iter, max_time=max
 finalize(nlp)
 show(stats_2)
 
-#########
+###############################################################################
 
-#
+# Gradient
 gplot= plot(xlabel="Iteration",
                 ylabel="Gradient Norm",
                 yaxis=:log,
@@ -66,6 +66,7 @@ plot!(gplot, collect(0:length(stats_1.g_seq)-1), stats_1.g_seq, w=3, label="Solv
 plot!(gplot, collect(0:length(stats_2.g_seq)-1), stats_2.g_seq, w=3, label="Solver 2: "*string(solver2))
 
 
+# Krylov iterations
 kplot = plot(xlabel="Iteration",
                 ylabel="Krylov Iterations",
                 yaxis=:log,
@@ -74,7 +75,7 @@ kplot = plot(xlabel="Iteration",
 plot!(kplot, collect(0:length(stats_1.k_seq)-1), stats_1.k_seq, w=3, label="Solver 1: "*string(solver1))
 plot!(kplot, collect(0:length(stats_2.k_seq)-1), stats_2.k_seq, w=3, label="Solver 2: "*string(solver2))
 
-#
+# Residual
 rplot = plot(xlabel="Iteration",
                 ylabel="Residual Norm",
                 yaxis=:log,
@@ -83,14 +84,14 @@ rplot = plot(xlabel="Iteration",
 plot!(rplot, collect(0:length(stats_1.r_seq)-1), stats_1.r_seq .+ 1e-12, w=3, label="Solver 1: "*string(solver1))
 plot!(rplot, collect(0:length(stats_2.r_seq)-1), stats_2.r_seq .+ 1e-12, w=3, label="Solver 2: "*string(solver2))
 
-#
-lplot = plot(xlabel="Iteration",
+# Regularization
+mplot = plot(xlabel="Iteration",
                 ylabel="Regularization",
                 yaxis=:log,
                 legend=:bottomright)
 
-plot!(lplot, collect(0:length(stats_1.M_seq)-1), stats_1.M_seq, w=3, label="Solver 1: "*string(solver1))
-plot!(lplot, collect(0:length(stats_2.M_seq)-1), stats_2.M_seq, w=3, label="Solver 2: "*string(solver2))
+plot!(mplot, collect(0:length(stats_1.M_seq)-1), stats_1.M_seq, w=3, label="Solver 1: "*string(solver1))
+plot!(mplot, collect(0:length(stats_2.M_seq)-1), stats_2.M_seq, w=3, label="Solver 2: "*string(solver2))
 
-plot(gplot, kplot, rplot, lplot)
+plot(gplot, kplot, rplot, mplot)
 savefig("logs/figures/$(prob).pdf")
