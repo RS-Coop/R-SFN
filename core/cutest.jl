@@ -29,7 +29,7 @@ using SolverBenchmark: save_stats
 
     function make_model(prob)
         nlp = CUTEstModel(prob; decode=false)
-        x = nlp.meta.x
+        x = nlp.meta.x0
         f(x) = obj(nlp, x)
         fg!(g, x) = objgrad!(nlp, x, g)[1]
         H(x) = hess_op(nlp, x)
