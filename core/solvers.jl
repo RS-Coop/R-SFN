@@ -3,7 +3,7 @@ using LinearAlgebra
 using DataFrames
 using StatsBase
 
-using QuasiNewton: QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, EigenSolver, backtrack_armijo
+using QuasiNewton: NewtonOptimizer, Objective, QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, EigenSolver, backtrack_armijo
 
 #=
 Solvers
@@ -24,7 +24,7 @@ labels = Dict(:newton => "Newton",
                 :rsfn_eigen => "R-SFN-Eigen",
                 :rsfn_0_eigen => "R-SFN-Eigen (Fixed M)",
                 :rsfn_eigen_nopert => "R-SFN-Eigen (No Eigenstep)",
-                
+
                 :rsfn_meta => "R-SFN (Meta)")
 
 solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false, kwargs...),
@@ -56,7 +56,7 @@ mean_or_missing(itr) = isempty(itr) ? missing : mean(itr)
 
 function update_stats!(stats::DataFrame, s::QuasiNewtonStats, extras::Tuple{Symbol, Union{String, Int64, Float64}}...)
     d = Dict(key=>getfield(s, key) for key in fieldnames(typeof(s)) if key != :history)
-    
+
     for extra in extras
         d[extra[1]] = extra[2]
     end

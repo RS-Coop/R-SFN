@@ -12,10 +12,12 @@ include("make_meta.jl") #generate meta results
 time_cost(df) = .!df.converged*Inf + df.runtime
 iteration_cost(df) = .!df.converged*Inf + df.iterations
 eval_cost(df) = .!df.converged*Inf + df.f_evals + df.g_evals + df.hvp_evals
+solution_cost(df) = last.(df.f_seq)
 
 costs = Dict("time" => time_cost,
             "iterations" => iteration_cost,
-            "evaluations" => eval_cost)
+            #"evaluations" => eval_cost
+            "solution" => solution_cost)
 
 file = "logs/data/cutest_full"
 
@@ -62,24 +64,22 @@ for key in keys(data)
     end
 end
 
-for pair in [(:arc, :rsfn), (:arc, :rsfn_0), (:arc, :rsfn_meta), (:arc, :rsfn_ceil)]
-    data_full = OrderedDict([Symbol(labels[key]) => data[key] for key in pair])
+data_full = OrderedDict([Symbol(labels[key]) => data[key] for key in (:arc, :rsfn, :rsfn_ceil)])
 
-    # Split datasets
-    data_small  = subset_data(data_full, small_idx)
-    data_medium = subset_data(data_full, medium_idx)
-    data_large  = subset_data(data_full, large_idx)
+# Split datasets
+data_small  = subset_data(data_full, small_idx)
+data_medium = subset_data(data_full, medium_idx)
+data_large  = subset_data(data_full, large_idx)
 
-    for (d, size) in zip([data_small, data_medium, data_full], ["small", "medium", "full"])
-        for (name, cost_f) in costs
-            println("Plotting $name performance profile...")
+for (d, size) in zip([data_small, data_medium, data_large, data_full], ["small", "medium", "large", "full"])
+    for (name, cost_f) in costs
+        println("Plotting $name performance profile...")
 
-            p = performance_profile(d, cost_f, lw=3,
-                                    title="Performance Profile ($(titlecase(name)))",
-                                    xlabel="Within this factor of the best",
-                                    ylabel="Proportion of problems")
-            Plots.pdf(p, "logs/figures/Performance-Profiles-$(titlecase(name))-$(titlecase(size))-$(string(pair[2]))")
-        end
+        p = performance_profile(d, cost_f, lw=3,
+                                title="Performance Profile ($(titlecase(name)))",
+                                xlabel="Within this factor of the best",
+                                ylabel="Proportion of problems")
+        Plots.pdf(p, "logs/figures/Performance-Profiles-$(titlecase(name))-$(titlecase(size))")
     end
 end
 
@@ -106,7 +106,7 @@ for key in keys(data)
     end
 end
 
-data_eigen = OrderedDict([Symbol(labels[key]) => data[key] for key in (:arc, :rsfn_eigen)])
+data_eigen = OrderedDict([Symbol(labels[key]) => data[key] for key in (:rsfn_eigen, :rsfn_eigen_nopert)])
 
 for (name, cost_f) in costs
     println("Plotting $name performance profile...")

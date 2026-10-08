@@ -45,7 +45,7 @@ end
 
 ###############################################################################
 
-max_iter = 200
+max_iter = 300
 max_time = Inf
 
 Random.seed!(84120482)
@@ -67,6 +67,9 @@ for key in rosenwicz_solvers
     println(labels[key])
 
     solver_stats = solvers[key](copy(x0), f, AutoEnzyme(), max_iter=max_iter, max_time=max_time, history=true)
+
+    show(solver_stats)
+    println()
 
     plot!(plt, solver_stats.f_seq, w=3, label=labels[key])
 end
@@ -95,7 +98,11 @@ for key in rosenwicz_solvers
 
     for i=1:num_samples
         x = rand(Float64, length(x0))*pi
+
         solver_stats = solvers[key](x, f, AutoEnzyme(), max_iter=max_iter, max_time=max_time, history=true)
+
+        println(solver_stats.converged)
+
         runs[i] = solver_stats.f_seq
     end
 
