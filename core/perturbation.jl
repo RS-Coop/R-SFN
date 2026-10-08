@@ -1,4 +1,4 @@
-using CUTEst, NLPModels, Plots
+using CUTEst, NLPModels, Plots, Random
 
 include("solvers.jl")
 
@@ -17,6 +17,8 @@ end
 
 prob = "DMN15332LS"
 
+Random.seed!(464065954)
+
 max_iter = 200
 max_time = 60.
 
@@ -27,9 +29,13 @@ plt = plot(title=prob,
             yaxis=:log10)
 
 for solver in [:rsfn_eigen, :rsfn_eigen_nopert, :rsfn, :rsfn_nopert]
+    println(labels[solver])
+
     nlp, x, f, fg!, H = make_model(prob)
     stats = solvers[solver](x, f, fg!, H; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
     finalize(nlp)
+
+    show(stats)
 
     plot!(plt, collect(0:length(stats.f_seq) - 1), stats.f_seq, w=3, label=labels[solver])
 end
