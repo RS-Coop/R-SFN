@@ -13,8 +13,7 @@ include("solvers.jl")
 # prob = "SINQUAD"
 # prob = "STREG"
 # prob = "DMN37142LS"
-# prob = "CHWIRUT2LS"
-prob = "DJTL"
+prob = "DMN15332LS"
 
 ###############################################################################
 
@@ -49,8 +48,8 @@ println("Running $(string(solver2))...")
 
 nlp, x2, f, fg!, H = make_model(prob)
 # stats_2 = minimize!(x2, f, fg!, H, Val(solver2); max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
-stats_2 = minimize!(x2, f, fg!, H, Val(solver2); solver=EigenSolver, eigenstep=true, M=NaN, M₊=1e1, M₋=0.25, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
-# stats_2 = minimize!(x2, f, fg!, H, Val(solver2); eigenstep=true, M=1e0, M₊=1e1, M₋=0.25, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+# stats_2 = minimize!(x2, f, fg!, H, Val(solver2); solver=EigenSolver, eigenstep=true, M=NaN, M₊=1e1, M₋=0.25, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+stats_2 = minimize!(x2, f, fg!, H, Val(solver2); eigenstep=false, M=NaN, M₊=1e1, M₋=0.25, adapt=true, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 show(stats_2)
 

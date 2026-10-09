@@ -1,6 +1,6 @@
 using Printf
 using Plots
-using SolverBenchmark: load_stats, profile_solvers, performance_profile
+using SolverBenchmark: load_stats, performance_profile, profile_solvers
 using DataFrames
 using OrderedCollections: OrderedDict
 

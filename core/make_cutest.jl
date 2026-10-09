@@ -13,14 +13,14 @@ p_large = CUTEst.select_sif_problems(contype="unc", min_var=10000)
 problems = Dict("full"=>p, "small"=>p_small, "medium"=>p_medium, "large"=>p_large)
 
 #Exclude some problems
-exclude = ["S308NE", "COATINGNE", "DEVGLA2NE"] #Ending in NE, see email from Orban, they have another variant
+exclude = String[]
 push!(exclude, "10FOLDTRLS", "SCURLY30", "SCURLY20", "SCURLY10") #Weird behaviour due to HUGE values
 push!(exclude, "MUONSINELS") #One dimensional problem, which doesn't work with Lanczos and isn't that interesting
 
 #Make test sets
 for (label, probs) in problems
 
-    probs = setdiff(probs, exclude)
+    setdiff!(probs, exclude)
 
     #write full problem set
     open("core/data/cutest_$label.dat", "w") do io

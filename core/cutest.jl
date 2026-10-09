@@ -1,8 +1,9 @@
 using Distributed
 using SolverBenchmark: save_stats
 
-# CUTEst problems
+###############################################################################
 
+# CUTEst problem setup
 @everywhere begin
     using CUTEst, NLPModels
     using LinearAlgebra
@@ -41,7 +42,6 @@ problems = readlines("core/data/cutest_$SIZE.dat")
 
 println("Running $(length(problems)) CUTEst problems...")
 println("Using $(cutest_solvers)")
-flush(stdout)
 
 stats = Dict(name => make_df() for name in cutest_solvers)
 
