@@ -37,7 +37,7 @@ for solver in [:rsfn_eigen, :rsfn_eigen_nopert, :rsfn, :rsfn_nopert]
 
     show(stats)
 
-    plot!(plt, collect(0:length(stats.f_seq) - 1), stats.f_seq, w=3, label=labels[solver])
+    plot!(plt, collect(0:length(stats.g_seq) - 1), stats.g_seq, w=3, label=labels[solver])
 end
 
-savefig("logs/figures/Perturbation.pdf")
+savefig("logs/figures/Perturbation-$prob.pdf")

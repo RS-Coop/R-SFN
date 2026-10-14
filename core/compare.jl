@@ -7,7 +7,8 @@ end
 
 function rsfn_compare(solver1=:rsfn, solver2=:rsfn_meta)
 
-    data = load_stats("logs/data/cutest_full")
+    data = load_stats("logs/data/cutest_small")
+    n = 164
 
     df = DataFrame(problem = data[solver1].label,
                     dim = data[solver1].dim,
@@ -17,9 +18,9 @@ function rsfn_compare(solver1=:rsfn, solver2=:rsfn_meta)
                     Δ_iterations = data[solver1].iterations .- data[solver2].iterations,
                     Δ_evaluations = (data[solver1].f_evals .+ data[solver1].g_evals .+ data[solver1].hvp_evals)
                                     .- (data[solver2].f_evals .+ data[solver2].g_evals .+ data[solver2].hvp_evals),
-                    Δ_krylov_max = [(data[solver1].k_seq .- data[solver2].k_seq)[i][1] for i=1:284],
-                    Δ_krylov_avg = [(data[solver1].k_seq .- data[solver2].k_seq)[i][2] for i=1:284],
-                    Δ_f = [abs((data[solver1].f_seq .- data[solver2].f_seq)[i][2]) for i=1:284],
+                    Δ_krylov_max = [(data[solver1].k_seq .- data[solver2].k_seq)[i][1] for i=1:n],
+                    Δ_krylov_avg = [(data[solver1].k_seq .- data[solver2].k_seq)[i][2] for i=1:n],
+                    Δ_f = [abs((data[solver1].f_seq .- data[solver2].f_seq)[i][2]) for i=1:n],
                     stats = data[solver2].status
         )
 
