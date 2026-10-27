@@ -16,7 +16,9 @@ function quadratic(x::S) where S<:AbstractVector
     return x[1]^2 - γ*x[2]^2
 end
 
-x0 = [1e0, 1e-8] # No perturbation declares convergence before it can move off
+# x0 = [1e-4, 1e-8] #
+# x0 = [1e-4, 1e-8] #
+x0 = [1e0, 1e-8]
 
 solver(args...; kwargs...) = rsfn!(args...;
                                     M=1.0,
