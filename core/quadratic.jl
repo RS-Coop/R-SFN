@@ -34,7 +34,7 @@ solver(args...; kwargs...) = rsfn!(args...;
 ###############################################################################
 
 a = 1e-8
-ticks = [-1e4, -1e3, -1e2, -1e1, 0., 1e-4, 1e-3, 1e-2]
+ticks = [-1e4, -1e3, -1e2, -1e1, 0., 1e-4, 1e-3, 1e-2, 1e-1]
 
 ytick_positions = asinh.(ticks ./ a)
 # ytick_labels = [string(t) for t in ticks]
@@ -71,7 +71,7 @@ solver_stats = solver(copy(x0), quadratic, AutoEnzyme(); eigenstep=false)
 show(solver_stats)
 println()
 
-plot!(plt, asinh.(solver_stats.f_seq / a), w=3, label="R-SFN (No Eigenstep)", c=3, marker=:circle)
+plot!(plt, asinh.(solver_stats.f_seq / a), w=3, label="R-SFN (No Eigenstep)", c=3, marker=:hex)
 
 # ARC
 solver_stats = arc!(copy(x0), quadratic, AutoEnzyme(); atol=1e-5, rtol=0.0, max_iter=25, max_time=Inf, history=true)
@@ -79,6 +79,6 @@ solver_stats = arc!(copy(x0), quadratic, AutoEnzyme(); atol=1e-5, rtol=0.0, max_
 show(solver_stats)
 println()
 
-plot!(plt, asinh.(solver_stats.f_seq / a), w=3, label="ARC", c=1, marker=:circle)
+plot!(plt, asinh.(solver_stats.f_seq / a), w=3, label="ARC", c=1, marker=:diamond)
 
 savefig("logs/figures/Quadratic.pdf")
