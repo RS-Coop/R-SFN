@@ -68,10 +68,10 @@ for key in rosenwicz_solvers
 
     solver_stats = solvers[key](copy(x0), f, AutoEnzyme(), max_iter=max_iter, max_time=max_time, history=true)
 
-    show(solver_stats)
+    display(solver_stats)
     println()
 
-    plot!(plt, solver_stats.f_seq, w=3, label=labels[key])
+    plot!(plt, solver_stats.function_values, w=3, label=labels[key])
 end
 
 savefig("logs/figures/Rosenbrock.pdf")
@@ -103,7 +103,7 @@ for key in rosenwicz_solvers
 
         println(solver_stats.converged)
 
-        runs[i] = solver_stats.f_seq
+        runs[i] = solver_stats.function_values
     end
 
     m = maximum(length, runs)

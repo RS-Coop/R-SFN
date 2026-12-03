@@ -10,8 +10,8 @@ include("solvers.jl")
 
 time_cost(df) = .!df.converged*Inf + df.runtime
 iteration_cost(df) = .!df.converged*Inf + df.iterations
-eval_cost(df) = .!df.converged*Inf + df.f_evals + df.g_evals + df.hvp_evals
-solution_cost(df) = last.(df.f_seq)
+eval_cost(df) = .!df.converged*Inf + df.function_evals + df.gradient_evals + df.hessian_evals
+solution_cost(df) = last.(df.function_values)
 
 costs = Dict("time" => time_cost,
             "iterations" => iteration_cost,

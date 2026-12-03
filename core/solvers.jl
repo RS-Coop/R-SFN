@@ -3,7 +3,7 @@ using LinearAlgebra
 using DataFrames
 using StatsBase
 
-using QuasiNewton: NewtonOptimizer, Objective, QuasiNewtonStats, minimize!, newton!, arc!, rsfn!, update!, elapsed, EigenSolver, backtrack_armijo
+using QuasiNewton: ARC, Newton, Objective, QuasiNewtonStats, RSFN, minimize!, newton!, arc!, rsfn!, update!, elapsed, EigenSolver, backtrack_armijo
 
 #=
 Solvers
@@ -16,26 +16,26 @@ labels = Dict(:newton => "Newton",
                 :sfn => "SFN",
 
                 :rsfn => "R-SFN-LFA",
-                :rsfn_nopert => "R-SFN-LFA (No Eigenstep)",
-                :rsfn_ceil => "RSFN-LFA (Fixed max depth)",
-                :rsfn_noadapt => "RSFN-LFA (No adaptation)",
+                :rsfn_nopert => "R-SFN-LFA (no eigenstep)",
+                :rsfn_ceil => "RSFN-LFA (fixed max depth)",
+                :rsfn_noadapt => "RSFN-LFA (no adaptation)",
 
                 :rsfn_eigen => "R-SFN-Eigen",
-                :rsfn_eigen_nopert => "R-SFN-Eigen (No Eigenstep)")
+                :rsfn_eigen_nopert => "R-SFN-Eigen (no eigenstep)")
 
-solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; posdef=false, kwargs...),
+solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; kwargs...),
 
                 :arc => (args...; kwargs...) -> arc!(args...; kwargs...),
 
                 :sfn => (args...; kwargs...) -> rsfn!(args...; M=0., adapt=true, linesearch=backtrack_armijo, kwargs...),
 
-                :rsfn => (args...; kwargs...) -> rsfn!(args...; M=NaN, M₊=1e1, M₋=0.25, adapt=true, eigenstep=true, kwargs...),
-                :rsfn_nopert => (args...; kwargs...) -> rsfn!(args...; M=NaN, M₊=1e1, M₋=0.25, adapt=true, eigenstep=false, kwargs...),
-                :rsfn_ceil => (x, args...; kwargs...) -> rsfn!(x, args...; M=NaN, M₊=1e1, M₋=0.25, adapt=true, eigenstep=true, max_depth=min(length(x), 1000), kwargs...),
-                :rsfn_noadapt => (x, args...; kwargs...) -> rsfn!(x, args...; M=NaN, M₊=1e1, M₋=0.25, adapt=false, eigenstep=true, depth=ceil(Int, sqrt(length(x))), kwargs...),
+                :rsfn => (args...; kwargs...) -> rsfn!(args...; M=nothing, M₊=1e1, M₋=0.25, adapt=true, eigenstep=true, kwargs...),
+                :rsfn_nopert => (args...; kwargs...) -> rsfn!(args...; M=nothing, M₊=1e1, M₋=0.25, adapt=true, eigenstep=false, kwargs...),
+                :rsfn_ceil => (x, args...; kwargs...) -> rsfn!(x, args...; M=nothing, M₊=1e1, M₋=0.25, adapt=true, eigenstep=true, max_depth=min(length(x), 1000), kwargs...),
+                :rsfn_noadapt => (x, args...; kwargs...) -> rsfn!(x, args...; M=nothing, M₊=1e1, M₋=0.25, adapt=false, eigenstep=true, depth=ceil(Int, sqrt(length(x))), kwargs...),
 
-                :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=NaN, M₊=1e1, M₋=0.25, eigenstep=true, kwargs...),
-                :rsfn_eigen_nopert => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=NaN, M₊=1e1, M₋=0.25, eigenstep=false, kwargs...))
+                :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=nothing, M₊=1e1, M₋=0.25, eigenstep=true, kwargs...),
+                :rsfn_eigen_nopert => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=nothing, M₊=1e1, M₋=0.25, eigenstep=false, kwargs...))
 
 rosenwicz_solvers = [:arc, :rsfn, :sfn, :newton]
 cutest_full_solvers = [:arc, :rsfn, :rsfn_nopert, :rsfn_ceil, :rsfn_noadapt, :sfn]
@@ -65,14 +65,14 @@ function make_df()
                         converged = Bool[],
                         iterations = Int[],
                         runtime = Float64[],
-                        f_evals = Int[],
-                        g_evals = Int[],
-                        hvp_evals = Int[],
-                        f_seq = Vector{Union{Float64,Missing}}[],
-                        g_seq = Vector{Union{Float64,Missing}}[],
-                        r_seq = Vector{Union{Float64,Missing}}[],
-                        M_seq = Vector{Union{Float64,Missing}}[],
-                        k_seq = Vector{Union{Int,Missing}}[],
+                        function_evals = Int[],
+                        gradient_evals = Int[],
+                        hessian_evals = Int[],
+                        function_values = Vector{Union{Float64,Missing}}[],
+                        gradient_norms = Vector{Union{Float64,Missing}}[],
+                        regularization_values = Vector{Union{Float64,Missing}}[],
+                        krylov_iterations = Vector{Union{Int,Missing}}[],
+                        residual_norms = Vector{Union{Float64,Missing}}[],
                         error = Float64[],
                         status = String[])
 end
