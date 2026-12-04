@@ -8,24 +8,26 @@ include("solvers.jl")
 
 ###############################################################################
 
-mutable struct Rosenbrock{S<:AbstractVector{<:AbstractFloat}, F}
+struct Rosenbrock{S<:AbstractVector, F}
     x0::S
     f::F
 end
 
 function Rosenbrock(dim::Int)
-    return Rosenbrock(zeros(dim), rosenbrock)
+    # x0 = Float64[isodd(i) ? -1.2 : 1.0 for i in 1:dim]
+    x0 = zeros(dim)
+    return Rosenbrock(x0, rosenbrock)
 end
 
-function rosenbrock(x::S) where S<:AbstractVector
-    res = 0.0
-    for i = 1:size(x,1)-1
+function rosenbrock(x::AbstractVector{R}) where {R<:Real}
+    res = zero(R)
+    for i in firstindex(x):lastindex(x)-1
         res += 100*(x[i+1]-x[i]^2)^2 + (1-x[i])^2
     end
     return res
 end
 
-mutable struct Michalewicz{S<:AbstractVector{<:AbstractFloat}, F}
+struct Michalewicz{S<:AbstractVector, F}
     x0::S
     f::F
 end
@@ -34,11 +36,10 @@ function Michalewicz(dim::Int)
     return Michalewicz(rand(Float64, dim)*pi, michalewicz)
 end
 
-function michalewicz(x::S) where S<:AbstractVector
-    res = 0.0
-    m = 10
-    for i in eachindex(x)
-        res += sin(x[i])*(sin((i*x[i]^2)/pi))^(2*m)
+function michalewicz(x::AbstractVector{R}; m::Int=10) where {R<:Real}
+    res = zero(R)
+    for (i, xi) in enumerate(x)
+        res += sin(xi) * sin(i * xi^2 / π)^(2m)
     end
     return -res
 end
