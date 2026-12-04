@@ -3,8 +3,7 @@ using LinearAlgebra
 using DataFrames
 using StatsBase
 
-using QuasiNewton: ARC, Newton, Objective, QuasiNewtonStats, RSFN, minimize!, newton!, arc!, rsfn!, update!, elapsed, EigenSolver, backtrack_armijo
-
+using QuasiNewton: ARC, EigenSolver, Newton, Objective, QuasiNewtonStats, RSFN, arc!, backtrack_armijo, elapsed, minimize!, newton!, rsfn!, update!
 #=
 Solvers
 =#
@@ -17,7 +16,7 @@ labels = Dict(:newton => "Newton",
 
                 :rsfn => "R-SFN-LFA",
                 :rsfn_nopert => "R-SFN-LFA (no eigenstep)",
-                :rsfn_ceil => "RSFN-LFA (fixed max depth)",
+                :rsfn_ceil => "RSFN-LFA (limited-depth)",
                 :rsfn_noadapt => "RSFN-LFA (no adaptation)",
 
                 :rsfn_eigen => "R-SFN-Eigen",
@@ -68,11 +67,11 @@ function make_df()
                         function_evals = Int[],
                         gradient_evals = Int[],
                         hessian_evals = Int[],
-                        function_values = Vector{Union{Float64,Missing}}[],
-                        gradient_norms = Vector{Union{Float64,Missing}}[],
-                        regularization_values = Vector{Union{Float64,Missing}}[],
-                        krylov_iterations = Vector{Union{Int,Missing}}[],
-                        residual_norms = Vector{Union{Float64,Missing}}[],
+                        function_values = Vector{Float64}[],
+                        gradient_norms = Vector{Float64}[],
+                        regularization_values = Vector{Float64}[],
+                        krylov_iterations = Vector{Int}[],
+                        residual_norms = Vector{Float64}[],
                         error = Float64[],
                         status = String[])
 end

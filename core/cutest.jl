@@ -56,6 +56,8 @@ stats = Dict(name => make_df() for name in cutest_solvers)
         dim = length(x)
         try
             solvers[key](copy(x), nlp; max_iter=max_iter, max_time=10, atol=1e-5, rtol=1e-6, history=true)
+        catch e
+            @warn "Warmup failed" worker=myid() solver=key problem=problem exception=(e, catch_backtrace())
         finally
             finalize(nlp)
         end
@@ -64,14 +66,13 @@ stats = Dict(name => make_df() for name in cutest_solvers)
     # Benchmark
     for key in cutest_solvers
         @info "Starting solver" worker=myid() solver=key problem=problem
-
         solver_stats = QuasiNewtonStats{Float64}(true)
         nlp, x = make_model(problem)
         try
             solver_stats = solvers[key](copy(x), nlp; max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
         catch e
-            push!(solver_stats.function_values, missing)
-            push!(solver_stats.gradient_norms, missing)
+            push!(solver_stats.function_values, NaN)
+            push!(solver_stats.gradient_norms, NaN)
             solver_stats.status = sprint(showerror, e)
         finally
             finalize(nlp)
@@ -87,9 +88,15 @@ stats = Dict(name => make_df() for name in cutest_solvers)
         #remove some info
         solver_stats.function_values = [solver_stats.function_values[1], solver_min]
         solver_stats.gradient_norms = [solver_stats.gradient_norms[1], solver_stats.gradient_norms[end]]
-        solver_stats.regularization_values = [maximum_or_missing(solver_stats.regularization_values), mean_or_missing(solver_stats.regularization_values)]
-        solver_stats.krylov_iterations = [maximum_or_missing(solver_stats.krylov_iterations), let v = mean_or_missing(solver_stats.krylov_iterations); ismissing(v) ? missing : ceil(Int, v) end]
-        solver_stats.residual_norms = [maximum_or_missing(solver_stats.residual_norms), mean_or_missing(solver_stats.residual_norms)]
+        if !isempty(solver_stats.regularization_values)
+            solver_stats.regularization_values = [maximum(solver_stats.regularization_values), mean(solver_stats.regularization_values)]
+        end
+        if !isempty(solver_stats.krylov_iterations)
+            solver_stats.krylov_iterations = [maximum(solver_stats.krylov_iterations), ceil(Int, mean(solver_stats.krylov_iterations))]
+        end
+        if !isempty(solver_stats.residual_norms)
+            solver_stats.residual_norms = [maximum(solver_stats.residual_norms), mean(solver_stats.residual_norms)]
+        end
 
         d[key] = solver_stats
     end
@@ -106,7 +113,7 @@ for (d, name, min_val, dim) in prob_stats
     for (solver, solver_stats) in d
 
         solver_min = solver_stats.function_values[end]
-        error = abs(solver_min - min_val) / min_val
+        error = abs(solver_min - min_val) / max(abs(min_val), 1)
 
         update_stats!(stats[solver], solver_stats, (:label, name), (:error, error), (:dim, dim))
 

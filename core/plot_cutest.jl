@@ -93,7 +93,7 @@ for key in keys(data)
 
     for col in names(df)
         df[!, col] = [isa(x, AbstractVector) ?
-            "$(x[1] === missing ? "missing" : @sprintf("%.3e", x[1])), $(x[2] === missing ? "missing" : @sprintf("%.3e", x[2]))" : x
+            (isempty(x) ? "missing" : join([v === missing ? "missing" : @sprintf("%.3e", v) for v in x], ", ")) : x
             for x in df[!, col]]
     end
 

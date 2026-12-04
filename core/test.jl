@@ -34,7 +34,7 @@ max_time = 60.
 
 nlp, x1 = make_model(prob)
 stats_1 = minimize!(solver1, x1, nlp; eigenstep=true, M=nothing, M₊=1e1, M₋=0.25, adapt=true, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
-# stats_1 = minimize!(solver1, x1, nlp; solver=EigenSolver, eigenstep=true, M=NaN, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
+# stats_1 = minimize!(solver1, x1, nlp; solver=EigenSolver, eigenstep=true, M=nothing, max_iter=max_iter, max_time=max_time, atol=1e-5, rtol=1e-6, history=true)
 finalize(nlp)
 display(stats_1)
 
