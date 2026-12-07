@@ -112,10 +112,10 @@ for (d, name, min_val, dim) in prob_stats
 
     for (solver, solver_stats) in d
 
-        solver_min = solver_stats.function_values[end]
-        error = abs(solver_min - min_val) / max(abs(min_val), 1)
+        # solver_min = solver_stats.function_values[end]
+        # error = abs(solver_min - min_val) / max(abs(min_val), 1)
 
-        update_stats!(stats[solver], solver_stats, (:label, name), (:error, error), (:dim, dim))
+        update_stats!(stats[solver], solver_stats, (:label, name), (:minimum, min_val), (:dim, dim))
 
     end
 end
