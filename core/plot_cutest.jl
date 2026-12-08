@@ -8,15 +8,40 @@ include("solvers.jl")
 
 ###############################################################################
 
-time_cost(df) = .!df.converged*Inf + df.runtime
-iteration_cost(df) = .!df.converged*Inf + df.iterations
-eval_cost(df) = .!df.converged*Inf + df.function_evals + df.gradient_evals + df.hessian_evals
-solution_cost(df) = last.(df.function_values)
+function solved(df; tol=1e-3)
+    f0 = first.(df.function_values)
+    f_fin = last.(df.function_values)
+    f_best = df.minimum
+    return df.converged .& ((f0 .- f_fin) .>= (1 - tol) .* (f0 .- f_best))
+end
+
+penalize(cost, ok) = ifelse.(ok, float.(cost), Inf)
+
+time_cost(df; tol=1e-3) = penalize(df.runtime, solved(df; tol))
+iteration_cost(df; tol=1e-3) = penalize(df.iterations, solved(df; tol))
+# eval_cost(df; tol=1e-3) = penalize(df.function_evals .+ 2*df.gradient_evals .+ 2*df.hessian_evals, solved(df; tol))
+# eval_cost(df; tol=1e-3) = penalize(df.gradient_evals .+ 2*df.hessian_evals, solved(df; tol))
+eval_cost(df; tol=1e-3) = penalize(df.hessian_evals, solved(df; tol))
+
+# time_cost(df) = .!df.converged*Inf + df.runtime
+# iteration_cost(df) = .!df.converged*Inf + df.iterations
+# eval_cost(df) = .!df.converged*Inf + df.function_evals + df.gradient_evals + df.hessian_evals
+# solution_cost(df) = df.error
 
 costs = Dict("time" => time_cost,
             "iterations" => iteration_cost,
-            #"evaluations" => eval_cost
-            "solution" => solution_cost)
+            "evaluations" => eval_cost)
+            # "solution" => solution_cost)
+
+fmt(v) = v === missing ? "missing" : @sprintf("%.3e", v)
+
+function fmt_ends(x)
+    isempty(x)      && return "missing"
+    length(x) == 1  && return fmt(x[1])
+    return "$(fmt(first(x))) ... $(fmt(last(x)))"
+end
+
+###############################################################################
 
 file = "logs/data/cutest_full"
 
@@ -52,9 +77,7 @@ for key in keys(data)
     df = deepcopy(data[key])
 
     for col in names(df)
-        df[!, col] = [isa(x, AbstractVector) ?
-            (isempty(x) ? "missing" : join([v === missing ? "missing" : @sprintf("%.3e", v) for v in x], ", ")) : x
-            for x in df[!, col]]
+        df[!, col] = [isa(x, AbstractVector) ? fmt_ends(x) : x for x in df[!, col]]
     end
 
     # Write to file
@@ -92,9 +115,7 @@ for key in keys(data)
     df = deepcopy(data[key])
 
     for col in names(df)
-        df[!, col] = [isa(x, AbstractVector) ?
-            (isempty(x) ? "missing" : join([v === missing ? "missing" : @sprintf("%.3e", v) for v in x], ", ")) : x
-            for x in df[!, col]]
+        df[!, col] = [isa(x, AbstractVector) ? fmt_ends(x) : x for x in df[!, col]]
     end
 
     # Write to file

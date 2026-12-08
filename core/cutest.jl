@@ -86,8 +86,8 @@ stats = Dict(name => make_df() for name in cutest_solvers)
         end
 
         #remove some info
-        solver_stats.function_values = [solver_stats.function_values[1], solver_min]
-        solver_stats.gradient_norms = [solver_stats.gradient_norms[1], solver_stats.gradient_norms[end]]
+        # solver_stats.function_values = [solver_stats.function_values[1], solver_min]
+        # solver_stats.gradient_norms = [solver_stats.gradient_norms[1], solver_stats.gradient_norms[end]]
         if !isempty(solver_stats.regularization_values)
             solver_stats.regularization_values = [maximum(solver_stats.regularization_values), mean(solver_stats.regularization_values)]
         end

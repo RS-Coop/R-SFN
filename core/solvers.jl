@@ -36,7 +36,7 @@ solvers = Dict(:newton => (args...; kwargs...) -> newton!(args...; kwargs...),
                 :rsfn_eigen => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=nothing, M₊=1e1, M₋=0.25, eigenstep=true, kwargs...),
                 :rsfn_eigen_nopert => (args...; kwargs...) -> rsfn!(args...; solver=EigenSolver, M=nothing, M₊=1e1, M₋=0.25, eigenstep=false, kwargs...))
 
-rosenwicz_solvers = [:arc, :rsfn, :sfn, :newton]
+simple_solvers = [:arc, :rsfn, :sfn, :newton]
 cutest_full_solvers = [:arc, :rsfn, :rsfn_nopert, :rsfn_ceil, :rsfn_noadapt, :sfn]
 cutest_small_solvers = [:arc, :rsfn_eigen, :rsfn_eigen_nopert]
 
