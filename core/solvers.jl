@@ -72,6 +72,6 @@ function make_df()
                         regularization_values = Vector{Float64}[],
                         krylov_iterations = Vector{Int}[],
                         residual_norms = Vector{Float64}[],
-                        error = Float64[],
+                        minimum = Float64[],
                         status = String[])
 end
