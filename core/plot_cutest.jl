@@ -17,27 +17,19 @@ end
 
 penalize(cost, ok) = ifelse.(ok, float.(cost), Inf)
 
-time_cost(df; tol=1e-3) = penalize(df.runtime, solved(df; tol))
-iteration_cost(df; tol=1e-3) = penalize(df.iterations, solved(df; tol))
-# eval_cost(df; tol=1e-3) = penalize(df.function_evals .+ 2*df.gradient_evals .+ 2*df.hessian_evals, solved(df; tol))
-# eval_cost(df; tol=1e-3) = penalize(df.gradient_evals .+ 2*df.hessian_evals, solved(df; tol))
-eval_cost(df; tol=1e-3) = penalize(df.hessian_evals, solved(df; tol))
-
-# time_cost(df) = .!df.converged*Inf + df.runtime
-# iteration_cost(df) = .!df.converged*Inf + df.iterations
-# eval_cost(df) = .!df.converged*Inf + df.function_evals + df.gradient_evals + df.hessian_evals
-# solution_cost(df) = df.error
+time_cost(df; tol=1e-5) = penalize(df.runtime, solved(df; tol))
+iteration_cost(df; tol=1e-5) = penalize(df.iterations, solved(df; tol))
+eval_cost(df; tol=1e-5) = penalize(df.hessian_evals, solved(df; tol))
 
 costs = Dict("time" => time_cost,
             "iterations" => iteration_cost,
             "evaluations" => eval_cost)
-            # "solution" => solution_cost)
 
 fmt(v) = v === missing ? "missing" : @sprintf("%.3e", v)
 
 function fmt_ends(x)
-    isempty(x)      && return "missing"
-    length(x) == 1  && return fmt(x[1])
+    isempty(x) && return "missing"
+    length(x) == 1 && return fmt(x[1])
     return "$(fmt(first(x))) ... $(fmt(last(x)))"
 end
 

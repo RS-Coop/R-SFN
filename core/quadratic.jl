@@ -4,7 +4,7 @@ using StatsBase
 using Plots
 using Random
 
-using QuasiNewton: arc!, rsfn!, EigenSolver
+using QuasiNewton: EigenSolver, arc!, rsfn!
 
 Random.seed!(84120482)
 

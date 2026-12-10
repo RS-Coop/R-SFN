@@ -107,7 +107,7 @@ x0 = problem.x0
 plt = plot(title="Michalewicz (100)",
             xlabel="Iteration",
             ylabel="Function Value",
-            legend=false)
+            legend=:topright)
 
 for key in simple_solvers
     println(labels[key])

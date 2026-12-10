@@ -24,7 +24,5 @@ function rsfn_compare(solver1=:rsfn, solver2=:rsfn_meta)
                     stats = data[solver2].status
         )
 
-    # return df
     return df[(df[:,:solver1] .== false  .|| df[:,:Δ_time] .> 1.0) .&& df[:,:solver2] .== true, :]
-    # return df[(df[:,:solver1] .== false  .|| df[:,:Δ_iterations] .> 10) .&& df[:,:solver2] .== true, :]
 end
