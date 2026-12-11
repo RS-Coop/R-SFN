@@ -1,10 +1,8 @@
 # Regularized Saddle-Free Newton: 
 
-### [arXiv]()
+### [arXiv](https://arxiv.org/abs/2612.15946)
 
 [Cooper Simpson](https://rs-coop.github.io/), [Stephen Becker](https://amath.colorado.edu/faculty/becker/)
-
-Submitted to [SIAM Journal on Optimization (SIOPT)](https://www.siam.org/publications/journals/siam-journal-on-optimization-siopt)
 
 The core optimization algorithm for R-SFN is implemented at [QuasiNewton.jl](https://github.com/RS-Coop/QuasiNewton.jl).
 
@@ -21,7 +19,7 @@ Our paper can be cited using the following bibtex entry:
   author={Simpson, Cooper and Becker, Stephen},
   year={2026},
   journal={arXiv},
-  doi={}
+  doi={10.48550/arXiv.2612.15946}
 }
 ```
 and, if using our software [QuasiNewton.jl](https://github.com/RS-Coop/QuasiNewton.jl), please cite accordingly.
